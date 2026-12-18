@@ -12,7 +12,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#f2ece0">
-<link rel="stylesheet" href="css/diario.css?v=3">
+<link rel="stylesheet" href="css/diario.css?v=4">
 <script>
 const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
 function cambiarTema() {
@@ -24,7 +24,7 @@ function cambiarTema() {
 </head>
 <body>
 <header class="cabezal">
-  <div class="fecha"><span><button class="tema" onclick="cambiarTema()" aria-label="Cambiar entre edición de día y de noche">◐</button> Buenos Aires</span><span id="hoy">Año I · N° 2</span><span>Precio: gratis</span></div>
+  <div class="fecha"><span><button class="tema" onclick="cambiarTema()" aria-label="Cambiar entre edición de día y de noche">◐</button> Buenos Aires</span><span id="hoy">Año I · N° 3</span><span>Precio: gratis</span></div>
   <h1><a href="/" aria-label="raaaaaro">raaa<span class="rara">a</span>aro</a></h1>
   <p class="lema">Datos públicos argentinos, leídos con lupa</p>
 </header>
@@ -62,24 +62,53 @@ function cambiarTema() {
       <p>A qué velocidad circulan los colectivos porteños, por hora y por corredor, según el GPS de cada unidad.</p>
     </div>
     <div class="proxima">
-      <p class="volanta">En vivo</p>
-      <h3><a href="fuego-y-agua/">Fuego y agua</a></h3>
-      <p id="titular-rios" class="rojo"></p>
-      <p>Focos de calor detectados por satélite y alturas de los ríos, punto por punto. Qué estaciones marcan hoy su nivel más alto o más bajo del año. <a href="fuego-y-agua/">Ver el mapa →</a></p>
+      <p class="volanta">Próximamente</p>
+      <h3>Indicadores, geografía y presupuesto</h3>
+      <p>Las cifras oficiales que más se salieron de su historia, las escuelas y pueblos más curiosos del mapa, y cómo se ejecuta el gasto del Estado.</p>
     </div>
   </div>
 </main>
+
+<section class="secciones">
+  <a class="seccion" href="fuego-y-agua/">
+    <p class="volanta">Ambiente · En vivo</p>
+    <h3>Fuego y agua</h3>
+    <span class="cifra" id="cifra-rios">—</span>
+    <p id="titular-rios">estaciones de río por encima de su nivel de alerta, según el INA.</p>
+    <p class="mas">Focos de calor y ríos, punto por punto →</p>
+  </a>
+  <a class="seccion" href="clasificados/">
+    <p class="volanta">Economía · Clasificados</p>
+    <h3>Lo que cobran los bancos</h3>
+    <span class="cifra" id="cifra-bancos">—</span>
+    <p id="titular-bancos">es el costo financiero total más alto informado al BCRA para un préstamo personal.</p>
+    <p class="mas">Préstamos, plazos fijos, tarjetas y paquetes →</p>
+  </a>
+  <a class="seccion" href="elecciones/">
+    <p class="volanta">Elecciones 2023</p>
+    <h3>El ranking de mesas</h3>
+    <span class="cifra">104.520</span>
+    <p>mesas comparadas con sus vecinas de circuito. Las que más se apartan, una por una.</p>
+    <p class="mas">Ver el ranking →</p>
+  </a>
+</section>
 
 <footer class="pie">
   Hecho por <a href="https://aheir.com.ar">Ale</a> con datos abiertos. Código en <a href="https://github.com/alheir/raaaaaro">GitHub</a>. <a href="fuentes.html">Fuentes y licencias</a>.
 </footer>
 <script>
-document.getElementById("hoy").textContent = new Date().toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " · Año I · N° 2";
+document.getElementById("hoy").textContent = new Date().toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " · Año I · N° 3";
 </script>
-<script src="/js/graficos.js?v=3"></script>
+<script src="/js/graficos.js?v=4"></script>
 <script>
 fetch("/data/rios.json").then(r => r.json()).then(d => {
-  document.getElementById("titular-rios").textContent = `${d.en_alerta.length} estaciones de río superaban su nivel de alerta al ${new Date(d.generado).toLocaleDateString("es-AR", { day: "numeric", month: "long" })}, según el INA.`;
+  document.getElementById("cifra-rios").textContent = d.en_alerta.length;
+  document.getElementById("titular-rios").textContent = `estaciones de río superaban su nivel de alerta al ${new Date(d.generado).toLocaleDateString("es-AR", { day: "numeric", month: "long" })}, según el INA.`;
+});
+fetch("/data/bancos.json").then(r => r.json()).then(d => {
+  const top = d.prestamos.reduce((a, b) => b.cft > a.cft ? b : a);
+  document.getElementById("cifra-bancos").textContent = top.cft.toLocaleString("es-AR", { maximumFractionDigits: 0 }) + "%";
+  document.getElementById("titular-bancos").textContent = `es el costo financiero total anual más alto informado al BCRA para un préstamo personal. La mediana es ${Math.round(d.resumen.cft.mediana)}%.`;
 });
 </script>
 </body>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clasificados · raaaaaro</title>
+<meta name="description" content="Lo que informan bancos y financieras al BCRA: préstamos, plazos fijos, tarjetas y paquetes, aviso por aviso.">
+<meta property="og:title" content="Clasificados · raaaaaro">
+<meta property="og:description" content="Lo que cobran los bancos y financieras, aviso por aviso, según el BCRA.">
+<meta property="og:image" content="https://raaaaaro.aheir.com.ar/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f2ece0">
+<link rel="stylesheet" href="/css/diario.css?v=4">
+<script>
+const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
+function cambiarTema() {
+  const noche = document.documentElement.dataset.tema ? document.documentElement.dataset.tema === "noche" : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.tema = noche ? "dia" : "noche";
+  localStorage.setItem("tema", document.documentElement.dataset.tema);
+}
+</script>
+</head>
+<body>
+<header class="cabezal">
+  <div class="fecha"><span><button class="tema" onclick="cambiarTema()" aria-label="Cambiar entre edición de día y de noche">◐</button> Economía</span><span>Clasificados</span><span><a href="/">← Tapa</a></span></div>
+  <h1><a href="/" aria-label="raaaaaro">raaa<span class="rara">a</span>aro</a></h1>
+</header>
+
+<article class="nota">
+  <header>
+    <p class="volanta">Economía · Régimen de Transparencia</p>
+    <h2>Lo que cobran bancos y financieras, aviso por aviso</h2>
+    <p class="bajada" id="bajada">Las entidades financieras están obligadas a informar al Banco Central las condiciones de sus productos. Reunidas en una sola página, las diferencias entre una y otra llegan a ser de cientos de veces.</p>
+  </header>
+
+  <aside>
+    <p><strong>Qué son estos avisos.</strong> Cada recuadro es un producto tal como la entidad lo informó al <a href="https://www.bcra.gob.ar/BCRAyVos/Regimen_de_transparencia.asp" target="_blank" rel="noopener">Régimen de Transparencia</a> del BCRA. Se muestran solo los informados en los últimos doce meses.</p>
+    <p><strong>Aclaración.</strong> En préstamos y tarjetas se informan valores <em>máximos</em>: es lo más que la entidad dice que puede cobrar, no lo que cobra a todos. Los datos los carga cada entidad y pueden contener errores; los casos extremos se muestran tal como figuran.</p>
+    <p><strong>CFT</strong> es el costo financiero total: la tasa más los cargos, seguros e impuestos. Es el número que hay que mirar para comparar préstamos.</p>
+    <p>En rojo, los avisos por encima del 95% de su rubro.</p>
+  </aside>
+
+  <section>
+    <div class="buscador">
+      <label for="buscar" class="meta">Buscá tu banco, financiera o mutual</label>
+      <input id="buscar" type="search" placeholder="Ej.: Nación, Galicia, Mercado Pago…" autocomplete="off">
+      <span class="meta" id="encontrados"></span>
+    </div>
+  </section>
+
+  <section class="rubro" id="prestamos">
+    <h3>Préstamos personales</h3>
+    <p class="rubro-intro"></p>
+    <div class="dist"></div>
+    <div class="avisos"></div>
+  </section>
+
+  <section class="rubro" id="plazos">
+    <h3>Plazos fijos en pesos</h3>
+    <p class="rubro-intro"></p>
+    <div class="dist"></div>
+    <div class="avisos"></div>
+  </section>
+
+  <section class="rubro" id="tarjetas">
+    <h3>Tarjetas de crédito</h3>
+    <p class="rubro-intro"></p>
+    <div class="dist"></div>
+    <div class="avisos"></div>
+  </section>
+
+  <section class="rubro" id="paquetes">
+    <h3>Paquetes de cuentas</h3>
+    <p class="rubro-intro"></p>
+    <div class="dist"></div>
+    <div class="avisos"></div>
+  </section>
+  <p class="meta" id="generado"></p>
+</article>
+
+<footer class="pie">
+  Hecho por <a href="https://aheir.com.ar">Ale</a> con datos abiertos. Código en <a href="https://github.com/alheir/raaaaaro">GitHub</a>. <a href="/fuentes.html">Fuentes y licencias</a>.
+</footer>
+<script src="/js/clasificados.js?v=4"></script>
+</body>
+</html>
