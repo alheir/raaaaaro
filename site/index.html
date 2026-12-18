@@ -6,20 +6,34 @@
 <title>raaaaaro</title>
 <meta name="description" content="Rarezas en datos públicos argentinos: mesas electorales, colectivos, ríos e incendios.">
 <link rel="preload" href="fonts/libre-caslon-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:title" content="raaaaaro">
+<meta property="og:description" content="Datos públicos argentinos, leídos hasta que algo no cierra.">
+<meta property="og:image" content="https://raaaaaro.aheir.com.ar/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f2ece0">
 <link rel="stylesheet" href="css/diario.css">
 </head>
 <body>
 <header class="cabezal">
   <div class="fecha"><span>Buenos Aires</span><span>Año I · Número 1</span><span>Precio: gratis</span></div>
-  <h1><a href="/">raaaaaro</a></h1>
+  <h1><a href="/" aria-label="raaaaaro">raaa<span class="rara">a</span>aro</a></h1>
   <p class="lema">Datos públicos argentinos, leídos hasta que algo no cierra</p>
 </header>
+<div class="cintillo" aria-hidden="true"><div>
+  <span>104.520 mesas revisadas</span><span>0 con más votos que electores</span><span>z máxima: 35,2</span><span>1 telegrama con cero votos a Milei</span><span>datos abiertos, sin denuncias</span>
+  <span>104.520 mesas revisadas</span><span>0 con más votos que electores</span><span>z máxima: 35,2</span><span>1 telegrama con cero votos a Milei</span><span>datos abiertos, sin denuncias</span>
+</div></div>
 
 <main class="tapa">
   <article>
     <p class="volanta">Elecciones 2023 · mesa por mesa</p>
     <h2><a href="elecciones/">La mesa de San Luis que pasó de 121 votos a Milei a ninguno</a></h2>
     <p class="bajada">Revisamos las 104.000 mesas de la elección presidencial y buscamos las que no se parecen a sus vecinas. Casi todas tienen explicación aburrida. Algunas, no tanto.</p>
+    <figure class="portada">
+      <div id="portada"></div>
+      <figcaption>Cada punto es una mesa del circuito 1022E, San Luis: cuánto cambió su voto a LLA entre octubre y noviembre. Las otras nueve subieron entre 18 y 27 puntos. La roja, la 459, bajó 49.</figcaption>
+    </figure>
     <div class="columnas">
       <p>En la mesa 459 del circuito 1022E, en Juan Martín de Pueyrredón, La Libertad Avanza sacó 121 votos en la elección general de octubre. En el balotaje de noviembre, según el telegrama cargado esa noche, sacó cero. Unión por la Patria, 78. En total se contaron 83 votos en una mesa con 314 electores.</p>
       <p>Lo más probable es lo de siempre: un telegrama mal cargado que el escrutinio definitivo corrigió. Pero para encontrarla no hizo falta ninguna denuncia. Alcanzó con comparar cada mesa con las otras de su mismo circuito, que votan parecido porque son el mismo barrio.</p>
@@ -28,7 +42,8 @@
   </article>
 
   <div>
-    <div class="proxima">
+    <div class="proxima sello-wrap">
+      <span class="sello">Visto en<br>el CSV</span>
       <span class="cifra">0</span>
       <p>mesas con más votos que electores en todo el país, en generales y en balotaje. Eso sí cierra.</p>
     </div>
@@ -48,5 +63,6 @@
 <footer class="pie">
   Hecho por <a href="https://aheir.com.ar">Ale</a> con datos abiertos. Código en <a href="https://github.com/alheir/raaaaaro">GitHub</a>. <a href="fuentes.html">Fuentes y licencias</a>.
 </footer>
+<script src="/js/graficos.js"></script>
 </body>
 </html>

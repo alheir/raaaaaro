@@ -61,7 +61,28 @@ function benford({ observado, esperado, n }) {
   document.getElementById("benford").appendChild(svg);
 }
 
-fetch("../data/elecciones.json").then(r => r.json()).then(d => {
+// Gráfico de tapa: el circuito de la mesa más rara, con eje en puntos porcentuales.
+function portada(r) {
+  const W = 640, H = 150, lo = -0.6, hi = 0.6, x = v => 40 + (W - 80) * (v - lo) / (hi - lo), y0 = 70;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img",
+    "aria-label": `Mesa ${r.mesa}: ${pct(r.salto)}; mediana del circuito ${pct(r.mediana)}` });
+  for (let v = -0.6; v <= 0.61; v += 0.2) {
+    el("line", { x1: x(v), x2: x(v), y1: 20, y2: 115, class: Math.abs(v) < 1e-9 ? "cero" : "raya" }, svg);
+    el("text", { x: x(v), y: 135, "text-anchor": "middle" }, svg).textContent =
+      (v > 0.001 ? "+" : "") + Math.round(v * 100) + " pts";
+  }
+  r.vecinas.forEach((v, i) => {
+    if (v === r.salto) return;
+    el("circle", { cx: x(v), cy: y0 + ((i * 37) % 9 - 4) * 5, r: 7, class: "punto" }, svg);
+  });
+  el("circle", { cx: x(r.salto), cy: y0, r: 13, class: "esta latido" }, svg);
+  el("text", { x: x(r.salto) + 20, y: y0 - 18, class: "rotulo" }, svg).textContent = `mesa ${r.mesa}`;
+  el("text", { x: x(r.mediana), y: 14, "text-anchor": "middle", class: "rotulo-gris" }, svg).textContent = "sus vecinas";
+  document.getElementById("portada").appendChild(svg);
+}
+
+fetch("/data/elecciones.json").then(r => r.json()).then(d => {
+  if (document.getElementById("portada")) return portada(d.saltos[0]);
   tabla("saltos", d.saltos, [
     ["Votos gen./bal.", r => `${nro(r.votos_gen)} / ${nro(r.votos)}`, true],
     ["LLA gen.", r => pct(r.lla_gen), true],
