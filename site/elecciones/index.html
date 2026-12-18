@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mesas raras · raaaaaro</title>
+<meta name="description" content="Las mesas más raras de la elección presidencial 2023, comparadas con sus vecinas de circuito.">
+<link rel="preload" href="../fonts/libre-caslon-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/diario.css">
+</head>
+<body>
+<header class="cabezal">
+  <div class="fecha"><span>Elecciones</span><span>Presidenciales 2023</span><span><a href="/">← Tapa</a></span></div>
+  <h1><a href="/">raaaaaro</a></h1>
+</header>
+
+<article class="nota">
+  <header>
+    <p class="volanta">Elecciones 2023 · mesa por mesa</p>
+    <h2>Mesas que no se parecen a su barrio</h2>
+    <p class="bajada">Cada mesa electoral tiene vecinas: las otras mesas de su circuito, que en general votan muy parecido. Acá están las que más se alejan del resto.</p>
+  </header>
+
+  <aside>
+    <p><strong>Cómo leer los gráficos.</strong> Cada línea es un circuito. Los puntos grises son sus mesas, la raya negra es la mediana y el punto rojo es la mesa en cuestión.</p>
+    <p><strong>La z</strong> mide cuántas veces se aleja la mesa de la mediana, en unidades de la dispersión típica del circuito (desvío absoluto mediano). Más de 5 ya es mucho.</p>
+    <p><strong>Filtros.</strong> Solo mesas con 50 votos positivos o más y circuitos con 8 mesas o más.</p>
+    <p><strong>Raro no es trucho.</strong> Son datos del escrutinio provisorio, que es la carga de telegramas la misma noche. Un dígito mal tipeado alcanza para aparecer en esta lista. El escrutinio definitivo lo hace la Justicia Electoral y corrige buena parte de esto.</p>
+    <p>Fuente: DINE, resultados provisorios por mesa (<a href="https://datos.gob.ar/dataset?tags=Elecciones">datos.gob.ar</a>, CC-BY 4.0). <a href="https://github.com/alheir/raaaaaro/blob/main/pipeline/elecciones.py">Cómo se calculó</a>.</p>
+  </aside>
+
+  <section>
+    <h3>El salto: de octubre a noviembre</h3>
+    <p>Entre la general y el balotaje, cada mesa cambió su voto a La Libertad Avanza. Lo normal es que las mesas de un mismo circuito se muevan juntas. Estas se movieron solas.</p>
+    <table id="saltos"></table>
+  </section>
+
+  <section>
+    <h3>Balotaje: el voto distinto</h3>
+    <p>Porcentaje de La Libertad Avanza en el balotaje, contra las demás mesas del circuito.</p>
+    <table id="desvio"></table>
+  </section>
+
+  <section>
+    <h3>La mesa vacía</h3>
+    <p>Participación en la general (votos sobre electores) contra el resto del circuito. Casi todas son mesas donde se cargaron pocos votos.</p>
+    <table id="participacion"></table>
+  </section>
+
+  <section>
+    <h3>Más votos que electores</h3>
+    <p id="imposibles"></p>
+  </section>
+
+  <section>
+    <h3>Benford, con pinzas</h3>
+    <p>La ley de Benford dice cómo se reparten los dígitos en muchos datos naturales. Con conteos de mesa el primer dígito no sirve (una mesa tiene unos 350 electores, así que los números están acotados), por eso se mira el segundo.</p>
+    <div id="benford"></div>
+    <p>Las barras son lo observado en todos los conteos de 10 votos o más; la línea roja, lo que predice Benford. Sobran ceros y unos y faltan ochos y nueves. Es lo esperable cuando los números están acotados por el tamaño de la mesa. No dice nada de fraude, y lo mostramos justamente porque es el gráfico que suele circular como si dijera.</p>
+  </section>
+</article>
+
+<footer class="pie">
+  Hecho por <a href="https://aheir.com.ar">Ale</a> con datos abiertos. Código en <a href="https://github.com/alheir/raaaaaro">GitHub</a>. <a href="../fuentes.html">Fuentes y licencias</a>.
+</footer>
+<script src="../js/graficos.js"></script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+@font-face { font-family: "Caslon Display"; src: url(../fonts/libre-caslon-display-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Caslon"; src: url(../fonts/libre-caslon-text-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Caslon"; font-style: italic; src: url(../fonts/libre-caslon-text-latin-400-italic.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Caslon"; font-weight: 700; src: url(../fonts/libre-caslon-text-latin-700-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Plex Mono"; src: url(../fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Plex Mono"; font-weight: 500; src: url(../fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2"); font-display: swap; }
+
+:root {
+  --papel: #f2ece0;
+  --tinta: #1b1916;
+  --gris: #6f685d;
+  --filete: #b9b0a0;
+  --rojo: #c4261d;
+  --serif: "Caslon", "Georgia", serif;
+  --mono: "Plex Mono", ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  background: var(--papel);
+  /* grano de papel */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .08 0 0 0 0 .05 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  color: var(--tinta);
+  font: 18px/1.5 var(--serif);
+  font-feature-settings: "onum", "liga";
+  -webkit-text-size-adjust: 100%;
+}
+
+body { max-width: 1120px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { color: var(--rojo); }
+
+/* cabezal */
+.cabezal { text-align: center; border-bottom: 3px double var(--tinta); padding-bottom: .4rem; }
+.cabezal .fecha, .volanta, .meta, .pie, th, .num {
+  font-family: var(--mono); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase;
+}
+.cabezal .fecha { display: flex; justify-content: space-between; border-bottom: 1px solid var(--tinta); padding-bottom: .3rem; }
+.cabezal h1 {
+  font: 400 clamp(3.4rem, 13vw, 8.5rem)/.9 "Caslon Display", var(--serif);
+  letter-spacing: -.02em; margin: .9rem 0 .3rem;
+}
+.cabezal h1 a { text-decoration: none; }
+.cabezal h1 a:hover { color: inherit; }
+.cabezal .lema { font-style: italic; margin: 0; color: var(--gris); }
+
+/* tapa */
+.tapa { display: grid; grid-template-columns: 2fr 1fr; gap: 0 2rem; margin-top: 1.5rem; }
+.tapa > * + * { border-left: 1px solid var(--filete); padding-left: 2rem; }
+.volanta { color: var(--rojo); margin: 0 0 .3rem; }
+h2 { font: 400 clamp(2rem, 4.5vw, 3.1rem)/1.05 "Caslon Display", var(--serif); margin: 0 0 .7rem; letter-spacing: -.01em; }
+h3 { font: 700 1.25rem/1.2 var(--serif); margin: 0 0 .4rem; }
+.bajada { font-size: 1.2rem; font-style: italic; line-height: 1.4; margin: 0 0 1rem; }
+.columnas { columns: 2 16rem; column-gap: 2rem; column-rule: 1px solid var(--filete); }
+.columnas p { margin: 0 0 .8rem; text-align: justify; hyphens: auto; }
+.columnas p:first-child::first-letter {
+  float: left; font: 4.1rem/.8 "Caslon Display", var(--serif); margin: .3rem .4rem 0 0;
+}
+.cifra { font: 400 4.5rem/1 "Caslon Display", var(--serif); color: var(--rojo); display: block; }
+.proxima { border-top: 1px solid var(--tinta); padding-top: .8rem; margin-bottom: 1.5rem; }
+.proxima p { margin: 0; color: var(--gris); }
+
+/* nota */
+.nota { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; gap: 0 2.5rem; margin-top: 2rem; }
+.nota > header, .nota > section { grid-column: 1; }
+.nota aside {
+  grid-column: 2; grid-row: 1 / span 7; font-size: .85rem; color: var(--gris);
+  border-top: 2px solid var(--tinta); padding-top: .5rem; align-self: start;
+}
+.nota aside p { margin: 0 0 .7rem; }
+section { border-top: 1px solid var(--tinta); margin-top: 2.5rem; padding-top: 1rem; overflow-x: auto; }
+section > p { max-width: 38rem; }
+
+/* tablas y gráficos */
+table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: .92rem; }
+th { text-align: left; font-weight: 500; border-bottom: 1px solid var(--tinta); padding: .3rem .5rem .3rem 0; }
+td { border-bottom: 1px solid var(--filete); padding: .45rem .5rem .45rem 0; vertical-align: middle; }
+td.num, th.num { text-align: right; font-size: .85rem; text-transform: none; letter-spacing: 0; }
+td svg { display: block; width: 100%; min-width: 9rem; height: 22px; }
+.raya { stroke: var(--filete); }
+.punto { fill: var(--tinta); opacity: .35; }
+.mediana { stroke: var(--tinta); stroke-width: 1.5; }
+.esta { fill: var(--rojo); }
+.rojo { color: var(--rojo); }
+
+.benford { width: 100%; max-width: 38rem; height: auto; display: block; margin: 1rem 0; }
+.benford text { font: 11px var(--mono); fill: var(--gris); }
+.benford .obs { fill: var(--tinta); }
+.benford .esp { stroke: var(--rojo); stroke-width: 2; }
+
+.pie { border-top: 3px double var(--tinta); margin-top: 3rem; padding-top: .6rem; color: var(--gris); text-transform: none; letter-spacing: 0; }
+
+@media (max-width: 760px) {
+  .tapa, .nota { grid-template-columns: 1fr; }
+  .tapa > * + * { border-left: 0; padding-left: 0; border-top: 1px solid var(--tinta); margin-top: 1.5rem; padding-top: 1rem; }
+  .nota aside { grid-column: 1; grid-row: auto; margin-top: 1.5rem; }
+  .cabezal .fecha span:nth-child(2) { display: none; }
+  .ocultable { display: none; }
+}

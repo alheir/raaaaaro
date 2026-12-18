@@ -1,0 +1,91 @@
+const NS = "http://www.w3.org/2000/svg";
+const pct = x => (x * 100).toFixed(1).replace(".", ",") + "%";
+const nro = x => x.toLocaleString("es-AR");
+
+function el(tag, attrs = {}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  parent?.appendChild(e);
+  return e;
+}
+
+// Tira de puntos: vecinas en gris, mediana negra, la mesa en rojo. Escala fija [lo, hi].
+function tira(vecinas, mediana, valor, lo, hi, etiqueta) {
+  const W = 300, H = 22, x = v => 4 + (W - 8) * (Math.min(Math.max(v, lo), hi) - lo) / (hi - lo);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "none", role: "img", "aria-label": etiqueta });
+  el("line", { x1: 4, x2: W - 4, y1: H / 2, y2: H / 2, class: "raya" }, svg);
+  for (const v of vecinas) el("circle", { cx: x(v), cy: H / 2, r: 2.2, class: "punto" }, svg);
+  el("line", { x1: x(mediana), x2: x(mediana), y1: 3, y2: H - 3, class: "mediana" }, svg);
+  el("circle", { cx: x(valor), cy: H / 2, r: 4.5, class: "esta" }, svg);
+  return svg;
+}
+
+function tabla(id, filas, cols, grafico) {
+  const t = document.getElementById(id);
+  t.innerHTML = "<thead><tr><th>Mesa</th>" +
+    cols.map(([h, , num]) => `<th class="${num ? "num" : ""}">${h}</th>`).join("") +
+    '<th class="ocultable">Su circuito</th><th class="num">z</th></tr></thead>';
+  const tb = t.createTBody();
+  for (const r of filas) {
+    const tr = tb.insertRow();
+    tr.insertCell().innerHTML =
+      `<strong>${r.distrito}</strong>, ${r.seccion}<br><span class="meta">Circuito ${r.circuito} · mesa ${r.mesa} · ${nro(r.electores)} electores</span>`;
+    for (const [, f, num] of cols) {
+      const c = tr.insertCell();
+      c.textContent = f(r);
+      if (num) c.className = "num";
+    }
+    const g = tr.insertCell();
+    g.className = "ocultable";
+    g.appendChild(grafico(r));
+    const z = tr.insertCell();
+    z.className = "num rojo";
+    z.textContent = r.z.toFixed(1).replace(".", ",");
+  }
+}
+
+function benford({ observado, esperado, n }) {
+  const W = 600, H = 220, m = { l: 36, b: 22, t: 8 }, bw = (W - m.l) / 10, max = 0.16;
+  const y = v => m.t + (H - m.t - m.b) * (1 - v / max);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, class: "benford", role: "img",
+    "aria-label": `Segundo dígito de ${nro(n)} conteos de votos contra la predicción de Benford` });
+  for (const v of [0, 0.05, 0.1, 0.15]) {
+    el("line", { x1: m.l, x2: W, y1: y(v), y2: y(v), class: "raya" }, svg);
+    el("text", { x: 0, y: y(v) + 4 }, svg).textContent = Math.round(v * 100) + "%";
+  }
+  observado.forEach((v, d) => {
+    el("rect", { x: m.l + d * bw + 6, y: y(v), width: bw - 12, height: y(0) - y(v), class: "obs" }, svg);
+    el("line", { x1: m.l + d * bw + 2, x2: m.l + (d + 1) * bw - 2, y1: y(esperado[d]), y2: y(esperado[d]), class: "esp" }, svg);
+    el("text", { x: m.l + d * bw + bw / 2 - 3, y: H - 6 }, svg).textContent = d;
+  });
+  document.getElementById("benford").appendChild(svg);
+}
+
+fetch("../data/elecciones.json").then(r => r.json()).then(d => {
+  tabla("saltos", d.saltos, [
+    ["Votos gen./bal.", r => `${nro(r.votos_gen)} / ${nro(r.votos)}`, true],
+    ["LLA gen.", r => pct(r.lla_gen), true],
+    ["LLA bal.", r => pct(r.lla_bal), true],
+  ], r => tira(r.vecinas, r.mediana, r.salto, -0.6, 0.9,
+    `Salto de ${pct(r.salto)} contra una mediana de ${pct(r.mediana)}`));
+
+  tabla("desvio", d.desvio, [
+    ["Votos", r => nro(r.votos), true],
+    ["LLA", r => pct(r.lla), true],
+    ["Mediana", r => pct(r.mediana), true],
+  ], r => tira(r.vecinas, r.mediana, r.lla, 0, 1,
+    `LLA ${pct(r.lla)} contra una mediana de ${pct(r.mediana)}`));
+
+  tabla("participacion", d.participacion, [
+    ["Votos", r => nro(r.votos), true],
+    ["Particip.", r => pct(r.participacion), true],
+    ["Mediana", r => pct(r.mediana), true],
+  ], r => tira(r.vecinas, r.mediana, r.participacion, 0, 1,
+    `Participación ${pct(r.participacion)} contra una mediana de ${pct(r.mediana)}`));
+
+  document.getElementById("imposibles").textContent = d.imposibles_total
+    ? `${nro(d.imposibles_total)} mesas tienen más votos que electores.`
+    : `Ninguna. En las ${nro(d.mesas.gen)} mesas de la general y las ${nro(d.mesas.bal)} del balotaje con votos cargados, ninguna tiene más votos que electores en el padrón. El chequeo más básico pasa limpio.`;
+
+  benford(d.benford2);
+});
