@@ -7,10 +7,18 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#f2ece0">
 <link rel="stylesheet" href="css/diario.css">
+<script>
+const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
+function cambiarTema() {
+  const noche = document.documentElement.dataset.tema ? document.documentElement.dataset.tema === "noche" : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.tema = noche ? "dia" : "noche";
+  localStorage.setItem("tema", document.documentElement.dataset.tema);
+}
+</script>
 </head>
 <body>
 <header class="cabezal">
-  <div class="fecha"><span>Fuentes</span><span>y licencias</span><span><a href="/">← Tapa</a></span></div>
+  <div class="fecha"><span><button class="tema" onclick="cambiarTema()" aria-label="Cambiar entre edición de día y de noche">◐</button> Fuentes</span><span>y licencias</span><span><a href="/">← Tapa</a></span></div>
   <h1><a href="/" aria-label="raaaaaro">raaa<span class="rara">a</span>aro</a></h1>
 </header>
 <article class="nota">
@@ -18,6 +26,9 @@
     <h3>Datos</h3>
     <p><strong>Elecciones.</strong> Dirección Nacional Electoral (DINE), resultados provisorios por mesa de las elecciones presidenciales 2023, general y segunda vuelta. Publicados en <a href="https://datos.gob.ar/dataset?tags=Elecciones">datos.gob.ar</a> bajo licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC-BY 4.0</a>. Los datos fueron agregados por mesa y comparados entre sí; no se modificó ningún valor.</p>
     <p>Las cifras son del escrutinio provisorio y pueden diferir del definitivo.</p>
+    <p><strong>Focos de calor.</strong> Comisión Nacional de Actividades Espaciales (CONAE), servicio de focos de calor del satélite GOES-19 (<a href="https://focosdecalor.conae.gov.ar">focosdecalor.conae.gov.ar</a>). Se consultan en tiempo real desde el navegador.</p>
+    <p><strong>Alturas de río.</strong> Instituto Nacional del Agua (INA), sistema de información y alerta hidrológico (<a href="https://alerta.ina.gob.ar">alerta.ina.gob.ar</a>). Los rankings se calculan una vez por día; la serie de cada estación se consulta en tiempo real.</p>
+    <p><strong>Cartografía.</strong> Mapa base del Instituto Geográfico Nacional (<a href="https://www.ign.gob.ar">IGN</a>). Mapa interactivo con <a href="https://leafletjs.com">Leaflet</a> (BSD-2).</p>
     <h3>Tipografías</h3>
     <p>Libre Caslon (Impallari Type) e IBM Plex Mono (IBM), ambas bajo <a href="https://openfontlicense.org">SIL Open Font License</a>.</p>
     <h3>Código</h3>

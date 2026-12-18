@@ -106,7 +106,7 @@ fetch("/data/elecciones.json").then(r => r.json()).then(d => {
 
   document.getElementById("imposibles").textContent = d.imposibles_total
     ? `${nro(d.imposibles_total)} mesas tienen más votos que electores.`
-    : `Ninguna. En las ${nro(d.mesas.gen)} mesas de la general y las ${nro(d.mesas.bal)} del balotaje con votos cargados, ninguna tiene más votos que electores en el padrón. El chequeo más básico pasa limpio.`;
+    : `No se registraron casos. Ninguna de las ${nro(d.mesas.gen)} mesas de la general ni de las ${nro(d.mesas.bal)} del balotaje con votos cargados supera la cantidad de electores habilitados.`;
 
   benford(d.benford2);
 });

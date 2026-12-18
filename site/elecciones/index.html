@@ -13,43 +13,51 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#f2ece0">
 <link rel="stylesheet" href="../css/diario.css">
+<script>
+const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
+function cambiarTema() {
+  const noche = document.documentElement.dataset.tema ? document.documentElement.dataset.tema === "noche" : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.tema = noche ? "dia" : "noche";
+  localStorage.setItem("tema", document.documentElement.dataset.tema);
+}
+</script>
 </head>
 <body>
 <header class="cabezal">
-  <div class="fecha"><span>Elecciones</span><span>Presidenciales 2023</span><span><a href="/">← Tapa</a></span></div>
+  <div class="fecha"><span><button class="tema" onclick="cambiarTema()" aria-label="Cambiar entre edición de día y de noche">◐</button> Elecciones</span><span>Presidenciales 2023</span><span><a href="/">← Tapa</a></span></div>
   <h1><a href="/" aria-label="raaaaaro">raaa<span class="rara">a</span>aro</a></h1>
 </header>
 
 <article class="nota">
   <header>
-    <p class="volanta">Elecciones 2023 · mesa por mesa</p>
-    <h2>Mesas que no se parecen a su barrio</h2>
-    <p class="bajada">Cada mesa electoral tiene vecinas: las otras mesas de su circuito, que en general votan muy parecido. Acá están las que más se alejan del resto.</p>
+    <p class="volanta">Elecciones 2023 · El cruce de datos</p>
+    <h2>Las mesas que votaron distinto a su barrio</h2>
+    <p class="bajada">Las mesas de un mismo circuito electoral suelen arrojar resultados parecidos. El relevamiento identificó las que más se apartan de ese patrón en la elección presidencial de 2023.</p>
   </header>
 
   <aside>
-    <p><strong>Cómo leer los gráficos.</strong> Cada línea es un circuito. Los puntos grises son sus mesas, la raya negra es la mediana y el punto rojo es la mesa en cuestión.</p>
-    <p><strong>La z</strong> mide cuántas veces se aleja la mesa de la mediana, en unidades de la dispersión típica del circuito (desvío absoluto mediano). Más de 5 ya es mucho.</p>
-    <p><strong>Filtros.</strong> Solo mesas con 50 votos positivos o más y circuitos con 8 mesas o más.</p>
-    <p><strong>Raro no es trucho.</strong> Son datos del escrutinio provisorio, que es la carga de telegramas la misma noche. Un dígito mal tipeado alcanza para aparecer en esta lista. El escrutinio definitivo lo hace la Justicia Electoral y corrige buena parte de esto.</p>
+    <p><strong>Cómo leer los gráficos.</strong> Cada línea corresponde a un circuito. Los puntos grises son sus mesas; la raya negra, la mediana; el punto rojo, la mesa analizada.</p>
+    <p><strong>Metodología.</strong> El indicador z mide la distancia entre la mesa y la mediana de su circuito, en unidades de la dispersión habitual del circuito (desvío absoluto mediano). Un valor superior a 5 indica un caso atípico.</p>
+    <p>Se consideraron mesas con al menos 50 votos positivos, en circuitos de 8 mesas o más.</p>
+    <p><strong>Aclaración.</strong> Los datos corresponden al escrutinio provisorio, que se construye con los telegramas cargados la noche de la elección. Un error de tipeo alcanza para que una mesa figure en estos listados. El escrutinio definitivo está a cargo de la Justicia Electoral. Un caso atípico no implica irregularidad.</p>
     <p>Fuente: DINE, resultados provisorios por mesa (<a href="https://datos.gob.ar/dataset?tags=Elecciones">datos.gob.ar</a>, CC-BY 4.0). <a href="https://github.com/alheir/raaaaaro/blob/main/pipeline/elecciones.py">Cómo se calculó</a>.</p>
   </aside>
 
   <section>
-    <h3>El salto: de octubre a noviembre</h3>
-    <p>Entre la general y el balotaje cada mesa se movió. Lo normal es que las mesas de un mismo circuito se muevan juntas, para el mismo lado. Estas se movieron solas, para un lado o para el otro.</p>
+    <h3>De la general al balotaje</h3>
+    <p>Entre octubre y noviembre, las mesas de un mismo circuito tendieron a moverse en la misma dirección y en magnitudes similares. Estas registraron variaciones muy distintas a las de sus vecinas.</p>
     <table id="saltos"></table>
   </section>
 
   <section>
-    <h3>Balotaje: el voto distinto</h3>
-    <p>Resultado de cada mesa en el balotaje contra las demás de su circuito. Como había dos opciones, alcanza con medir una: usamos el porcentaje de LLA como eje (el de UxP es el espejo), sin que eso signifique nada.</p>
+    <h3>El resultado del balotaje</h3>
+    <p>Resultado de cada mesa frente al de su circuito. Con dos fórmulas en competencia, el porcentaje de una determina el de la otra: se toma el de LLA como referencia y el de UxP es su complemento.</p>
     <table id="desvio"></table>
   </section>
 
   <section>
-    <h3>La mesa vacía</h3>
-    <p>Participación en la general (votos sobre electores) contra el resto del circuito. Casi todas son mesas donde se cargaron pocos votos.</p>
+    <h3>Participación</h3>
+    <p>Votos emitidos sobre electores habilitados en la general, comparados con el resto del circuito. En la mayoría de los casos se trata de mesas con pocos votos cargados.</p>
     <table id="participacion"></table>
   </section>
 
@@ -59,10 +67,10 @@
   </section>
 
   <section>
-    <h3>Benford, con pinzas</h3>
-    <p>La ley de Benford dice cómo se reparten los dígitos en muchos datos naturales. Con conteos de mesa el primer dígito no sirve (una mesa tiene unos 350 electores, así que los números están acotados), por eso se mira el segundo.</p>
+    <h3>La ley de Benford y sus límites</h3>
+    <p>La ley de Benford describe cómo se distribuyen los dígitos en muchos conjuntos de datos. En conteos por mesa el primer dígito no es útil, porque cada mesa tiene alrededor de 350 electores y los números quedan acotados. Por eso se analiza el segundo.</p>
     <div id="benford"></div>
-    <p>Las barras son lo observado en todos los conteos de 10 votos o más; la línea roja, lo que predice Benford. Sobran ceros y unos y faltan ochos y nueves. Es lo esperable cuando los números están acotados por el tamaño de la mesa. No dice nada de fraude, y lo mostramos justamente porque es el gráfico que suele circular como si dijera.</p>
+    <p>Las barras muestran la distribución observada en todos los conteos de 10 votos o más; la línea roja, la esperada según Benford. Hay más ceros y unos, y menos ochos y nueves, de lo que predice la ley, algo esperable en números acotados por el tamaño de la mesa. Un estudio de Deckert, Myagkov y Ordeshook (<i>Political Analysis</i>, 2011) concluyó que este análisis no sirve para detectar fraude electoral. Se incluye porque es un gráfico que circula con frecuencia en redes con esa interpretación.</p>
   </section>
 </article>
 

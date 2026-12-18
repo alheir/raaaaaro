@@ -13,31 +13,40 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#f2ece0">
 <link rel="stylesheet" href="css/diario.css">
+<script>
+const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
+function cambiarTema() {
+  const noche = document.documentElement.dataset.tema ? document.documentElement.dataset.tema === "noche" : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.tema = noche ? "dia" : "noche";
+  localStorage.setItem("tema", document.documentElement.dataset.tema);
+}
+</script>
 </head>
 <body>
 <header class="cabezal">
-  <div class="fecha"><span>Buenos Aires</span><span>Año I · Número 1</span><span>Precio: gratis</span></div>
+  <div class="fecha"><span><button class="tema" onclick="cambiarTema()" aria-label="Cambiar entre edición de día y de noche">◐</button> Buenos Aires</span><span id="hoy">Año I · Número 1</span><span>Precio: gratis</span></div>
   <h1><a href="/" aria-label="raaaaaro">raaa<span class="rara">a</span>aro</a></h1>
-  <p class="lema">Datos públicos argentinos, leídos hasta que algo no cierra</p>
+  <p class="lema">Datos públicos argentinos, leídos con lupa</p>
 </header>
 <div class="cintillo" aria-hidden="true"><div>
-  <span>104.520 mesas revisadas</span><span>0 con más votos que electores</span><span>z máxima: 35,2</span><span>2 mesas espejo</span><span>datos abiertos, sin denuncias</span>
-  <span>104.520 mesas revisadas</span><span>0 con más votos que electores</span><span>z máxima: 35,2</span><span>2 mesas espejo</span><span>datos abiertos, sin denuncias</span>
+  <span>104.520 mesas revisadas</span><span>0 con más votos que electores</span><span>z máxima: 35,2</span><span>2 mesas espejo</span><span>fuente: DINE, escrutinio provisorio</span>
+  <span>104.520 mesas revisadas</span><span>0 con más votos que electores</span><span>z máxima: 35,2</span><span>2 mesas espejo</span><span>fuente: DINE, escrutinio provisorio</span>
 </div></div>
 
 <main class="tapa">
   <article>
-    <p class="volanta">Elecciones 2023 · mesa por mesa</p>
-    <h2><a href="elecciones/">Las mesas espejo: una en San Luis, otra en Formosa, cada una con un cero distinto</a></h2>
-    <p class="bajada">Revisamos las 104.000 mesas de la elección presidencial y buscamos las que no se parecen a sus vecinas. Casi todas tienen explicación aburrida. Algunas, no tanto.</p>
+    <p class="volanta">Elecciones 2023 · El cruce de datos</p>
+    <h2><a href="elecciones/">Dos mesas, dos provincias y el mismo cero: en una le tocó a LLA, en la otra a UxP</a></h2>
+    <p class="bajada">Un relevamiento de las 104.520 mesas de la elección presidencial detectó casos que se apartan de lo que votaron sus vecinas de circuito. La explicación más probable, en casi todos, es un error de carga de telegramas.</p>
     <figure class="portada">
       <div id="portada"></div>
-      <figcaption>Cada punto es una mesa del circuito 1022E, San Luis: cuánto se movió entre octubre y noviembre. Las otras nueve se corrieron todas para el mismo lado, entre 18 y 27 puntos. La roja, la 459, se fue 49 puntos para el otro.</figcaption>
+      <figcaption>Circuito 1022E, San Luis. Variación de cada mesa entre la general y el balotaje. Nueve mesas se movieron entre 18 y 27 puntos en un mismo sentido; la 459 (en rojo), 49 puntos en el contrario. Fuente: DINE.</figcaption>
     </figure>
     <div class="columnas">
-      <p>En la mesa 459 de Juan Martín de Pueyrredón, San Luis, La Libertad Avanza tuvo 121 votos en la general de octubre y cero en el balotaje de noviembre. En la mesa 1249 de Patiño, Formosa, pasó lo mismo al revés: Unión por la Patria tuvo 186 en octubre y cero en noviembre. Las dos mesas tienen unos 330 electores y en el balotaje se cargaron menos de 85 votos.</p>
-      <p>Lo más probable es lo de siempre: telegramas mal cargados esa noche, que el escrutinio definitivo corrigió. No hace falta pensar en otra cosa, y tampoco hizo falta ninguna denuncia para encontrarlas: alcanzó con comparar cada mesa con las otras de su circuito, que votan parecido porque son el mismo barrio.</p>
-      <p><a href="elecciones/">Las 20 mesas más raras de cada tipo, con sus vecinas →</a></p>
+      <p>En la mesa 459 del departamento Juan Martín de Pueyrredón, en San Luis, La Libertad Avanza obtuvo 121 votos en la elección general del 22 de octubre y ninguno en el balotaje del 19 de noviembre, según el escrutinio provisorio publicado por la Dirección Nacional Electoral (DINE). En la mesa 1249 de Patiño, Formosa, el registro es el inverso: Unión por la Patria pasó de 186 votos a cero.</p>
+      <p>Ambas mesas tienen alrededor de 330 electores, pero en el balotaje figuran con menos de 85 votos emitidos. El patrón es compatible con telegramas cargados de forma incompleta la noche de la elección, un tipo de error que el escrutinio definitivo, a cargo de la Justicia Electoral, suele corregir.</p>
+      <p>Los dos casos surgen de comparar cada mesa con las demás de su circuito electoral, que por cercanía suelen votar de manera parecida.</p>
+      <p><a href="elecciones/">El ranking completo, mesa por mesa →</a></p>
     </div>
   </article>
 
@@ -45,17 +54,18 @@
     <div class="proxima sello-wrap">
       <span class="sello">Visto en<br>el CSV</span>
       <span class="cifra">0</span>
-      <p>mesas con más votos que electores en todo el país, en generales y en balotaje. Eso sí cierra.</p>
+      <p>mesas con más votos que electores habilitados, en la general y en el balotaje. El control más básico no arrojó casos.</p>
     </div>
     <div class="proxima">
       <p class="volanta">Próximo número</p>
       <h3>El pulso de los bondis</h3>
-      <p>Velocidad de los colectivos porteños, hora por hora y corredor por corredor.</p>
+      <p>A qué velocidad circulan los colectivos porteños, por hora y por corredor, según el GPS de cada unidad.</p>
     </div>
     <div class="proxima">
-      <p class="volanta">Próximo número</p>
-      <h3>Fuego y agua</h3>
-      <p>Focos de calor de la CONAE y alturas de río del INA cerca de cualquier punto del mapa.</p>
+      <p class="volanta">En vivo</p>
+      <h3><a href="fuego-y-agua/">Fuego y agua</a></h3>
+      <p id="titular-rios" class="rojo"></p>
+      <p>Focos de calor detectados por satélite y alturas de los ríos, punto por punto. Qué estaciones marcan hoy su nivel más alto o más bajo del año. <a href="fuego-y-agua/">Ver el mapa →</a></p>
     </div>
   </div>
 </main>
@@ -63,6 +73,14 @@
 <footer class="pie">
   Hecho por <a href="https://aheir.com.ar">Ale</a> con datos abiertos. Código en <a href="https://github.com/alheir/raaaaaro">GitHub</a>. <a href="fuentes.html">Fuentes y licencias</a>.
 </footer>
+<script>
+document.getElementById("hoy").textContent = new Date().toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " · Año I";
+</script>
 <script src="/js/graficos.js"></script>
+<script>
+fetch("/data/rios.json").then(r => r.json()).then(d => {
+  document.getElementById("titular-rios").textContent = `${d.en_alerta.length} estaciones de río superaban su nivel de alerta al ${new Date(d.generado).toLocaleDateString("es-AR", { day: "numeric", month: "long" })}, según el INA.`;
+});
+</script>
 </body>
 </html>

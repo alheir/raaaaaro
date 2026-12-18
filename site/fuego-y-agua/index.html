@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fuego y agua · raaaaaro</title>
+<meta name="description" content="Focos de calor de la CONAE y alturas de río del INA cerca de cualquier punto, y los ríos que hoy están más raros que en todo el año.">
+<meta property="og:title" content="Fuego y agua · raaaaaro">
+<meta property="og:description" content="Focos de calor y alturas de río cerca de cualquier punto del país.">
+<meta property="og:image" content="https://raaaaaro.aheir.com.ar/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f2ece0">
+<link rel="stylesheet" href="/vendor/leaflet.css">
+<link rel="stylesheet" href="/css/diario.css">
+<script>
+const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
+function cambiarTema() {
+  const noche = document.documentElement.dataset.tema ? document.documentElement.dataset.tema === "noche" : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.tema = noche ? "dia" : "noche";
+  localStorage.setItem("tema", document.documentElement.dataset.tema);
+}
+</script>
+</head>
+<body>
+<header class="cabezal">
+  <div class="fecha"><span><button class="tema" onclick="cambiarTema()" aria-label="Cambiar entre edición de día y de noche">◐</button> Fuego y agua</span><span>En vivo</span><span><a href="/">← Tapa</a></span></div>
+  <h1><a href="/" aria-label="raaaaaro">raaa<span class="rara">a</span>aro</a></h1>
+</header>
+
+<article class="nota">
+  <header>
+    <p class="volanta">Ambiente · Datos en tiempo real</p>
+    <h2>Focos de calor y altura de los ríos, punto por punto</h2>
+    <p class="bajada">El satélite GOES-19 releva focos de calor cada diez minutos y la red del Instituto Nacional del Agua informa a diario la altura de cientos de ríos. El mapa permite consultar ambos datos para cualquier punto del país.</p>
+  </header>
+
+  <aside>
+    <p><strong>Cómo leer el mapa.</strong> Los puntos rojos son focos de calor de las últimas 24 horas. Los círculos son estaciones hidrométricas: cuanto más relleno, más alto está el río en relación con su último año.</p>
+    <p><strong>Aclaración.</strong> Un foco de calor no equivale a un incendio confirmado. Es un píxel con temperatura superior a la de su entorno, que puede corresponder a un incendio forestal, una quema de pastizales o una fuente industrial. Cada píxel del GOES cubre unos 2 kilómetros.</p>
+    <p><strong>Metodología.</strong> El percentil compara la última altura registrada con los promedios diarios de los últimos doce meses en la misma estación. Un 100% indica el valor más alto del período.</p>
+    <p>Fuentes: focos de calor de la <a href="https://focosdecalor.conae.gov.ar">CONAE</a> (GOES-19), alturas del <a href="https://alerta.ina.gob.ar">INA</a>, mapa base del <a href="https://www.ign.gob.ar">IGN</a>. Los focos y las series de cada estación se consultan en tiempo real; los rankings se actualizan una vez por día.</p>
+  </aside>
+
+  <section class="mapa-wrap">
+    <div class="mapa-botones">
+      <button id="ubicacion">Usar mi ubicación</button>
+      <span class="meta" id="estado">Cargando focos…</span>
+    </div>
+    <div id="mapa" role="application" aria-label="Mapa de focos de calor y estaciones de río"></div>
+    <div id="cerca" aria-live="polite"><p class="meta">Elegí un punto en el mapa para ver los datos de la zona.</p></div>
+  </section>
+
+  <section>
+    <h3 id="titulo-alerta">Estaciones sobre el nivel de alerta</h3>
+    <p>Estaciones cuya última medición supera el nivel de alerta fijado por el INA para ese punto.</p>
+    <table id="en_alerta"></table>
+  </section>
+
+  <section class="recuadro">
+    <h3>Fuentes oficiales</h3>
+    <p>Este mapa no reemplaza los avisos oficiales. Ante una emergencia, consultá:</p>
+    <ul>
+      <li><a href="https://www.smn.gob.ar/alertas" target="_blank" rel="noopener">Servicio Meteorológico Nacional</a>: alertas por tormentas, viento y calor.</li>
+      <li><a href="https://www.argentina.gob.ar/interior/ambiente/manejo-del-fuego" target="_blank" rel="noopener">Servicio Nacional de Manejo del Fuego</a>: reporte diario de incendios activos.</li>
+      <li><a href="https://www.ina.gob.ar/alerta/index.php" target="_blank" rel="noopener">Instituto Nacional del Agua</a>: sistema de alerta hidrológico y pronósticos por cuenca.</li>
+      <li><a href="https://catalogos5.conae.gov.ar/catalogofocos/" target="_blank" rel="noopener">CONAE</a>: catálogo histórico de focos de calor.</li>
+    </ul>
+    <p class="meta">Emergencias: 911 · Bomberos: 100 · Defensa Civil: 103</p>
+  </section>
+
+  <section>
+    <h3>Ríos en su nivel más alto del año</h3>
+    <p>Estaciones cuya última medición se ubica entre las más altas de los últimos doce meses.</p>
+    <table id="altos"></table>
+  </section>
+
+  <section>
+    <h3>Las mayores crecidas de la semana</h3>
+    <p>Aumento de los últimos siete días en relación con la variación anual de cada río. Así, un metro de crecida en un arroyo pesa más que la misma cifra en el Paraná.</p>
+    <table id="subidas"></table>
+  </section>
+
+  <section>
+    <h3>Ríos en su nivel más bajo del año</h3>
+    <p>Estaciones cuya última medición se ubica entre las más bajas de los últimos doce meses.</p>
+    <table id="bajos"></table>
+  </section>
+  <p class="meta" id="generado"></p>
+</article>
+
+<footer class="pie">
+  Hecho por <a href="https://aheir.com.ar">Ale</a> con datos abiertos. Código en <a href="https://github.com/alheir/raaaaaro">GitHub</a>. <a href="/fuentes.html">Fuentes y licencias</a>.
+</footer>
+<script src="/vendor/leaflet.js"></script>
+<script src="/js/fuego.js"></script>
+</body>
+</html>
