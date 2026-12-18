@@ -7,6 +7,7 @@ Pide de a una serie, con pausa: son ~500 pedidos chicos, no hay apuro.
 
 import gzip
 import json
+import os
 import statistics
 import time
 import urllib.request
@@ -15,7 +16,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 API = "https://alerta.ina.gob.ar/a5"
-OUT = Path(__file__).resolve().parent.parent / "site" / "data" / "rios.json"
+OUT = Path(os.environ.get("RAAAAARO_OUT") or Path(__file__).resolve().parent.parent / "site" / "data" / "rios.json")
 PAUSA = 0.4
 TOP = 15
 # el INA a veces da el río como código; lo que no está acá y viene en mayúsculas se descarta
@@ -94,7 +95,7 @@ def main() -> None:
 
     series = [f["properties"] for f in get("obs/puntual/series?format=geojson&var_id=2&proc_id=1")["features"]]
     series = [s for s in series if s.get("public") and (s.get("timeend") or "") >= reciente]
-    print(f"{len(series)} series con datos de los últimos 3 días")
+    print(f"{len(series)} series con datos de los últimos 3 días", flush=True)
 
     ok = []
     for i, s in enumerate(series, 1):
@@ -126,7 +127,10 @@ def main() -> None:
         "estaciones": [e if e["id"] in destacadas else {k: v for k, v in e.items() if k != "serie"} for e in ok],
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    tmp = OUT.with_suffix(".tmp")  # escribir aparte y renombrar: nunca se sirve un JSON a medias
+    tmp.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    tmp.chmod(0o644)
+    tmp.replace(OUT)
     print(f"{OUT}: {len(ok)} estaciones, {len(en_alerta)} sobre nivel de alerta, {OUT.stat().st_size // 1024} KB")
 
 

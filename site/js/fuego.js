@@ -50,7 +50,7 @@ fetch("/data/rios.json").then(r => r.json()).then(d => {
   const porId = Object.fromEntries(estaciones.map(e => [e.id, e]));
   for (const e of estaciones) {
     L.circleMarker([e.lat, e.lon], {
-      radius: 3.5, color: css("--tinta"), weight: 1, fillColor: css("--tinta"), fillOpacity: e.pct * .9,
+      radius: 3.5, color: css("--tinta"), weight: .8, opacity: .55, fillColor: css("--tinta"), fillOpacity: e.pct * .75,
     }).bindTooltip(`${esc(e.nombre)}${e.rio ? " · " + esc(e.rio) : ""}: ${pct(e.pct)}`).on("click", () => elegir([e.lat, e.lon]))
       .addTo(mapa);
   }
@@ -64,8 +64,10 @@ fetch("/data/rios.json").then(r => r.json()).then(d => {
   ranking("subidas", d.subidas.map(i => porId[i]), e => `${e.cambio7 > 0 ? "+" : ""}${num(e.cambio7)} m`, "7 días");
   ranking("bajos", d.bajos.map(i => porId[i]), e => `${pct(e.pct)}`, "Percentil");
   const g = new Date(d.generado);
+  document.getElementById("actualizado").textContent =
+    `Ríos actualizados el ${g.toLocaleDateString("es-AR", { day: "numeric", month: "long" })}, ${g.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false })} h`;
   document.getElementById("generado").textContent =
-    `Rankings calculados el ${g.toLocaleString("es-AR", { dateStyle: "long", timeStyle: "short" })} con ${estaciones.length} estaciones.`;
+    `Rankings calculados el ${g.toLocaleDateString("es-AR", { dateStyle: "long" })} a las ${g.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false })} con ${estaciones.length} estaciones.`;
 });
 
 function ranking(id, filas, valor, titulo) {

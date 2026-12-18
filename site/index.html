@@ -12,7 +12,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#f2ece0">
-<link rel="stylesheet" href="css/diario.css">
+<link rel="stylesheet" href="css/diario.css?v=3">
 <script>
 const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
 function cambiarTema() {
@@ -76,7 +76,7 @@ function cambiarTema() {
 <script>
 document.getElementById("hoy").textContent = new Date().toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " · Año I";
 </script>
-<script src="/js/graficos.js"></script>
+<script src="/js/graficos.js?v=3"></script>
 <script>
 fetch("/data/rios.json").then(r => r.json()).then(d => {
   document.getElementById("titular-rios").textContent = `${d.en_alerta.length} estaciones de río superaban su nivel de alerta al ${new Date(d.generado).toLocaleDateString("es-AR", { day: "numeric", month: "long" })}, según el INA.`;

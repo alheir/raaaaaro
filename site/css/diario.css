@@ -37,7 +37,9 @@ a:hover { color: var(--rojo); }
 .cabezal .fecha, .volanta, .meta, .pie, th, .num {
   font-family: var(--mono); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase;
 }
-.cabezal .fecha { display: flex; justify-content: space-between; border-bottom: 1px solid var(--tinta); padding-bottom: .3rem; }
+.cabezal .fecha { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1rem; border-bottom: 1px solid var(--tinta); padding-bottom: .3rem; }
+.cabezal .fecha span:first-child { text-align: left; }
+.cabezal .fecha span:last-child { text-align: right; }
 .cabezal h1 {
   font: 400 clamp(3.4rem, 13vw, 8.5rem)/.9 "Caslon Display", var(--serif);
   letter-spacing: -.02em; margin: .9rem 0 .3rem;
@@ -96,6 +98,7 @@ td svg { display: block; width: 100%; min-width: 9rem; height: 22px; }
   .tapa, .nota { grid-template-columns: 1fr; }
   .tapa > * + * { border-left: 0; padding-left: 0; border-top: 1px solid var(--tinta); margin-top: 1.5rem; padding-top: 1rem; }
   .nota aside { grid-column: 1; grid-row: auto; margin-top: 1.5rem; }
+  .cabezal .fecha { grid-template-columns: 1fr 1fr; }
   .cabezal .fecha span:nth-child(2) { display: none; }
   .ocultable { display: none; }
 }
@@ -218,3 +221,5 @@ svg.linea circle { fill: var(--rojo); animation: aparecer .3s 1.4s both; }
 .recuadro ul { margin: .3rem 0 .6rem; padding-left: 1.1rem; }
 .recuadro li { margin-bottom: .3rem; }
 .recuadro li::marker { color: var(--rojo); }
+.sellito { border: 1px solid var(--rojo); color: var(--rojo); padding: .15rem .45rem; }
+.sellito:empty { display: none; }

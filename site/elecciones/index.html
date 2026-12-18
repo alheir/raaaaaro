@@ -12,7 +12,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#f2ece0">
-<link rel="stylesheet" href="../css/diario.css">
+<link rel="stylesheet" href="../css/diario.css?v=3">
 <script>
 const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
 function cambiarTema() {
@@ -32,14 +32,14 @@ function cambiarTema() {
   <header>
     <p class="volanta">Elecciones 2023 · El cruce de datos</p>
     <h2>Las mesas que votaron distinto a su barrio</h2>
-    <p class="bajada">Las mesas de un mismo circuito electoral suelen arrojar resultados parecidos. El relevamiento identificó las que más se apartan de ese patrón en la elección presidencial de 2023.</p>
+    <p class="bajada">Las mesas de un mismo circuito electoral suelen arrojar resultados parecidos. El relevamiento identificó las que más se apartan de ese patrón en la <a href="https://es.wikipedia.org/wiki/Elecciones_presidenciales_de_Argentina_de_2023" target="_blank" rel="noopener">elección presidencial de 2023</a>.</p>
   </header>
 
   <aside>
     <p><strong>Cómo leer los gráficos.</strong> Cada línea corresponde a un circuito. Los puntos grises son sus mesas; la raya negra, la mediana; el punto rojo, la mesa analizada.</p>
     <p><strong>Metodología.</strong> El indicador z mide la distancia entre la mesa y la mediana de su circuito, en unidades de la dispersión habitual del circuito (desvío absoluto mediano). Un valor superior a 5 indica un caso atípico.</p>
     <p>Se consideraron mesas con al menos 50 votos positivos, en circuitos de 8 mesas o más.</p>
-    <p><strong>Aclaración.</strong> Los datos corresponden al escrutinio provisorio, que se construye con los telegramas cargados la noche de la elección. Un error de tipeo alcanza para que una mesa figure en estos listados. El escrutinio definitivo está a cargo de la Justicia Electoral. Un caso atípico no implica irregularidad.</p>
+    <p><strong>Aclaración.</strong> Los datos corresponden al escrutinio provisorio de la <a href="https://www.argentina.gob.ar/dine" target="_blank" rel="noopener">Dirección Nacional Electoral</a>, que se construye con los telegramas cargados la noche de la elección. Un error de tipeo alcanza para que una mesa figure en estos listados. El escrutinio definitivo está a cargo de la <a href="https://www.electoral.gob.ar/" target="_blank" rel="noopener">Justicia Electoral</a>. Un caso atípico no implica irregularidad.</p>
     <p>Fuente: DINE, resultados provisorios por mesa (<a href="https://datos.gob.ar/dataset?tags=Elecciones">datos.gob.ar</a>, CC-BY 4.0). <a href="https://github.com/alheir/raaaaaro/blob/main/pipeline/elecciones.py">Cómo se calculó</a>.</p>
   </aside>
 
@@ -68,15 +68,15 @@ function cambiarTema() {
 
   <section>
     <h3>La ley de Benford y sus límites</h3>
-    <p>La ley de Benford describe cómo se distribuyen los dígitos en muchos conjuntos de datos. En conteos por mesa el primer dígito no es útil, porque cada mesa tiene alrededor de 350 electores y los números quedan acotados. Por eso se analiza el segundo.</p>
+    <p>La <a href="https://es.wikipedia.org/wiki/Ley_de_Benford" target="_blank" rel="noopener">ley de Benford</a> describe cómo se distribuyen los dígitos en muchos conjuntos de datos. En conteos por mesa el primer dígito no es útil, porque cada mesa tiene alrededor de 350 electores y los números quedan acotados. Por eso se analiza el segundo.</p>
     <div id="benford"></div>
-    <p>Las barras muestran la distribución observada en todos los conteos de 10 votos o más; la línea roja, la esperada según Benford. Hay más ceros y unos, y menos ochos y nueves, de lo que predice la ley, algo esperable en números acotados por el tamaño de la mesa. Un estudio de Deckert, Myagkov y Ordeshook (<i>Political Analysis</i>, 2011) concluyó que este análisis no sirve para detectar fraude electoral. Se incluye porque es un gráfico que circula con frecuencia en redes con esa interpretación.</p>
+    <p>Las barras muestran la distribución observada en todos los conteos de 10 votos o más; la línea roja, la esperada según Benford. Hay más ceros y unos, y menos ochos y nueves, de lo que predice la ley, algo esperable en números acotados por el tamaño de la mesa. <a href="https://doi.org/10.1093/pan/mpr014" target="_blank" rel="noopener">Un estudio de Deckert, Myagkov y Ordeshook</a> (<i>Political Analysis</i>, 2011) concluyó que este análisis no sirve para detectar fraude electoral. Se incluye porque es un gráfico que circula con frecuencia en redes con esa interpretación.</p>
   </section>
 </article>
 
 <footer class="pie">
   Hecho por <a href="https://aheir.com.ar">Ale</a> con datos abiertos. Código en <a href="https://github.com/alheir/raaaaaro">GitHub</a>. <a href="../fuentes.html">Fuentes y licencias</a>.
 </footer>
-<script src="/js/graficos.js"></script>
+<script src="/js/graficos.js?v=3"></script>
 </body>
 </html>
