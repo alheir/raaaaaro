@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://raaaaaro.aheir.com.ar/sitemap.xml

@@ -6,6 +6,7 @@ set -e
 cd "$(dirname "$0")"
 (cd pipeline && uv run python test_pipelines.py && uv run python test_indicadores.py)
 python pipeline/test_sitio.py
+python pipeline/sitemap.py
 for f in site/js/*.js; do node --check "$f"; done
 tar -C site \
   --exclude=./data/rios.json --exclude=./data/bancos.json --exclude=./data/sube.json --exclude=./data/sube_lineas.json \
