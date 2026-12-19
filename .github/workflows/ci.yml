@@ -1,0 +1,20 @@
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync
+      - name: Pipelines (sin red)
+        working-directory: pipeline
+        run: |
+          uv run python test_pipelines.py
+          uv run python test_indicadores.py
+      - name: Links internos del sitio
+        run: python3 pipeline/test_sitio.py
+      - name: Sintaxis de los scripts del sitio
+        run: for f in site/js/*.js; do node --check "$f"; done
