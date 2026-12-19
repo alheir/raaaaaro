@@ -4,7 +4,7 @@
   uvx --with mido python musica/otros.py vals vals.mid
   uvx --with mido python musica/otros.py chamame chamame.mid
   uvx --with mido python musica/otros.py cierre cierre.mid
-Nivel parejo con el tango (-19 dB medio): GANANCIA=19.5 para el chamamé, 16.5 para el cierre, 20 el resto.
+Nivel parejo con el tango (-19 dB medio): GANANCIA=19.5 para el chamamé, 17.5 para el cierre, 20 el resto.
 Después, igual que el tango: FluidSynth con GeneralUser GS y el gramófono de musica/render.sh.
 
 Milonga del padrón: milonga ciudadana en la menor, 3-3-2 en el bajo y la guitarra, bandoneón al frente,
@@ -16,9 +16,10 @@ parte B en mi menor y la campanita de la máquina de escribir cada ocho compases
 Chamamé de la crecida: en la mayor a 116, acordeón en terceras con mordentes, rasguido de 6/8 con el chas antes
 del bajo y hemiola de 3/4 al cierre de cada frase larga,
 guitarra rasgueando en el medio y parte B en re; sin percusión, salvo la campanita del final.
-Cierre de edición: la redacción a la hora de cerrar. La máquina se acelera sobre un redoble de timbal, pasan
-el tango, la milonga, el vals y el chamamé, cada uno con su tempo, unidos por campanita y sello como quien pasa
-de sección, y el tango vuelve lento y grandioso con cuerdas, coro y timbales hasta el chan-chán final.
+Cierre de edición: la redacción a la hora de cerrar. La máquina se acelera sobre un redoble de timbal y pasan
+el tango, la milonga, el vals y el chamamé encadenados como en un popurrí de orquesta típica: cada uno termina en
+la dominante del que sigue (mi 7, re 7, mi 7, la 7) mientras el tempo acelera o frena hacia el nuevo. El tango
+vuelve lento y grandioso con cuerdas, coro y timbales hasta el chan-chán final.
 """
 
 import random
@@ -78,9 +79,9 @@ def guardar(ruta, bpm, fin):
 
 
 # ---------------------------------------------------------------- milonga
-def milonga(ruta=None, t0=None):
+def milonga(ruta=None, t0=None, pivote=None):
     C = 16 * S  # dos compases de 2/4
-    AC = {"Am": (45, [57, 60, 64]), "E7": (40, [56, 62, 64]), "Dm": (38, [57, 62, 65]), "G7": (43, [55, 59, 65]),
+    AC = {"Am": (45, [57, 60, 64]), "E7": (40, [56, 62, 64]), "D7": (38, [54, 60, 62]), "Dm": (38, [57, 62, 65]), "G7": (43, [55, 59, 65]),
           "C": (36, [55, 60, 64]), "A7": (45, [55, 61, 64])}
     ARM_A = ["Am", "E7", "Am", "Dm", "G7", "C", "E7", "Am"]
     ARM_B = ["C", "G7", "G7", "C", "A7", "Dm", "E7", "Am"]
@@ -102,12 +103,12 @@ def milonga(ruta=None, t0=None):
          [(69, 0, 8)]]
     TRESTRESDOS = (0, 3, 6, 8, 11, 14)
 
-    def base(arm, t0, guitarra=True, piano=False, sellos=False):
+    def base(arm, t0, guitarra=True, piano=False, sellos=False, cortar=True):
         """El bajo lleva el 3-3-2; la guitarra rasguea (las cuerdas no suenan juntas), abajo en el tiempo y
         arriba en el contratiempo, y alterna el 3-3-2 con la habanera. Al final de cada frase, corte: el uno y silencio."""
         for i, ac in enumerate(arm):
             t, (raiz, notas) = t0 + i * C, AC[ac]
-            corte = i == len(arm) - 1 and len(arm) > 2  # la intro no corta
+            corte = cortar and i == len(arm) - 1 and len(arm) > 2  # la intro no corta
             for k, g in enumerate(TRESTRESDOS[:1] if corte else TRESTRESDOS):
                 nota(BAJO, raiz if k % 3 != 1 else raiz + 7, t + g * S + random.randint(-4, 4), int(1.4 * S),
                      (84 if k % 3 == 0 else 62) + random.randint(-6, 6))
@@ -128,8 +129,8 @@ def milonga(ruta=None, t0=None):
             if sellos:  # un sello por compás doble, en el uno
                 sello(t, 44)
 
-    if t0 is not None:  # solo la parte A, para el cierre
-        melodia(BANDO, A, t0, C, 86, legato=0.88); base(ARM_A, t0, piano=True, sellos=True)
+    if t0 is not None:  # solo la parte A, para el cierre; el último compás pasa a la dominante del tema que sigue
+        melodia(BANDO, A, t0, C, 86, legato=0.88); base(ARM_A[:-1] + [pivote], t0, piano=True, sellos=True, cortar=False)
         return t0 + 8 * C
     t = 0
     base(["Am", "E7"], t); t += 2 * C  # intro: bajo y guitarra solos
@@ -158,9 +159,9 @@ def milonga(ruta=None, t0=None):
 
 
 # ---------------------------------------------------------------- vals
-def vals(ruta=None, t0=None):
+def vals(ruta=None, t0=None, pivote=None):
     C = 12 * S  # 3/4
-    AC = {"G": (43, [59, 62, 67]), "D7": (38, [57, 60, 66]), "G7": (43, [59, 62, 65]), "C": (36, [60, 64, 67]),
+    AC = {"G": (43, [59, 62, 67]), "D7": (38, [57, 60, 66]), "E7": (40, [56, 62, 64]), "G7": (43, [59, 62, 65]), "C": (36, [60, 64, 67]),
           "Em": (40, [59, 64, 67]), "B7": (35, [59, 63, 66]), "Am": (45, [57, 60, 64])}
     ARM_A = ["G", "G", "D7", "D7", "D7", "D7", "G", "G", "G7", "G7", "C", "C", "D7", "D7", "G", "G"]
     ARM_B = ["Em", "Em", "B7", "B7", "B7", "B7", "Em", "Em", "Am", "Am", "Em", "Em", "B7", "B7", "Em", "D7"]
@@ -177,7 +178,7 @@ def vals(ruta=None, t0=None):
 
     SOL = sorted(n + 12 * o for n in (43, 45, 47, 48, 50, 52, 54) for o in (-1, 0, 1))  # sol mayor
 
-    def base(arm, t0, piano=False, rotativa=False):
+    def base(arm, t0, piano=False, rotativa=False, enlaza=False):
         for i, ac in enumerate(arm):
             t, (raiz, notas) = t0 + i * C, AC[ac]
             nota(BAJO, raiz if i % 2 == 0 else raiz + 7 if raiz < 40 else raiz - 5, t, 3 * S, 94)
@@ -198,12 +199,12 @@ def vals(ruta=None, t0=None):
                 nota(PERC, 77, t, S, 40)
                 for g in (4, 8):
                     nota(PERC, 70, t + g * S, S, 30)
-            if i % 8 == 7:
+            if i % 8 == 7 and not (enlaza and i == len(arm) - 1):  # en el popurrí, sin campanita en la unión
                 ding(t + C)
 
     if t0 is not None:
         melodia(VIOLIN, A, t0, C, 82, legato=0.97); melodia(BANDO, A, t0, C, 66, octava=-1, legato=0.8)
-        base(ARM_A, t0, piano=True, rotativa=True)
+        base(ARM_A[:-1] + [pivote], t0, piano=True, rotativa=True, enlaza=True)
         return t0 + 16 * C
     t = 0
     base(["G", "G", "D7", "D7"], t); t += 4 * C
@@ -225,7 +226,7 @@ def vals(ruta=None, t0=None):
 
 
 # ---------------------------------------------------------------- chamamé
-def chamame(ruta=None, t0=None):
+def chamame(ruta=None, t0=None, pivote=None):
     C = 12 * S  # un compás de 6/8: seis corcheas de dos semicorcheas
     AC = {"A": (45, [57, 61, 64]), "E7": (40, [56, 62, 64]), "A7": (45, [55, 61, 64]), "D": (38, [57, 62, 66]),
           "F#m": (42, [57, 61, 66]), "Bm": (47, [59, 62, 66])}
@@ -277,7 +278,7 @@ def chamame(ruta=None, t0=None):
 
     if t0 is not None:
         melodia(ACORDEON, A, t0, C, 86, legato=0.9); melodia(ACORDEON, terceras(A), t0, C, 72, legato=0.9); mordentes(A, t0, 66)
-        base(ARM_A, t0)
+        base(ARM_A[:-1] + [pivote], t0)
         return t0 + 16 * C
     t = 0
     base(["A", "A", "E7", "A"], t); t += 4 * C
@@ -300,7 +301,8 @@ def chamame(ruta=None, t0=None):
 def cierre(ruta):
     C = 16 * S  # 4/4
     # el tema A y la armonía del tango, copiados de musica/tango.py (que se ejecuta entero al importarlo)
-    AC = {"Dm": (38, [57, 62, 65]), "Gm6": (43, [55, 58, 64]), "A7": (45, [55, 61, 64]), "Bb7": (46, [56, 62, 65])}
+    AC = {"Dm": (38, [57, 62, 65]), "Gm6": (43, [55, 58, 64]), "A7": (45, [55, 61, 64]), "Bb7": (46, [56, 62, 65]),
+          "E7": (40, [56, 62, 64])}
     ARM = ["Dm", "Gm6", "A7", "Dm", "Bb7", "A7", "Dm", "A7"]
     TEMA = [[(74, 0, 3), (77, 3, 1), (81, 4, 4), (79, 10, 2), (77, 12, 2), (76, 14, 2)],
             [(74, 0, 3), (76, 3, 1), (79, 4, 4), (82, 10, 2), (81, 12, 2), (79, 14, 2)],
@@ -310,6 +312,7 @@ def cierre(ruta):
             [(73, 0, 3), (76, 3, 1), (79, 4, 4), (77, 10, 1), (76, 11, 1), (74, 12, 2), (73, 14, 2)],
             [(74, 0, 2), (69, 2, 2), (74, 4, 2), (77, 6, 2), (81, 8, 4), (86, 12, 4)],
             [(85, 0, 16)]]
+    TEMA_PASE = TEMA[:7] + [[(83, 0, 8), (80, 8, 8)]]  # la primera vuelta termina en mi 7, hacia la milonga
     tempos = []  # (tick, bpm), para ubicar en segundos los guiños de la "a"
 
     def a_tempo(t, bpm):
@@ -337,8 +340,9 @@ def cierre(ruta):
                 for n in notas:
                     nota(PIANO, n, t + g * S + random.randint(-4, 4), S, vel - (0 if g in (0, 8) else 16))
 
-    def pase(t):  # cambio de sección: el carro vuelve, campanita y sello
-        ding(t); sello(t, 70)
+    def rampa(t0, largo, desde, hasta, pasos=8):  # accelerando o ritardando a lo largo del compás de pase
+        for k in range(pasos):
+            a_tempo(t0 + largo * k // pasos, round(desde + (hasta - desde) * (k + 1) / pasos))
 
     t = 0
     a_tempo(t, 116)
@@ -346,17 +350,16 @@ def cierre(ruta):
     maquina(t, 3, 0.15, 0.95)
     redoble(t + 2 * C, C, 38, 30, 96)
     t += 3 * C
-    nota(TIMBAL, 38, t, 4 * S, 110); pase(t)
-    # 2. tango
-    melodia(BANDO, TEMA, t, C, 86, legato=0.7); marcato(t, ARM, 76); maquina(t, 8, 0.08, 0.08)
+    nota(TIMBAL, 38, t, 4 * S, 110); ding(t); sello(t, 70)
+    # 2. tango, que en el último compás pasa a mi 7 y acelera hacia la milonga
+    melodia(BANDO, TEMA_PASE, t, C, 86, legato=0.7); marcato(t, ARM[:-1] + ["E7"], 76); maquina(t, 7, 0.08, 0.08)
+    rampa(t + 7 * C, C, 116, 138)
     t += 8 * C
-    pase(t)
-    # 3. milonga, 4. vals, 5. chamamé: cada una con su tempo
-    a_tempo(t, 138); t = milonga(t0=t); pase(t)
-    a_tempo(t, 176); t = vals(t0=t); pase(t)
-    a_tempo(t, 116); t = chamame(t0=t)
+    # 3. milonga en la menor -> re 7; 4. vals en sol -> mi 7; 5. chamamé en la -> la 7, cada pase con su rampa
+    t_ini = t; t = milonga(t0=t, pivote="D7"); rampa(t - (t - t_ini) // 8, (t - t_ini) // 8, 138, 176)
+    t_ini = t; t = vals(t0=t, pivote="E7"); rampa(t - (t - t_ini) // 16, (t - t_ini) // 16, 176, 116)
+    t_ini = t; t = chamame(t0=t, pivote="A7"); rampa(t - (t - t_ini) // 16, (t - t_ini) // 16, 116, 92)
     # 6. crecida: dominante de re con trémolo de cuerdas y redoble que sube
-    a_tempo(t, 92)
     for n in (45, 57, 61, 64, 67):
         for k in range(32):
             nota(CUERDAS, n, t + k * S, S, 40 + k * 2)
@@ -394,8 +397,8 @@ def cierre(ruta):
             nota(canal, n, t + 6 * S, S, 110)
     nota(BAJO, 26, t + 6 * S, S, 118); nota(TIMBAL, 38, t + 6 * S, 4 * S, 122); sello(t + 6 * S, 110)
     guino.append(segundos(t + 6 * S))
-    ding(t + 2 * C)
-    t += 3 * C
+    ding(t + C)  # la campanita apenas se apaga el acorde
+    t += C + C // 2
     guardar(ruta, 116, t)
     print("guiños:", ", ".join(f"{g:.1f}" for g in guino))
 
