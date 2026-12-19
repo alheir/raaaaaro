@@ -31,6 +31,11 @@
     if (sonando) boton.classList.remove("seguir");
     rotular();
   };
+  // la aguja cae solo cuando un tema empieza desde el principio, no en cada vuelta del loop
+  const sonar = () => {
+    if (audio.currentTime < 0.3) { const a = new Audio("/musica/aguja.mp3"); a.volume = 0.6; a.play().catch(() => {}); }
+    return audio.play();
+  };
   const guardar = () => audio && sessionStorage.setItem("musica", JSON.stringify({ id, t: audio.currentTime, sonando: !audio.paused }));
 
   function crear(cual, desde = 0) {
@@ -45,7 +50,7 @@
     });
     audio.addEventListener("ended", () => {  // con "todas", pasa a la siguiente
       crear(ORDEN[(ORDEN.indexOf(id) + 1) % ORDEN.length]);
-      audio.play().then(() => marcar(true));
+      sonar().then(() => marcar(true));
     });
     rotular();
   }
@@ -54,7 +59,7 @@
   boton.addEventListener("click", () => {
     if (!audio) crear(id);
     const prender = audio.paused;
-    prender ? audio.play() : audio.pause();
+    prender ? sonar() : audio.pause();
     marcar(prender);
     guardar();
   });
@@ -72,7 +77,7 @@
     const sonaba = audio && !audio.paused;
     if (modo !== "todas" && modo !== id) crear(modo);
     else if (audio) audio.loop = modo !== "todas";
-    if (sonaba) audio.play().then(() => marcar(true));
+    if (sonaba) sonar().then(() => marcar(true));
     rotular(); guardar();
   });
 

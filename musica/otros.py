@@ -3,10 +3,11 @@
   uvx --with mido python musica/otros.py milonga milonga.mid
   uvx --with mido python musica/otros.py vals vals.mid
   uvx --with mido python musica/otros.py chamame chamame.mid
+Nivel parejo con el tango (-19 dB medio): GANANCIA=17.5 para la milonga, 17.5 para el chamamé, 20 el resto.
 Después, igual que el tango: FluidSynth con GeneralUser GS y el gramófono de musica/render.sh.
 
 Milonga del padrón: milonga ciudadana en la menor, 3-3-2 en el bajo y la guitarra, bandoneón al frente,
-a 138, más rápida que el tango; puente en do mayor con la guitarra cantando, sellos de votación en el ritmo.
+a 138, más rápida que el tango; puente en do mayor con la guitarra cantando, un sello de votación en cada uno.
 Vals de la imprenta: vals criollo en sol mayor, bajo en el uno y guitarra en el dos y el tres, bandoneón y
 violín alternándose, bordoneo de guitarra al cierre de cada frase, rotativa de imprenta en la segunda vuelta,
 parte B en mi menor y la campanita de la máquina de escribir cada ocho compases.
@@ -102,8 +103,8 @@ def milonga(ruta):
                 if piano and k % 3 == 0:
                     for n in notas:
                         nota(PIANO, n, t + g * S, S, 66)
-                if sellos and k % 3 != 2:
-                    sello(t + g * S, 52 if k % 3 == 0 else 40)
+                if sellos and k % 3 == 0:  # un sello por compás, en el uno
+                    sello(t + g * S, 48)
 
     t = 0
     base(["Am", "E7"], t); t += 2 * C  # intro: bajo y guitarra solos
@@ -224,11 +225,13 @@ def chamame(ruta):
     def base(arm, t0, guitarra=True):
         for i, ac in enumerate(arm):
             t, (raiz, notas) = t0 + i * C, AC[ac]
-            seis = i % 2 == 0  # sesquiáltera: 6/8 (dos pulsos de tres) y 3/4 (tres de dos), alternados
+            # sesquiáltera: el bajo va en 6/8 (uno y cuatro) y el rasgueo acentúa en 3/4 por encima;
+            # al cierre de cada frase todo cae en 3/4, la hemiola de cadencia
+            cierre = i % 4 == 3
             nota(BAJO, raiz, t, 4 * S, 96)
-            nota(BAJO, raiz + 7 if raiz < 43 else raiz - 5, t + (6 if seis else 8) * S, 4 * S, 84)
+            nota(BAJO, raiz + 7 if raiz < 43 else raiz - 5, t + (8 if cierre else 6) * S, 4 * S, 84)
             if guitarra:
-                golpes = ((2, 50), (4, 68), (8, 50), (10, 68)) if seis else ((4, 70), (6, 46), (8, 70), (10, 46))
+                golpes = ((4, 70), (8, 70)) if cierre else ((2, 44), (4, 68), (6, 40), (8, 68), (10, 44))
                 for g, v in golpes:
                     for k, n in enumerate(notas):
                         nota(GUITARRA, n - 12, t + g * S + k * 6, int(1.6 * S), v)
