@@ -118,7 +118,7 @@
   };
   let musical = null;
 
-  // cambian solas cada día, como una edición; con un click se ve el siguiente
+  // arrancan según el día, como una edición; con un click se ve el siguiente
   let i = Math.floor(Date.now() / 864e5) % GRABADOS.length;
   const oreja = lado => `<figure class="oreja oreja-${lado}" title="Ver otro grabado"><svg viewBox="0 0 100 120"></svg><figcaption></figcaption></figure>`;
   cab.insertAdjacentHTML("beforebegin", oreja("izq"));
@@ -130,10 +130,14 @@
     f.querySelector("figcaption").textContent = pie;
   });
   pintar();
-  figs.forEach(f => f.addEventListener("click", () => {
-    figs.forEach(g => g.classList.add("cambia"));
-    setTimeout(() => { i = (i + 1) % GRABADOS.length; pintar(); figs.forEach(g => g.classList.remove("cambia")); }, 350);
-  }));
+  const siguiente = () => {
+    const cambian = musical ? [figs[0]] : figs;  // con música, la derecha se queda con el grabado del tema
+    cambian.forEach(g => g.classList.add("cambia"));
+    setTimeout(() => { i = (i + 1) % GRABADOS.length; pintar(); cambian.forEach(g => g.classList.remove("cambia")); }, 350);
+  };
+  figs.forEach(f => f.addEventListener("click", siguiente));
+  // y avanzan solas cada 20 s, salvo con la pestaña oculta o si se pidió reducir el movimiento
+  setInterval(() => { if (!document.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches) siguiente(); }, 20000);
   document.addEventListener("musica", e => {
     const g = (e.detail.sonando && MUSICA[e.detail.id]) || null;
     if (g === musical) return;
