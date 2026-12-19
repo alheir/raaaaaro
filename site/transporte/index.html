@@ -12,7 +12,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#f2ece0">
-<link rel="stylesheet" href="/css/diario.css?v=25">
+<link rel="stylesheet" href="/css/diario.css?v=26">
 <script>
 const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
 function cambiarTema() {
@@ -41,6 +41,15 @@ function cambiarTema() {
     <p>Fuente: <a href="https://datos.gob.ar/dataset/sube-cantidad-de-transacciones-usos-por-fecha" target="_blank" rel="noopener">Ministerio de Transporte, SUBE</a>.</p>
     <p><strong>Aclaración.</strong> Una línea que deja de figurar puede haber cambiado de código o de recorrido, o la empresa puede haber dejado de informar. Los datos de los últimos días son preliminares y el Ministerio de Transporte los corrige después.</p>
   </aside>
+
+  <section>
+    <h3>Buscá tu línea</h3>
+    <form id="tu-linea" class="tu-mesa">
+      <label>Colectivo, tren, subte o lancha<input id="linea-q" list="lineas-lista" placeholder="60, Tren Sarmiento, Subte B…" style="width:min(26rem,80vw)" autocomplete="off"></label>
+      <datalist id="lineas-lista"></datalist>
+      <button>Ver</button>
+    </form>
+  </section>
 
   <section id="ficha" class="ficha" hidden></section>
 
@@ -77,8 +86,8 @@ function cambiarTema() {
 <footer class="pie">
   <span class="firma" aria-hidden="true">a</span> Hecho por <a href="https://aheir.com.ar">Ale</a> con datos abiertos. Código en <a href="https://github.com/alheir/raaaaaro">GitHub</a>. <a href="/fuentes.html">Fuentes y licencias</a>.
 </footer>
-<script src="/js/transporte.js?v=25"></script>
-<script src="/js/musica.js?v=25"></script>
-<script src="/js/dock.js?v=25"></script>
+<script src="/js/transporte.js?v=26"></script>
+<script src="/js/musica.js?v=26"></script>
+<script src="/js/dock.js?v=26"></script>
 </body>
 </html>

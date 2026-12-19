@@ -72,5 +72,19 @@ function ficha() {
     caja.scrollIntoView({ behavior: "smooth", block: "center" });
   });
 }
+// buscador: datalist nativo con "nombre · lugar"; el form lleva al hash de la ficha
+fetch("/data/sube_lineas.json").then(r => r.json()).then(d => {
+  const ids = new Map(d.lineas.map(r => [`${r.nombre} · ${r.lugar}`, r.id]));
+  const lista = document.getElementById("lineas-lista");
+  for (const k of ids.keys()) lista.append(new Option(k));
+  const q = document.getElementById("linea-q");
+  document.getElementById("tu-linea").addEventListener("submit", e => {
+    e.preventDefault();
+    const v = q.value.trim(), n = v.toLowerCase();
+    const busca = pre => [...ids].find(([k]) => pre.some(x => k.toLowerCase().startsWith(x)))?.[1];
+    const id = ids.get(v) || busca([n + " ·", "línea " + n + " ·"]) || busca([n, "línea " + n]);
+    if (id) location.hash = "linea=" + encodeURIComponent(id); else q.setCustomValidity("No encontré esa línea"), q.reportValidity(), q.setCustomValidity("");
+  });
+});
 addEventListener("hashchange", ficha);
 ficha();
