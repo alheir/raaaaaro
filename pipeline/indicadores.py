@@ -37,6 +37,7 @@ FRECUENCIAS = {  # lag interanual, desde cuándo pedir, antigüedad máxima del 
 PISO_MAD = 0.02  # 2 puntos de variación logarítmica
 EN_PARALELO = 4  # pedidos simultáneos a la API; cada uno tarda ~20 s
 TOP = 30
+UMBRAL = 2  # menos que el doble de lo habitual no es noticia
 MAX_POR_DATASET = 2
 EXCLUIR_DATASETS = ("Indicadores de la Red de Datos Abiertos",)  # métricas del propio portal
 # partidas residuales y medidas derivadas: se mueven por arrastre contable, no cuentan nada
@@ -112,8 +113,15 @@ def analizar(meta: dict, puntos: list[tuple[str, float]]) -> dict | None:
         return None
     lag = f["lag"]
     var = [math.log(v[i] / v[i - lag]) for i in range(lag, len(v))]  # variación logarítmica
-    medida = var if lag == 1 else [var[i] - var[i - 1] for i in range(1, len(var))]
-    z = robusto(medida[-1], medida[:-1])
+    if lag == 1:
+        z = robusto(var[-1], var[:-1])
+    else:
+        # raro de dos maneras: la variación interanual es inusual para la serie, y además cambió de golpe.
+        # Solo el cambio premia el efecto base (un pico el año pasado hace que este año "caiga" al volver a lo normal);
+        # solo el nivel premia las tendencias largas, que no son noticia de la semana.
+        cambio = robusto(var[-1] - var[-2], [var[i] - var[i - 1] for i in range(1, len(var) - 1)])
+        nivel = robusto(var[-1], var[:-1])
+        z = math.copysign(min(abs(cambio), abs(nivel)), cambio) if cambio * nivel > 0 else 0.0
     if not math.isfinite(z):
         return None
     a_pct = lambda c: (math.exp(c) - 1) * 100
@@ -130,7 +138,10 @@ def analizar(meta: dict, puntos: list[tuple[str, float]]) -> dict | None:
         "var": round(a_pct(var[-1]), 2),
         "var_previa": round(a_pct(var[-2]), 2),
         "z": round(z, 1),
-        "serie": [round(x, 4) for x in v[-(48 if lag != 1 else 120):]],
+        "serie": [round(x, 4) for x in v[-120:]] if lag == 1 else None,
+        # el mismo mes (o trimestre) de cada año, para comparar como compara la variación interanual
+        "mismo_periodo": None if lag == 1 else [[fechas[i][:4], round(v[i], 4)] for i in range(len(v) - 1, -1, -lag)][:10][::-1],
+        "habitual": [round(a_pct(q), 1) for q in statistics.quantiles(var[:-1], n=10)[::8]],  # del 10% al 90% de los casos
         "_dataset_id": meta["dataset_id"],
     }
 
@@ -163,6 +174,8 @@ def main() -> None:
     resultados.sort(key=lambda r: -abs(r["z"]))
     top, por_dataset, titulos, ecos = [], {}, set(), set()
     for r in resultados:
+        if abs(r["z"]) < UMBRAL:
+            break
         k = r["_dataset_id"]
         clave = re.sub(r"[\W_]+", " ", r["titulo"]).strip().lower()
         if clave in titulos:

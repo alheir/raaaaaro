@@ -280,6 +280,15 @@ svg.linea circle { fill: var(--rojo); animation: aparecer .3s 1.4s both; }
 .indicador .dataset { font-style: italic; color: var(--gris); margin: 0 0 .4rem; font-size: .9rem; }
 .indicador p { margin: .3rem 0; }
 .indicador svg.linea { height: 60px; max-width: 32rem; margin: .4rem 0; }
+.indicador .que-es { font-size: .9rem; color: var(--gris); max-width: 34rem; }
+.indicador .que-es b { color: var(--tinta); }
+svg.barras { width: 100%; max-width: 32rem; height: auto; display: block; margin: .2rem 0 .5rem; overflow: visible; }
+svg.barras rect { fill: color-mix(in srgb, var(--tinta) 28%, transparent); }
+svg.barras .ultima rect { fill: var(--rojo); }
+svg.barras text { font: 9px var(--mono); fill: var(--gris); text-anchor: middle; }
+svg.barras text.valor { fill: var(--tinta); }
+svg.barras .ultima text.valor { fill: var(--rojo); font-weight: 600; }
+svg.barras path { stroke: var(--tinta); stroke-width: .6; }
 .veces { font: 3.4rem/1 "Caslon Display", var(--serif); color: var(--rojo); text-align: right; }
 .veces small { display: block; font: .62rem/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--gris); margin-top: .3rem; }
 @media (max-width: 600px) { .indicador { grid-template-columns: 1fr; gap: .3rem; } .veces { text-align: left; } }

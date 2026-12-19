@@ -17,4 +17,11 @@ assert r and abs(r["z"]) < 5, r and r["z"]
 salto = pareja[:-1] + [pareja[-1] * 1.4]
 r = analizar(meta, list(zip(fechas, salto)))
 assert r and r["z"] > 10, r and r["z"]
+# efecto base: un pico de +60% en el período anterior y hoy todo normal. El salto de la interanual es enorme
+# (de +60% a lo de siempre), pero la interanual de hoy es la habitual: no es raro
+pico = pareja[:]
+pico[-2] *= 1.6
+r = analizar(meta, list(zip(fechas, pico)))
+assert r and abs(r["z"]) < 5, r and r["z"]
+assert len(r["mismo_periodo"]) == 7 and r["mismo_periodo"][-1][1] == round(pico[-1], 4), r["mismo_periodo"]
 print("ok")
