@@ -1,7 +1,8 @@
 // Orejas de la tapa: dos grabados a los costados del nombre, que cambian cada día.
 (() => {
   const cab = document.querySelector(".cabezal h1");
-  if (!cab || !matchMedia("(min-width: 900px)").matches) return;
+  if (!cab) return;
+  const escritorio = matchMedia("(min-width: 900px)");
   const T = 'stroke="currentColor" fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"';
   const trama = (x1, y1, x2, y2, n, dx, dy) => Array.from({ length: n }, (_, i) =>
     `<path d="M${x1 + i * dx} ${y1 + i * dy}L${x2 + i * dx} ${y2 + i * dy}"/>`).join("");
@@ -129,7 +130,12 @@
     f.querySelector("svg").innerHTML = svg;
     f.querySelector("figcaption").textContent = pie;
   });
-  pintar();
+  const ajustar = () => {
+    figs.forEach(f => { f.hidden = !escritorio.matches; });
+    if (escritorio.matches) pintar();
+  };
+  ajustar();
+  escritorio.addEventListener("change", ajustar);
   const siguiente = () => {
     const cambian = musical ? [figs[0]] : figs;  // con música, la derecha se queda con el grabado del tema
     cambian.forEach(g => g.classList.add("cambia"));
@@ -137,11 +143,12 @@
   };
   figs.forEach(f => f.addEventListener("click", siguiente));
   // y avanzan solas cada 20 s, salvo con la pestaña oculta o si se pidió reducir el movimiento
-  setInterval(() => { if (!document.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches) siguiente(); }, 20000);
+  setInterval(() => { if (escritorio.matches && !document.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches) siguiente(); }, 20000);
   document.addEventListener("musica", e => {
     const g = (e.detail.sonando && MUSICA[e.detail.id]) || null;
     if (g === musical) return;
     musical = g;
+    if (!escritorio.matches) return;
     figs[1].classList.add("cambia");
     setTimeout(() => { pintar(); figs[1].classList.remove("cambia"); }, 350);
   });
