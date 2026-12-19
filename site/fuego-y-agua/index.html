@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#f2ece0">
 <link rel="stylesheet" href="/vendor/leaflet.css">
-<link rel="stylesheet" href="/css/diario.css?v=55">
+<link rel="stylesheet" href="/css/diario.css?v=56">
 <link rel="stylesheet" href="/css/buscador.css?v=53">
 <script>
 const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
@@ -25,17 +25,18 @@ function cambiarTema() {
   localStorage.setItem("tema", document.documentElement.dataset.tema);
 }
 </script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"NewsArticle","headline":"El mapa de los focos de calor y la altura de los ríos en la Argentina","description":"El satélite GOES-19 toma imágenes cada diez minutos. Marcá un punto en el mapa para ver los focos de calor de las últimas 24 horas y las últimas mediciones del Instituto Nacional del Agua en la zona.","image":["https://raaaaaro.aheir.com.ar/og/fuego-y-agua.png"],"url":"https://raaaaaro.aheir.com.ar/fuego-y-agua/","mainEntityOfPage":"https://raaaaaro.aheir.com.ar/fuego-y-agua/","datePublished":"2026-12-18","inLanguage":"es-AR","author":{"@type":"Organization","name":"raaaaaro","url":"https://raaaaaro.aheir.com.ar/","logo":{"@type":"ImageObject","url":"https://raaaaaro.aheir.com.ar/favicon-192.png"}},"publisher":{"@type":"Organization","name":"raaaaaro","url":"https://raaaaaro.aheir.com.ar/","logo":{"@type":"ImageObject","url":"https://raaaaaro.aheir.com.ar/favicon-192.png"}}}</script>
 </head>
 <body>
 <header class="cabezal">
   <div class="fecha"><span><button class="tema" onclick="cambiarTema()" aria-label="Cambiar entre edición de día y de noche">◐</button> Fuego y agua</span><span>Ambiente</span><span><button class="pastilla" id="musica" aria-pressed="false" aria-label="Tango de redacción (apagado)" title="Música de fondo"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span> Tango</button> <a href="/">← Tapa</a></span></div>
-  <h1><a href="/" aria-label="raaaaaro">raaa<span class="rara">a</span>aro</a></h1>
+  <p class="marca"><a href="/" aria-label="raaaaaro">raaa<span class="rara">a</span>aro</a></p>
 </header>
 
 <article class="nota">
   <header>
     <p class="volanta">Ambiente · CONAE e INA</p>
-    <h2>El mapa de los focos de calor y la altura de los ríos en la Argentina</h2>
+    <h1>El mapa de los focos de calor y la altura de los ríos en la Argentina</h1>
     <p class="bajada">El satélite <a href="https://en.wikipedia.org/wiki/GOES-19" target="_blank" rel="noopener">GOES-19</a> toma imágenes cada diez minutos. Marcá un punto en el mapa para ver los focos de calor de las últimas 24 horas y las últimas mediciones del <a href="https://www.argentina.gob.ar/ina" target="_blank" rel="noopener">Instituto Nacional del Agua</a> en la zona.</p>
   </header>
 

@@ -16,7 +16,7 @@
 <link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#f2ece0">
-<link rel="stylesheet" href="/css/diario.css?v=55">
+<link rel="stylesheet" href="/css/diario.css?v=56">
 <link rel="stylesheet" href="/css/buscador.css?v=53">
 <script>
 const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
@@ -30,7 +30,7 @@ function cambiarTema() {
 <body>
 <header class="cabezal">
   <div class="fecha"><span><button class="tema" onclick="cambiarTema()" aria-label="Cambiar entre edición de día y de noche">◐</button> Archivo</span><span>Archivo de redacción</span><span><button class="pastilla" id="musica" aria-pressed="false" aria-label="Tango de redacción (apagado)" title="Música de fondo"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span> Tango</button> <a href="/">← Tapa</a></span></div>
-  <h1><a href="/" aria-label="raaaaaro">raaa<span class="rara">a</span>aro</a></h1>
+  <h1 class="marca"><a href="/" aria-label="raaaaaro">raaa<span class="rara">a</span>aro</a></h1>
 </header>
 
 <main class="archivo">

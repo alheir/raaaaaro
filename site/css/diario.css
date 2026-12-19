@@ -40,19 +40,19 @@ a:hover { color: var(--rojo); }
 .cabezal .fecha { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1rem; border-bottom: 1px solid var(--tinta); padding-bottom: .3rem; }
 .cabezal .fecha span:first-child { text-align: left; }
 .cabezal .fecha span:last-child { text-align: right; }
-.cabezal h1 {
+.cabezal .marca {
   font: 400 clamp(3.4rem, 13vw, 8.5rem)/.9 "Caslon Display", var(--serif);
   letter-spacing: -.02em; margin: .9rem 0 .3rem;
 }
-.cabezal h1 a { text-decoration: none; }
-.cabezal h1 a:hover { color: inherit; }
+.cabezal .marca a { text-decoration: none; }
+.cabezal .marca a:hover { color: inherit; }
 .cabezal .lema { font-style: italic; margin: 0; color: var(--gris); }
 
 /* tapa */
 .tapa { display: grid; grid-template-columns: 2fr 1fr; gap: 0 2rem; margin-top: 1.5rem; }
 .tapa > * + * { border-left: 1px solid var(--filete); padding-left: 2rem; }
 .volanta { color: var(--rojo); margin: 0 0 .3rem; }
-h2 { font: 400 clamp(2rem, 4.5vw, 3.1rem)/1.05 "Caslon Display", var(--serif); margin: 0 0 .7rem; letter-spacing: -.01em; }
+h1, h2 { font: 400 clamp(2rem, 4.5vw, 3.1rem)/1.05 "Caslon Display", var(--serif); margin: 0 0 .7rem; letter-spacing: -.01em; }
 h3 { font: 700 1.25rem/1.2 var(--serif); margin: 0 0 .4rem; }
 .bajada { font-size: 1.2rem; font-style: italic; line-height: 1.4; margin: 0 0 1rem; }
 .columnas { columns: 2 16rem; column-gap: 2rem; column-rule: 1px solid var(--filete); }
@@ -104,12 +104,12 @@ td svg { display: block; width: 100%; min-width: 9rem; height: 22px; }
 }
 
 /* identidad: la letra que no encaja */
-.cabezal h1 .rara {
+.cabezal .marca .rara {
   display: inline-block; color: var(--rojo);
   transform: translateY(-.07em) rotate(-7deg);
   transition: transform .4s cubic-bezier(.3, 1.6, .5, 1);
 }
-.cabezal h1 a:hover .rara { transform: translateY(.02em) rotate(3deg); }
+.cabezal .marca a:hover .rara { transform: translateY(.02em) rotate(3deg); }
 
 /* La edición en papel y los partes de las fuentes tienen cierres distintos. */
 .indice, .cierre { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem .8rem; }
@@ -120,7 +120,7 @@ td svg { display: block; width: 100%; min-width: 9rem; height: 22px; }
 .cierre time { white-space: nowrap; }
 .edicion { margin-top: 1.15rem; }
 .edicion :is(h2,h3) a, .archivo h3 a { text-decoration: none; }
-.edicion h2, .recorte h2 { text-wrap: pretty; }
+.edicion h1, .edicion h2, .recorte h1, .recorte h2 { text-wrap: pretty; }
 .breves h3, .archivo h3 { font: 400 2rem/1.04 "Caslon Display",var(--serif); }
 .breves article + *, .archivo article { border-top: 1px solid var(--tinta); padding-top: 1rem; }
 .breves article p:last-child { margin: .6rem 0 1.15rem; }
@@ -362,11 +362,11 @@ h2 a:hover, h3 a:hover { text-decoration: underline; text-decoration-thickness: 
 .chico { font-size: .8rem; color: var(--gris); }
 @media (max-width: 700px) { .lineas li { grid-template-columns: 1fr 7rem; } }
 .tema[aria-pressed="true"] { color: var(--rojo); }
-.cabezal h1 .rara.late { animation: late .2s ease-in-out; }  /* alto, giro, escala y duración los pone musica.js según el género */
+.cabezal .marca .rara.late { animation: late .2s ease-in-out; }  /* alto, giro, escala y duración los pone musica.js según el género */
 @keyframes late { 35% { transform: translateY(calc(-.07em - var(--h, .03em))) rotate(calc(-7deg + var(--g, -2deg))) scale(var(--s, 1)); } 100% { transform: translateY(-.07em) rotate(-7deg); } }
-.cabezal h1 .rara.suena { animation: suena .6s ease-out; }
+.cabezal .marca .rara.suena { animation: suena .6s ease-out; }
 @keyframes suena { 30% { transform: translateY(-.12em) rotate(-14deg) scale(1.08); } 100% { transform: translateY(-.07em) rotate(-7deg); } }
-@media (prefers-reduced-motion: reduce) { .cabezal h1 .rara.suena, .cabezal h1 .rara.late { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .cabezal .marca .rara.suena, .cabezal .marca .rara.late { animation: none; } }
 
 /* orejas de la tapa */
 .cabezal { position: relative; }

@@ -69,7 +69,7 @@ def recorte(destino, nota, siguiente, leyes, fecha):
     cuerpo = f"""<main class="recorte">
   <article>
     <p class="volanta">{nota['volanta']} · {fecha}</p>
-    <h2>{nota['titulo']}</h2>
+    <h1>{nota['titulo']}</h1>
     <p class="bajada">{nota['bajada']}</p>
     {grabado(nota)}
     {texto}
@@ -135,7 +135,7 @@ def preparar(destino, datos=True, cierre=date(2026, 12, 19)):
   <p><span class="meta">N.º 10 · Geografía</span> <a href="/recortes/las-palmitas/">Las Palmitas figura en Santiago del Estero, pero fue censada en Catamarca</a></p>
   <p><span class="meta">N.º 10 · Árboles</span> <a href="/recortes/caju/">¿Sigue ahí el cajú de Gaona al 3200?</a></p>""")
     (destino / "index.html").write_text(tapa, encoding="utf-8")
-    copia = pagina("archivo/10/index.html", "/archivo/11/", TITULO, principal["titulo"])
+    copia = pagina("archivo/10/index.html", "/archivo/11/", f"Tapa N.º 11: {TITULO}", principal["titulo"])
     copia = reemplazar(copia, patron, pliego).replace("Tapa 10", "Tapa 11")
     (destino / "archivo/11").mkdir()
     (destino / "archivo/11/index.html").write_text(copia, encoding="utf-8")

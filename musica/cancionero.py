@@ -355,13 +355,13 @@ function cambiarTema() {{
 <body>
 <header class="cabezal">
   <div class="fecha"><span><button class="tema" onclick="cambiarTema()" aria-label="Cambiar entre edición de día y de noche">◐</button> Cancionero</span><span>de la redacción</span><span><button class="pastilla" id="musica" aria-pressed="false" aria-label="Tango de redacción (apagado)" title="Música de fondo"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span> Tango</button> <a href="/">← Tapa</a></span></div>
-  <h1><a href="/" aria-label="raaaaaro">raaa<span class="rara">a</span>aro</a></h1>
+  <p class="marca"><a href="/" aria-label="raaaaaro">raaa<span class="rara">a</span>aro</a></p>
 </header>
 <!-- Generado por musica/cancionero.py: los cambios van ahí. -->
 <article class="nota">
   <header>
     <p class="volanta">Música · Partituras</p>
-    <h2>Cancionero de la redacción: las ocho piezas que suenan en raaaaaro</h2>
+    <h1>Cancionero de la redacción: las ocho piezas que suenan en raaaaaro</h1>
     <p class="bajada">Un tango, una milonga, un vals, un chamamé, una zamba, una chacarera, un popurrí y una fuga, compuestos para el sitio. Acá están las partituras, para escuchar, imprimir o tocar.</p>
   </header>
   <aside>

@@ -14,7 +14,7 @@
 <link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#f2ece0">
-<link rel="stylesheet" href="/css/diario.css?v=55">
+<link rel="stylesheet" href="/css/diario.css?v=56">
 <link rel="stylesheet" href="/css/buscador.css?v=53">
 <script>
 const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
@@ -24,17 +24,18 @@ function cambiarTema() {
   localStorage.setItem("tema", document.documentElement.dataset.tema);
 }
 </script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"NewsArticle","headline":"Qué indicadores económicos tuvieron subas o bajas fuera de lo habitual","description":"Cada semana comparamos la última variación de cada indicador con las anteriores. El porcentaje indica cuánto subió o bajó. El rango histórico permite ver si el cambio fue excepcional.","image":["https://raaaaaro.aheir.com.ar/og/indicadores.png"],"url":"https://raaaaaro.aheir.com.ar/indicadores/","mainEntityOfPage":"https://raaaaaro.aheir.com.ar/indicadores/","datePublished":"2026-12-18","inLanguage":"es-AR","author":{"@type":"Organization","name":"raaaaaro","url":"https://raaaaaro.aheir.com.ar/","logo":{"@type":"ImageObject","url":"https://raaaaaro.aheir.com.ar/favicon-192.png"}},"publisher":{"@type":"Organization","name":"raaaaaro","url":"https://raaaaaro.aheir.com.ar/","logo":{"@type":"ImageObject","url":"https://raaaaaro.aheir.com.ar/favicon-192.png"}}}</script>
 </head>
 <body>
 <header class="cabezal">
   <div class="fecha"><span><button class="tema" onclick="cambiarTema()" aria-label="Cambiar entre edición de día y de noche">◐</button> Economía</span><span>Indicadores</span><span><button class="pastilla" id="musica" aria-pressed="false" aria-label="Tango de redacción (apagado)" title="Música de fondo"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span> Tango</button> <a href="/">← Tapa</a></span></div>
-  <h1><a href="/" aria-label="raaaaaro">raaa<span class="rara">a</span>aro</a></h1>
+  <p class="marca"><a href="/" aria-label="raaaaaro">raaa<span class="rara">a</span>aro</a></p>
 </header>
 
 <article class="nota">
   <header>
     <p class="volanta">Economía · Series de tiempo</p>
-    <h2>Qué indicadores económicos tuvieron subas o bajas fuera de lo habitual</h2>
+    <h1>Qué indicadores económicos tuvieron subas o bajas fuera de lo habitual</h1>
     <p class="bajada" id="bajada">Cada semana comparamos la última variación de cada indicador con las anteriores. El porcentaje indica cuánto subió o bajó. El rango histórico permite ver si el cambio fue excepcional.</p>
   </header>
 

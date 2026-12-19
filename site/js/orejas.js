@@ -1,6 +1,6 @@
 // Orejas de la tapa: dos grabados a los costados del nombre, que cambian cada día.
 (() => {
-  const cab = document.querySelector(".cabezal h1");
+  const cab = document.querySelector(".cabezal .marca");
   if (!cab) return;
   const escritorio = matchMedia("(min-width: 900px)");
   const T = 'stroke="currentColor" fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"';

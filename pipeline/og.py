@@ -16,7 +16,7 @@ for p in pags:
         continue
     texto = lambda pat: html.unescape(re.sub(r"<[^>]+>", "", (re.search(pat, s, re.S) or [None, ""])[1])).strip()
     v = texto(r'<p class="volanta">(.*?)</p>')
-    t = texto(r"<h2[^>]*>(.*?)</h2>")
+    t = texto(r'<h1(?! class="marca")[^>]*>(.*?)</h1>') or texto(r"<h2[^>]*>(.*?)</h2>")  # notas: el h1; tapas: el primer h2
     if slug == "tapa":
         v = texto(r'<meta property="og:title" content="([^"]+)"')
     url = "http://127.0.0.1:8765/_og.html?" + urllib.parse.urlencode({"v": v, "t": t})
