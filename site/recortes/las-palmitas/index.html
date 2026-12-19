@@ -18,6 +18,7 @@
 <meta name="theme-color" content="#f2ece0">
 <link rel="stylesheet" href="/css/diario.css?v=53">
 <link rel="stylesheet" href="/css/buscador.css?v=53">
+<link rel="stylesheet" href="/css/recorte.css?v=1">
 <script>
 const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
 function cambiarTema() {
@@ -53,11 +54,23 @@ function cambiarTema() {
     <p>Los dos puntos del INDEC están a unos 278 metros en línea recta. El paréntesis dice dónde se hizo el recuento. No alcanza para trazar el límite ni para contar tres pueblos.</p>
     <p><a href="/geografia/#lugar=Las%20Palmitas">Buscar «Las Palmitas» en todo el país</a> · <a href="/geografia/#homonimos">Los ocho pares de nombres idénticos</a></p>
     <p class="fuente"><strong>Fuente.</strong> <a href="https://datos.gob.ar/dataset/localidades-bahra">Base de Asentamientos Humanos de la República Argentina</a> (BAHRA), <a href="https://datos.energia.gob.ar/dataset/91b12d26-7dfa-4380-9a50-e92988621d5f/resource/f125ca99-9aa8-46bc-b453-26a5471ff9ef/download/localidades_bahra.csv">archivo CSV</a>. Distancias calculadas entre las coordenadas del registro.</p>
-    <div class="compartir">
-      <a class="boton-chico" href="https://wa.me/?text=Las%20Palmitas%20figura%20en%20Santiago%20del%20Estero.%20Entre%20par%C3%A9ntesis%20dice%20que%20la%20censaron%20en%20Catamarca.%20https%3A%2F%2Fraaaaaro.aheir.com.ar%2Frecortes%2Flas-palmitas%2F" target="_blank" rel="noopener">Mandar por WhatsApp</a>
-      <button class="boton-chico" type="button" id="copiar" hidden>Copiar enlace</button>
+    <aside class="compartir" aria-labelledby="pasa-el-dato"
+      data-texto="Mirá lo que dice el registro de Santiago del Estero: «Las Palmitas (censada en Catamarca)». Por ese paréntesis se nos escapó la mejor pista."
+      data-fuente="Base de Asentamientos Humanos de la República Argentina (BAHRA)">
+      <h3 id="pasa-el-dato">Pasá el dato</h3>
+      <div class="acciones">
+        <a target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=Mir%C3%A1%20lo%20que%20dice%20el%20registro%20de%20Santiago%20del%20Estero%3A%20%C2%ABLas%20Palmitas%20(censada%20en%20Catamarca)%C2%BB.%20Por%20ese%20par%C3%A9ntesis%20se%20nos%20escap%C3%B3%20la%20mejor%20pista.%20https%3A%2F%2Fraaaaaro.aheir.com.ar%2Frecortes%2Flas-palmitas%2F"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a9.5 9.5 0 1 1 3 3l-5 1.5Z"></path><path d="M8 7c-4 3 6 13 9 9l.5-1.5-3-1.5-1 1c-1.5-.5-3-2-3.5-3.5l1-1-1.5-3Z"></path></svg>WhatsApp</a>
+        <a target="_blank" rel="noopener noreferrer" href="https://twitter.com/intent/tweet?text=Mir%C3%A1%20lo%20que%20dice%20el%20registro%20de%20Santiago%20del%20Estero%3A%20%C2%ABLas%20Palmitas%20(censada%20en%20Catamarca)%C2%BB.%20Por%20ese%20par%C3%A9ntesis%20se%20nos%20escap%C3%B3%20la%20mejor%20pista.&amp;url=https%3A%2F%2Fraaaaaro.aheir.com.ar%2Frecortes%2Flas-palmitas%2F"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h5l13 18h-5ZM3 21l7.6-8.7M13.5 10.5 20 3"></path></svg>X</a>
+        <button type="button" id="copiar" hidden=""><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"></rect><path d="M15 5V3H3v12h2"></path></svg>Copiar enlace</button>
+        <button type="button" id="compartir" hidden=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2m-5 5 5-5 5 5M7 10H3v11h18V10h-4"></path></svg>Compartir</button>
+      </div>
+      <a href="historia.png" download="raaaaaro-las-palmitas.png"><img src="historia.png" width="1080" height="1920" alt="" loading="lazy">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 8 5 5 5-5M3 16v5h18v-5"></path></svg>
+        <span>Descargar para historias<small>PNG · 1080 × 1920</small></span>
+      </a>
       <span role="status"></span>
-    </div>
+      <input type="text" aria-label="Enlace del recorte" readonly="" hidden="">
+    </aside>
   </article>
   <p class="volanta">Otro recorte</p>
   <h3><a href="/recortes/el-cadillo/">El Cadillo: en la tabla entraron dos provincias. En el pueblo entran tres.</a></h3>
@@ -67,8 +80,8 @@ function cambiarTema() {
 <footer class="pie">
   <span class="firma" aria-hidden="true">a</span> Hecho por <a href="https://aheir.com.ar">Ale</a> con datos abiertos y <svg class="mate" viewBox="0 0 24 28" aria-hidden="true"><path d="M17 1 13 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M6.5 9.5h11c.6 0 1 .4 1 1v1.2c2.2 1.6 3.5 4.2 3.5 7.1 0 4.8-4 8.2-10 8.2S2 23.6 2 18.8c0-2.9 1.3-5.5 3.5-7.1v-1.2c0-.6.4-1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6 14c2.5 1.2 9.5 1.2 12 0" fill="none" stroke="var(--rojo)" stroke-width="1.2"/></svg>. Código en <a href="https://github.com/alheir/raaaaaro">GitHub</a>. <a href="/fuentes.html">Fuentes y licencias</a>.
 </footer>
-<script src="/js/recorte.js?v=53"></script>
-<script src="/js/musica.js?v=51"></script>
+<script src="/js/recorte.js?v=54"></script>
+<script src="/js/musica.js?v=55"></script>
 <script src="/js/dock.js?v=53"></script>
 <script src="/js/buscador.js?v=53"></script>
 </body>

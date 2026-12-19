@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es-AR" data-tema="dia">
+<head>
+<meta charset="utf-8">
+<title>Recortes · raaaaaro</title>
+<link rel="stylesheet" href="/css/diario.css">
+<style>
+  html { background: var(--papel); }
+  body { margin: 0; padding: 200px 90px; width: 1080px; height: 1920px; text-align: center; }
+  header, footer { display: flex; justify-content: space-between; align-items: baseline; }
+  header { border-bottom: 7px double; padding-bottom: 24px; }
+  .marca { font: 128px/.85 "Caslon Display", serif; letter-spacing: -.02em; }
+  .marca span { display: inline-block; color: var(--rojo); transform: translateY(-.07em) rotate(-7deg); }
+  .fecha { font: italic 32px var(--serif); }
+  main { height: 1170px; padding-block: 20px 40px; display: flex; flex-direction: column; gap: 28px; justify-content: space-evenly; }
+  figure { margin: 0; height: 510px; flex: none; }
+  figure > * { width: 100%; height: 100%; object-fit: contain; }
+  .volanta { font-size: 28px; font-weight: 500; margin: 0 0 24px; }
+  h2 { font-size: 124px; line-height: 1.01; margin: 0; text-wrap: balance; overflow-wrap: anywhere; }
+  .credito { border-block: 2px solid; padding-block: 20px; font: 30px/1.4 var(--serif); text-wrap: balance; }
+  .credito em { color: var(--rojo); }
+  footer { padding-top: 22px; font: 500 28px/1.2 var(--mono); letter-spacing: .03em; }
+  footer span { text-transform: uppercase; }
+  .talla { fill: none; stroke: var(--tinta); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  .fino { stroke-width: 1.5; }
+  .negro { fill: var(--tinta); }
+  .papel { fill: var(--papel); }
+  .carmín { stroke: var(--rojo); }
+  .rayas { fill: url(#rayado); }
+  .rotulo { stroke: none; fill: var(--tinta); font: 500 40px var(--mono); text-anchor: middle; }
+</style>
+</head>
+<body>
+<header>
+  <div class="marca">raaa<span>a</span>aro</div>
+  <div class="fecha"></div>
+</header>
+<main>
+  <figure>
+    <img alt="" hidden>
+    <svg viewBox="0 0 800 480" class="talla">
+      <defs>
+        <pattern id="rayado" width="6" height="6" patternUnits="userSpaceOnUse">
+          <path d="M-1 1L1-1 M0 6L6 0 M5 7L7 5" stroke="#1b1916" stroke-width="1.7"/>
+        </pattern>
+        <!-- Lámina botánica. El fruto verdadero asoma al pie del pedúnculo. -->
+        <g id="hoja">
+          <path class="papel" d="M0 0C58-38 181-106 234-52C268-20 243 33 184 50C113 69 43 26 0 0Z"/>
+          <path class="rayas fino" d="M0 0Q127-2 237-26C210 60 128 80 0 0Z"/>
+          <path d="M-12 1Q110 2 236-26M34-1Q98-51 121-52M70-4Q119-54 157-60M110-8Q155-51 196-60M147-12Q191-54 222-50M184-18Q213-38 235-35"/>
+          <path class="fino" d="M30-5Q94-55 151-63M54-6Q117-59 171-66M94-10Q129-45 183-62M131-16Q183-57 202-57M162-18Q201-46 226-45M22 9Q128 73 194 43M98 35Q172 68 228 19"/>
+          <path stroke="#f2ece0" stroke-width="4" d="M43 2Q93 35 130 45M82 0Q139 36 165 43M124-4Q159 23 193 32M166-10Q198 10 220 13M201-16L232-6"/>
+        </g>
+        <g id="dibujo-caju">
+          <path class="rayas" d="M74 75Q219 85 361 143Q473 177 593 94L606 98Q492 195 354 157Q180 96 73 96Z"/>
+          <path d="M76 81Q174 86 305 131M374 155Q469 182 547 137M286 124Q316 141 324 159M419 153Q457 109 492 98"/>
+          <use href="#hoja" transform="translate(359 144) rotate(194) scale(.93)"/>
+          <use href="#hoja" transform="translate(381 147) rotate(215) scale(.78)"/>
+          <use href="#hoja" transform="translate(432 150) rotate(-22) scale(1.14 .95)"/>
+          <use href="#hoja" transform="translate(525 140) rotate(21) scale(.9 .86)"/>
+          <use href="#hoja" transform="translate(352 155) rotate(153) scale(1.18)"/>
+          <use href="#hoja" transform="translate(345 161) rotate(122) scale(1 .93)"/>
+          <path class="rayas" d="M408 159Q431 157 447 199L463 195Q443 150 418 149Z"/>
+          <g transform="rotate(-11 464 300)">
+            <path class="papel" d="M460 189C502 180 511 237 525 268S570 345 522 368Q473 395 421 368C372 353 371 319 396 271S419 184 460 189Z"/>
+            <path class="rayas" d="M460 190C508 189 508 240 525 268S571 348 522 368Q462 402 405 361Q488 384 502 324T460 190Z"/>
+            <path d="M399 343Q382 322 406 273M407 348Q386 327 412 277M418 256Q431 197 462 197M467 203Q500 241 498 305M460 207Q486 238 491 286M488 331Q478 357 450 360M434 358L423 355M485 355Q524 335 513 281M425 213Q455 199 479 214"/>
+            <path class="fino" d="M404 322Q410 292 427 263M412 327Q411 311 421 295M443 208Q428 222 427 240M478 276L472 252M475 343L469 347M483 320L480 327M488 302L487 308M442 354L451 352"/>
+            <path class="papel" d="M460 371C482 367 506 389 489 420S429 454 410 433Q389 409 413 399Q423 395 439 405Q454 407 448 388Q445 376 460 371Z"/>
+            <path class="rayas" d="M466 379C519 393 477 464 420 436Q400 425 408 410Q466 445 466 379Z"/>
+            <path d="M455 381Q463 423 433 416M422 430Q458 449 482 416M460 365Q468 368 476 363"/>
+          </g>
+        </g>
+        <!-- Cruce de caminos en el monte. -->
+        <g id="pasto" class="fino">
+          <path d="M0 0L-27-23L-9-12L-22-45L-3-15L-3-36L5-18L18-51L11-16L34-33L18-9L40-16L22 0M-37 3L57 1M-17 7H31"/>
+        </g>
+        <g id="tabla">
+          <path class="rayas" d="M0 5H272L311 39L273 79H0Z"/>
+          <path class="papel" d="M0 0L164 1L203 3L270 0L310 35L270 71L70 69L0 71Z"/>
+          <path class="fino" d="M5 7H116L142 5M8 63H59M161 64H246L269 62M247 8L269 7L290 26M256 12L271 11M299 35L273 39M23 22L4 21M20 27L5 26M5 55L27 56"/>
+          <circle cx="28" cy="35" r="3" class="negro"/>
+        </g>
+        <g id="dibujo-el-cadillo">
+          <circle cx="207" cy="228" r="65" fill="#c4261d" stroke="none"/>
+          <path class="papel" d="M46 333L117 283L141 281L209 236L235 240L269 221L349 285L516 312L629 232L651 238L678 228L755 309V360H46Z" stroke="none"/>
+          <path class="rayas" d="M49 332L117 283L141 281L209 236L235 240L269 221L349 285L512 314L629 232L651 238L678 228L755 309L710 286L673 255L660 265L647 251L626 279L605 279L587 302L551 322L415 330L300 304L265 255L238 268L212 252L181 279L170 275L138 299L121 295Z"/>
+          <path d="M42 344L119 329L179 317L255 321L310 291L399 332L535 325L616 301L683 301L761 330M40 373Q153 360 267 365T506 362L751 352M89 379H263M539 371L686 365M61 353H159M250 342L321 331"/>
+          <g class="fino">
+            <path d="M49 163H179M87 154L147 156M114 149H156M253 182L326 179M255 189H276M581 133L728 132M598 126H695M660 119H707M620 151H750M672 158H727M84 363L135 361M76 392L207 390M206 399L301 396M471 410L660 408M489 415H624M106 416L321 414M183 422H292M272 436L536 432M344 444L451 442"/>
+          </g>
+          <path class="papel" d="M126 363V325L160 300L205 326L203 363Z"/>
+          <path class="rayas" d="M205 363V326L160 300L219 296L264 323V361Z"/>
+          <path class="negro" d="M117 333L158 294L223 290L275 323L200 329L158 301Z M148 363V336H166V363Z M181 349V337H192V349Z"/>
+          <path d="M543 339L738 386M544 351L740 401M551 329V363M586 333V373M631 341V389M683 353V407M737 360V414" stroke-width="5"/>
+          <path class="papel" d="M390 425L381 44L397 35L421 39L425 428Z"/>
+          <path class="rayas" d="M390 425L381 44L396 35L405 427Z"/>
+          <path class="fino" d="M411 412L408 274M411 319L415 396M419 420L417 380M400 42L400 65"/>
+          <g transform="translate(372 70) rotate(-5)">
+            <use href="#tabla"/><text class="rotulo" x="155" y="50">CÓRDOBA</text>
+          </g>
+          <g transform="translate(431 148) rotate(4)">
+            <use href="#tabla" transform="scale(-1 1)"/><text class="rotulo" x="-155" y="50">LA RIOJA</text>
+          </g>
+          <g transform="translate(377 229) rotate(-3)">
+            <use href="#tabla"/><text class="rotulo" x="155" y="50">SAN LUIS</text>
+          </g>
+          <use href="#pasto" transform="translate(451 426)"/>
+          <use href="#pasto" transform="translate(360 426) scale(-1.25 1.4)"/>
+          <use href="#pasto" transform="translate(683 411) scale(.8)"/>
+          <use href="#pasto" transform="translate(106 387) scale(.7)"/>
+          <use href="#pasto" transform="translate(251 384) scale(-.6 .7)"/>
+        </g>
+        <!-- Compás de puntas secas sobre papel milimetrado. -->
+        <pattern id="cuadros" width="40" height="40" patternUnits="userSpaceOnUse">
+          <path d="M0 40V0H40" stroke="#857967" stroke-width="1.3"/>
+        </pattern>
+        <g id="pata">
+          <path class="papel" d="M382 105L420 100L410 314L401 328L400 429L390 330L381 317Z"/>
+          <path class="rayas" d="M382 105L401 104L398 310L400 429L392 332L381 311Z"/>
+          <path d="M413 129L405 291M384 290H409M383 280H410M383 273H410M388 318L404 319"/>
+          <path class="papel" d="M371 292H422V307H371Z"/>
+          <path d="M375 295V304M381 295V304M387 295V304M393 295V304M399 295V304M405 295V304M411 295V304M417 295V304" class="fino"/>
+        </g>
+        <g id="dibujo-las-palmitas">
+          <path d="M56 62H744V402H56Z" fill="url(#cuadros)" stroke="none"/>
+          <g transform="translate(142 156)">
+            <circle r="52" class="rayas fino"/><circle r="45" class="papel"/>
+            <path d="M-48-48L48 48M-48 48L48-48" class="fino"/>
+            <path class="papel" d="M0-79L10-10L73 0L10 10L0 73L-10 10L-73 0L-10-10Z"/>
+            <path class="negro" d="M0 0V-79L-10-10ZM0 0H73L10-10ZM0 0V73L10 10ZM0 0H-73L-10 10Z"/>
+          </g>
+          <g class="carmín">
+            <circle cx="212" cy="370" r="19"/><circle cx="588" cy="370" r="19"/>
+            <path d="M186 377C186 351 201 346 215 346S244 354 240 376M563 375C558 342 596 336 609 357"/>
+          </g>
+          <path class="fino" d="M212 397V449M588 397V449M212 433H318M482 433H588"/>
+          <path class="negro" d="M212 433L230 429V437ZM588 433L570 429V437Z"/>
+          <text class="rotulo" x="400" y="445">278 m</text>
+          <path class="rayas" d="M300 184Q400 223 500 184L509 200Q400 243 291 200ZM391 27H409V83H391Z"/>
+          <path class="papel" d="M383 19H417V46H383Z"/>
+          <path class="fino" d="M389 20V46M395 20V46M401 20V46M407 20V46M413 20V46"/>
+          <use href="#pata" transform="rotate(35 400 100)"/>
+          <use href="#pata" transform="translate(800 0) scale(-1 1) rotate(35 400 100)"/>
+          <circle cx="400" cy="100" r="41" class="rayas"/>
+          <circle cx="400" cy="100" r="32" class="papel"/>
+          <circle cx="400" cy="100" r="16" class="rayas"/>
+          <path d="M390 109L410 91" stroke-width="5"/>
+        </g>
+        <g id="dibujo-generico">
+          <g>
+            <path class="rayas" d="M161 71H626V410H161Z"/>
+            <path class="papel" d="M172 60H638V396H172Z"/>
+            <path d="M199 91H611M199 139H611M199 146H611M200 210H611M363 227V369M491 227V369"/>
+            <path d="M255 115H556M199 179H599" stroke-width="17"/>
+            <path class="rayas" d="M200 227H346V315H200Z"/>
+            <path d="M200 334H346M200 350H346M200 366H301M382 230H470M382 246H470M382 262H470M382 278H470M382 294H470M382 310H470M382 326H470M382 342H470M382 358H470M508 230H609M508 246H609M508 262H609M508 278H609M508 294H609M508 310H609M508 326H609M508 342H609M508 358H609"/>
+          </g>
+          <path class="negro" d="M535 319L557 296L704 416Q728 443 695 456Z"/>
+          <circle cx="462" cy="229" r="123" class="rayas"/>
+          <circle cx="462" cy="229" r="112" class="papel"/>
+          <text x="462" y="285" class="rotulo" style="font: 220px 'Caslon Display'; fill: var(--rojo)">a</text>
+        </g>
+      </defs>
+      <use id="grabado"/>
+    </svg>
+  </figure>
+  <div>
+    <p class="volanta"></p>
+    <h2></h2>
+  </div>
+</main>
+<div class="credito"><em>Fuente:</em> <span></span></div>
+<footer><span>Recortes</span><bdi></bdi></footer>
+
+<!-- Esta plantilla se publica como HTML estático en cada nota. -->
+<template id="acciones">
+      <h3 id="pasa-el-dato">Pasá el dato</h3>
+      <div class="acciones">
+        <a target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a9.5 9.5 0 1 1 3 3l-5 1.5Z"/><path d="M8 7c-4 3 6 13 9 9l.5-1.5-3-1.5-1 1c-1.5-.5-3-2-3.5-3.5l1-1-1.5-3Z"/></svg>WhatsApp</a>
+        <a target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h5l13 18h-5ZM3 21l7.6-8.7M13.5 10.5 20 3"/></svg>X</a>
+        <button type="button" id="copiar" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></svg>Copiar enlace</button>
+        <button type="button" id="compartir" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2m-5 5 5-5 5 5M7 10H3v11h18V10h-4"/></svg>Compartir</button>
+      </div>
+      <a href="historia.png"><img src="historia.png" width="1080" height="1920" alt="" loading="lazy">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 8 5 5 5-5M3 16v5h18v-5"/></svg>
+        <span>Descargar para historias<small>PNG · 1080 × 1920</small></span>
+      </a>
+      <span role="status"></span>
+      <input type="text" aria-label="Enlace del recorte" readonly hidden>
+    </template>
+<script>
+async function componer([slug, html]) {
+  const nota = new DOMParser().parseFromString(html, "text/html");
+  const articulo = nota.querySelector("article");
+  const { texto, ilustracion, fuente } = articulo.querySelector(".compartir").dataset;
+  const url = new URL(nota.querySelector('link[rel="canonical"]').getAttribute("href"));
+  const volanta = articulo.querySelector(".volanta");
+  const fecha = volanta.querySelector("time");
+  document.querySelector(".fecha").textContent = fecha.textContent.trim();
+  fecha.remove();
+  document.querySelector(".volanta").textContent = volanta.textContent.replace(/[\s·]+$/, "");
+  const titulo = document.querySelector("h2");
+  titulo.textContent = articulo.querySelector("h2").textContent.trim();
+  titulo.style.fontSize = "";
+  document.querySelector(".credito span").textContent = fuente || articulo.querySelector(".fuente").textContent.trim().replace(/^Fuentes?[.:]\s*/, "");
+  document.querySelector("bdi").textContent = url.host;
+
+  const imagen = document.querySelector("figure img");
+  imagen.hidden = !ilustracion;
+  document.querySelector("figure svg").style.display = ilustracion ? "none" : "block";
+  if (ilustracion) {
+    const local = new URL(ilustracion, location.origin + url.pathname);
+    if (local.origin !== location.origin) throw Error(`Ilustración no local: ${ilustracion}`);
+    imagen.src = local.href;
+    await imagen.decode();
+  } else {
+    const id = "dibujo-" + slug;
+    document.querySelector("#grabado").setAttribute("href", document.getElementById(id) ? "#" + id : "#dibujo-generico");
+  }
+
+  await document.fonts.ready;
+  for (const cara of document.fonts) {
+    if (cara.status === "error") throw Error(`No se pudo cargar ${cara.family}`);
+  }
+  const limite = document.querySelector(".credito").getBoundingClientRect().top - 40;
+  const entra = () => titulo.getBoundingClientRect().bottom <= limite && titulo.scrollWidth <= titulo.clientWidth;
+  for (let px = 122; !entra() && px >= 54; px -= 2) titulo.style.fontSize = px + "px";
+  if (!entra() || document.body.scrollWidth > 1080 || document.querySelector("footer").getBoundingClientRect().bottom > 1730) {
+    throw Error(`Revisá el largo del texto de ${slug}`);
+  }
+
+  if (!texto?.trim()) throw Error(`Falta data-texto en ${slug}`);
+  const plantilla = document.querySelector("#acciones");
+  const [wa, x, descarga] = plantilla.content.querySelectorAll("a");
+  wa.href = "https://wa.me/?text=" + encodeURIComponent(`${texto} ${url}`);
+  x.href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(texto)}&url=${encodeURIComponent(url)}`;
+  descarga.download = `raaaaaro-${slug}.png`;
+  return plantilla.innerHTML;
+}
+</script>
+</body>
+</html>

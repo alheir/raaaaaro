@@ -1,0 +1,72 @@
+.compartir {
+  border-top: 1px solid var(--filete);
+  padding: 1rem 6.5rem 0 0;
+  min-height: 10rem;
+  position: relative;
+}
+.compartir h3 {
+  font: 400 2rem/1.1 "Caslon Display", var(--serif);
+  margin: 0;
+}
+.compartir .acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  border-bottom: 1px dotted var(--filete);
+  padding-block: .25rem;
+  margin-bottom: .45rem;
+}
+.compartir :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  color: var(--tinta);
+  text-decoration: none;
+  font: 500 .78rem/1.4 var(--mono);
+}
+.compartir svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.compartir img {
+  width: 5rem;
+  height: auto;
+  position: absolute;
+  top: 1rem;
+  right: .3rem;
+  outline: 1px solid var(--filete);
+  box-shadow: 3px 3px var(--filete);
+  transform: rotate(3deg);
+}
+.compartir small {
+  display: block;
+  color: var(--gris);
+  font: .68rem/1.6 var(--mono);
+}
+.compartir :is(a, button):is(:hover, :focus-visible) { color: var(--rojo); }
+.compartir a:is(:hover, :focus-visible) img { outline-color: var(--rojo); }
+.compartir input {
+  width: 100%;
+  padding: .4rem;
+  background: var(--papel);
+  color: inherit;
+  font: 1rem var(--mono);
+  border: 1px solid var(--gris);
+}
+@media (max-width: 37rem) {
+  .compartir { padding-right: 0; }
+  .compartir .acciones { display: grid; grid-template-columns: 1fr 1fr; gap: 0 .35rem; }
+  .compartir img { position: static; width: 3rem; margin: .3rem .6rem .3rem .2rem; }
+}
+@media print {
+  .compartir { display: none; }
+}

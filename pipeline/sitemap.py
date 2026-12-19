@@ -8,7 +8,7 @@ paginas = subprocess.run(["git", "ls-files", "site/*.html", "site/**/index.html"
                          capture_output=True, text=True, check=True).stdout.split()
 urls = []
 for p in sorted(paginas):
-    if p.endswith(("404.html", "_og.html")):
+    if p.endswith("404.html") or Path(p).name.startswith("_"):
         continue
     fecha = subprocess.run(["git", "log", "-1", "--format=%cs", "--", p], cwd=raiz,
                            capture_output=True, text=True, check=True).stdout.strip()

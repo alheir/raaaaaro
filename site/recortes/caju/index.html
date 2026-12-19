@@ -18,6 +18,7 @@
 <meta name="theme-color" content="#f2ece0">
 <link rel="stylesheet" href="/css/diario.css?v=53">
 <link rel="stylesheet" href="/css/buscador.css?v=53">
+<link rel="stylesheet" href="/css/recorte.css?v=1">
 <script>
 const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
 function cambiarTema() {
@@ -44,11 +45,23 @@ function cambiarTema() {
     <h3>Si pasás por ahí</h3>
     <p><a href="https://github.com/alheir/raaaaaro/issues/new?title=El%20caj%C3%BA%20de%20Gaona%20al%203200">Contanos qué viste y en qué fecha</a>. El aviso queda público en GitHub; no incluyas datos personales. Lo revisamos antes de actualizar esta nota.</p>
     <p class="fuente"><strong>Fuente.</strong> <a href="https://data.buenosaires.gob.ar/dataset/arbolado-publico-lineal">Censo de arbolado público lineal 2017–2018</a>, Buenos Aires Data, registro 329316.</p>
-    <div class="compartir">
-      <a class="boton-chico" href="https://wa.me/?text=%C2%BFSigue%20ah%C3%AD%20el%20caj%C3%BA%20de%20Gaona%20al%203200%3F%20https%3A%2F%2Fraaaaaro.aheir.com.ar%2Frecortes%2Fcaju%2F" target="_blank" rel="noopener">Mandar por WhatsApp</a>
-      <button class="boton-chico" type="button" id="copiar" hidden>Copiar enlace</button>
+    <aside class="compartir" aria-labelledby="pasa-el-dato"
+      data-texto="Si pasás por Gaona al 3200, mirá la vereda. Ahí anotaron el único cajú del censo de arbolado de las calles porteñas. ¿Seguirá ahí?"
+      data-fuente="Buenos Aires Data · Censo de arbolado público lineal 2017–2018">
+      <h3 id="pasa-el-dato">Pasá el dato</h3>
+      <div class="acciones">
+        <a target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=Si%20pas%C3%A1s%20por%20Gaona%20al%203200%2C%20mir%C3%A1%20la%20vereda.%20Ah%C3%AD%20anotaron%20el%20%C3%BAnico%20caj%C3%BA%20del%20censo%20de%20arbolado%20de%20las%20calles%20porte%C3%B1as.%20%C2%BFSeguir%C3%A1%20ah%C3%AD%3F%20https%3A%2F%2Fraaaaaro.aheir.com.ar%2Frecortes%2Fcaju%2F"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a9.5 9.5 0 1 1 3 3l-5 1.5Z"></path><path d="M8 7c-4 3 6 13 9 9l.5-1.5-3-1.5-1 1c-1.5-.5-3-2-3.5-3.5l1-1-1.5-3Z"></path></svg>WhatsApp</a>
+        <a target="_blank" rel="noopener noreferrer" href="https://twitter.com/intent/tweet?text=Si%20pas%C3%A1s%20por%20Gaona%20al%203200%2C%20mir%C3%A1%20la%20vereda.%20Ah%C3%AD%20anotaron%20el%20%C3%BAnico%20caj%C3%BA%20del%20censo%20de%20arbolado%20de%20las%20calles%20porte%C3%B1as.%20%C2%BFSeguir%C3%A1%20ah%C3%AD%3F&amp;url=https%3A%2F%2Fraaaaaro.aheir.com.ar%2Frecortes%2Fcaju%2F"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h5l13 18h-5ZM3 21l7.6-8.7M13.5 10.5 20 3"></path></svg>X</a>
+        <button type="button" id="copiar" hidden=""><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"></rect><path d="M15 5V3H3v12h2"></path></svg>Copiar enlace</button>
+        <button type="button" id="compartir" hidden=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2m-5 5 5-5 5 5M7 10H3v11h18V10h-4"></path></svg>Compartir</button>
+      </div>
+      <a href="historia.png" download="raaaaaro-caju.png"><img src="historia.png" width="1080" height="1920" alt="" loading="lazy">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 8 5 5 5-5M3 16v5h18v-5"></path></svg>
+        <span>Descargar para historias<small>PNG · 1080 × 1920</small></span>
+      </a>
       <span role="status"></span>
-    </div>
+      <input type="text" aria-label="Enlace del recorte" readonly="" hidden="">
+    </aside>
   </article>
   <p class="volanta">Otro recorte</p>
   <h3><a href="/recortes/las-palmitas/">Las Palmitas figura en Santiago del Estero. Entre paréntesis dice que la censaron en Catamarca.</a></h3>
@@ -58,8 +71,8 @@ function cambiarTema() {
 <footer class="pie">
   <span class="firma" aria-hidden="true">a</span> Hecho por <a href="https://aheir.com.ar">Ale</a> con datos abiertos y <svg class="mate" viewBox="0 0 24 28" aria-hidden="true"><path d="M17 1 13 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M6.5 9.5h11c.6 0 1 .4 1 1v1.2c2.2 1.6 3.5 4.2 3.5 7.1 0 4.8-4 8.2-10 8.2S2 23.6 2 18.8c0-2.9 1.3-5.5 3.5-7.1v-1.2c0-.6.4-1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6 14c2.5 1.2 9.5 1.2 12 0" fill="none" stroke="var(--rojo)" stroke-width="1.2"/></svg>. Código en <a href="https://github.com/alheir/raaaaaro">GitHub</a>. <a href="/fuentes.html">Fuentes y licencias</a>.
 </footer>
-<script src="/js/recorte.js?v=53"></script>
-<script src="/js/musica.js?v=51"></script>
+<script src="/js/recorte.js?v=54"></script>
+<script src="/js/musica.js?v=55"></script>
 <script src="/js/dock.js?v=53"></script>
 <script src="/js/buscador.js?v=53"></script>
 </body>
