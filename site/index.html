@@ -13,7 +13,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#f2ece0">
-<link rel="stylesheet" href="css/diario.css?v=14">
+<link rel="stylesheet" href="css/diario.css?v=16">
 <script>
 const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
 function cambiarTema() {
@@ -25,7 +25,7 @@ function cambiarTema() {
 </head>
 <body>
 <header class="cabezal">
-  <div class="fecha"><span><button class="tema" onclick="cambiarTema()" aria-label="Cambiar entre edición de día y de noche">◐</button> Buenos Aires, <time id="hora"></time></span><span id="hoy">Año I · N° 5</span><span><button class="pastilla" id="musica" aria-pressed="false" aria-label="Tango de redacción (apagado)" title="Música de fondo"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span> Tango</button> Precio: gratis</span></div>
+  <div class="fecha"><span><button class="tema" onclick="cambiarTema()" aria-label="Cambiar entre edición de día y de noche">◐</button> <span class="ciudad">Buenos Aires,</span> <time id="hora"></time></span><span id="hoy">Año I · N° 5</span><span><button class="pastilla" id="musica" aria-pressed="false" aria-label="Tango de redacción (apagado)" title="Música de fondo"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span> Tango</button> <span class="precio">Precio: gratis</span></span></div>
   <h1><a href="/" aria-label="raaaaaro">raaa<span class="rara">a</span>aro</a></h1>
   <p class="lema">Datos públicos argentinos, leídos con lupa</p>
 </header>
@@ -117,7 +117,7 @@ const reloj = () => document.getElementById("hora").textContent =
 reloj(); setInterval(reloj, 15000);
 document.getElementById("hoy").textContent = new Date().toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " · Año I · N° 5";
 </script>
-<script src="/js/graficos.js?v=14"></script>
+<script src="/js/graficos.js?v=16"></script>
 <script>
 fetch("/data/rios.json").then(r => r.json()).then(d => {
   document.getElementById("cifra-rios").textContent = d.en_alerta.length;
@@ -140,9 +140,9 @@ fetch("/data/bancos.json").then(r => r.json()).then(d => {
   document.getElementById("titular-bancos").textContent = `es el costo financiero total anual más alto informado al BCRA para un préstamo personal. La mediana es ${Math.round(d.resumen.cft.mediana)}%.`;
 });
 </script>
-<script src="/js/buscador.js?v=14"></script>
-<script src="/js/orejas.js?v=14"></script>
-<script src="/js/musica.js?v=14"></script>
-<script src="/js/dock.js?v=14"></script>
+<script src="/js/buscador.js?v=16"></script>
+<script src="/js/orejas.js?v=16"></script>
+<script src="/js/musica.js?v=16"></script>
+<script src="/js/dock.js?v=16"></script>
 </body>
 </html>

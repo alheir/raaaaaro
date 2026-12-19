@@ -408,3 +408,11 @@ h2 a:hover, h3 a:hover { text-decoration: underline; text-decoration-thickness: 
 .vivo i { width: .55rem; height: .55rem; border-radius: 50%; background: var(--rojo); animation: aire 1.6s ease-out infinite; }
 @keyframes aire { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--rojo) 60%, transparent); } 70%, 100% { box-shadow: 0 0 0 .55rem transparent; } }
 @media (prefers-reduced-motion: reduce) { .vivo i { animation: none; } }
+
+/* fila de la fecha en pantallas chicas: sin cortes, solo lo esencial */
+.cabezal .fecha > span { white-space: nowrap; }
+@media (max-width: 760px) {
+  .cabezal .fecha { grid-template-columns: auto auto; justify-content: space-between; gap: .8rem; }
+  .cabezal .fecha .ciudad, .cabezal .fecha .precio { display: none; }
+  .pastilla { margin-right: 0; }
+}
