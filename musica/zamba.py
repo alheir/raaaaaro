@@ -124,6 +124,8 @@ def midi(ruta):
                (0, 0, mido.MetaMessage("key_signature", key="Dm"))]
     for p, n, ini, dur, vol in REGISTRO:
         c, t = canales[p], tick(ini)
+        # el volumen se pensó para la síntesis: con el banco la quena queda tapada y la bordona adelante
+        vol *= 2.3 if p == "quena" else .45 if p == "guitarra" and n < 50 else 1
         eventos.append((t, 1, mido.Message("note_on", channel=c, note=n, velocity=max(1, min(127, round(vol * 110))))))
         eventos.append((t + max(1, tick(dur)), 0, mido.Message("note_off", channel=c, note=n)))
     def renglones(frase):  # (nota, corcheas) por compás -> (nota, inicio, duración) en semicorcheas
