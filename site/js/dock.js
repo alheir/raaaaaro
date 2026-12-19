@@ -34,3 +34,42 @@ document.addEventListener("invalid", e => {
     : v.rangeUnderflow || v.badInput ? "Poné un número válido." : "Revisá este dato.");
 }, true);
 document.addEventListener("input", e => e.target.setCustomValidity?.(""), true);
+
+// Movimiento sobrio: las cifras grandes suben desde 0 al entrar en pantalla y las secciones aparecen al scrollear.
+// Nada de esto corre con "reducir movimiento"; sin JS todo queda visible.
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+  const NUM = /\d{1,3}(?:\.\d{3})*(?:,\d+)?|\d+(?:,\d+)?/;
+  const contar = el => {
+    const m = el.textContent.match(NUM);
+    if (!m || el.dataset.contado) return;
+    el.dataset.contado = 1;
+    const fin = parseFloat(m[0].replace(/\./g, "").replace(",", ".")), dec = (m[0].split(",")[1] || "").length;
+    const [antes, despues] = [el.textContent.slice(0, m.index), el.textContent.slice(m.index + m[0].length)];
+    const t0 = performance.now(), dur = 900;
+    const paso = () => {
+      const k = Math.min((performance.now() - t0) / dur, 1), v = fin * (1 - (1 - k) ** 3);
+      el.textContent = antes + v.toLocaleString("es-AR", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + despues;
+      if (k < 1) setTimeout(paso, 16);
+    };
+    paso();
+  };
+  const vistos = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    vistos.unobserve(e.target);
+    if (e.target.matches(".cifra, .cifra-chica")) {
+      contar(e.target);
+      // las que todavía dicen "—" se cuentan cuando llega el dato
+      new MutationObserver((_, mo) => { if (NUM.test(e.target.textContent) && !e.target.dataset.contado) { mo.disconnect(); contar(e.target); } })
+        .observe(e.target, { childList: true, characterData: true, subtree: true });
+    } else e.target.classList.add("visto");
+  }), { threshold: 0.2 });
+  const mirar = () => {
+    document.querySelectorAll(".cifra, .cifra-chica").forEach(el => { if (!el.dataset.mirada) { el.dataset.mirada = 1; vistos.observe(el); } });
+    document.querySelectorAll(".nota > section, .secciones > .seccion").forEach(el => {
+      if (el.dataset.mirada || el.getBoundingClientRect().top < innerHeight) return;  // lo que ya está a la vista no se toca
+      el.dataset.mirada = 1; el.classList.add("revelar"); vistos.observe(el);
+    });
+  };
+  mirar();
+  new MutationObserver(mirar).observe(document.body, { childList: true, subtree: true });
+}

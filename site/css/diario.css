@@ -448,3 +448,6 @@ select, select option { background: var(--papel); color: var(--tinta); }
 .arboles li { break-inside: avoid; padding: .35rem 0; border-bottom: 1px solid var(--filete); }
 #hora { font-variant-numeric: tabular-nums; }
 .mate { width: 1em; height: 1.15em; vertical-align: -.25em; color: var(--tinta); }
+.revelar { opacity: 0; transform: translateY(10px); transition: opacity .6s ease-out, transform .6s ease-out; }
+.revelar.visto { opacity: 1; transform: none; }
+.cifra, .cifra-chica { font-variant-numeric: tabular-nums; }
