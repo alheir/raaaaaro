@@ -7,19 +7,6 @@
   const tabla = (id, cab, filas) => document.getElementById(id).innerHTML =
     `<thead><tr>${cab.map(([h, n]) => `<th${n ? ' class="num"' : ""}>${h}</th>`).join("")}</tr></thead><tbody>${filas.join("")}</tbody>`;
 
-  // nombres comunes solo donde no hay duda
-  const COMUN = { "Anacardium occidentale": "castaño de cajú", "Roystonea regia": "palma real cubana", "Quercus rubra": "roble rojo",
-                  "Cajanus cajana": "guandú", "Eucalyptus globulus var. globulus": "eucalipto blanco", "Alnus glutinosa": "aliso negro" };
-  fetch("/data/arboles.json").then(r => r.json()).then(d => {
-    const [fr, nfr] = d.top[0];
-    document.getElementById("arboles-intro").innerHTML = `El censo de veredas porteñas contó ${nro(d.arboles)} árboles de ${nro(d.especies)} especies. Uno de cada tres es un fresno americano (<i>${esc(fr)}</i>, ${nro(nfr)} ejemplares). En el otro extremo, ${d.ejemplares.length} especies identificadas tienen un único ejemplar en toda la ciudad:`;
-    document.getElementById("arboles").innerHTML = d.ejemplares.map(e => {
-      const wiki = `https://es.wikipedia.org/w/index.php?search=${encodeURIComponent(e.especie)}`;
-      return `<li><a href="${wiki}" target="_blank" rel="noopener"><i>${esc(e.especie)}</i></a>${COMUN[e.especie] ? ` <span class="meta">(${COMUN[e.especie]})</span>` : ""}
-        <br><span class="meta">${esc(e.direccion)}, comuna ${esc(e.comuna)} · ${mapa(e)}</span></li>`;
-    }).join("");
-  });
-
   fetch("/data/geografia.json").then(r => r.json()).then(d => {
     const dp = d.dos_provincias, FUENTE = { INDEC: "INDEC", EDUCACION: "Educación", OTRO: "otra fuente" };
     const reg = f => `${esc(f.provincia)}<br><span class="meta">${esc(f.depto)} · ${esc(f.tipo.toLowerCase())} · ${FUENTE[f.fuente] || esc(f.fuente)}</span>`;
