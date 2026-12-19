@@ -433,3 +433,7 @@ h2 a:hover, h3 a:hover { text-decoration: underline; text-decoration-thickness: 
 :root[data-tema="noche"] { color-scheme: dark; }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="dia"]) { color-scheme: dark; } }
 select, select option { background: var(--papel); color: var(--tinta); }
+.elecciones-notas { grid-template-columns: repeat(3, 1fr); }
+.elecciones-notas h3 { font: 400 1.6rem/1.1 "Caslon Display", var(--serif); margin: .3rem 0 .6rem; }
+.elecciones-notas p:not(.volanta) { font-size: .95rem; color: var(--gris); }
+@media (max-width: 1000px) { .elecciones-notas { grid-template-columns: 1fr; } }

@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mesas raras · raaaaaro</title>
+<title>Elecciones · raaaaaro</title>
 <meta name="description" content="Las mesas más raras de la elección presidencial 2023, comparadas con sus vecinas de circuito.">
-<link rel="preload" href="../fonts/libre-caslon-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/libre-caslon-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <meta property="og:title" content="Mesas que no se parecen a su barrio · raaaaaro">
 <meta property="og:description" content="Las mesas más raras de la elección presidencial 2023, comparadas con sus vecinas de circuito.">
 <meta property="og:image" content="https://raaaaaro.aheir.com.ar/og.png">
@@ -13,7 +13,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#f2ece0">
-<link rel="stylesheet" href="../css/diario.css?v=19">
+<link rel="stylesheet" href="/css/diario.css?v=20">
 <script>
 const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
 function cambiarTema() {
@@ -25,24 +25,20 @@ function cambiarTema() {
 </head>
 <body>
 <header class="cabezal">
-  <div class="fecha"><span><button class="tema" onclick="cambiarTema()" aria-label="Cambiar entre edición de día y de noche">◐</button> Elecciones</span><span>Presidenciales 2023</span><span><button class="pastilla" id="musica" aria-pressed="false" aria-label="Tango de redacción (apagado)" title="Música de fondo"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span> Tango</button> <a href="/">← Tapa</a></span></div>
+  <div class="fecha"><span><button class="tema" onclick="cambiarTema()" aria-label="Cambiar entre edición de día y de noche">◐</button> Elecciones</span><span>2019 · 2023 · 2025</span><span><button class="pastilla" id="musica" aria-pressed="false" aria-label="Tango de redacción (apagado)" title="Música de fondo"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span> Tango</button> <a href="/">← Tapa</a></span></div>
   <h1><a href="/" aria-label="raaaaaro">raaa<span class="rara">a</span>aro</a></h1>
 </header>
 
 <article class="nota">
   <header>
-    <p class="volanta">Elecciones 2023 · El cruce de datos</p>
-    <h2>Las mesas que votaron distinto a su barrio</h2>
-    <p class="bajada">Las mesas de un mismo circuito electoral suelen arrojar resultados parecidos. El relevamiento identificó las que más se apartan de ese patrón en la <a href="https://es.wikipedia.org/wiki/Elecciones_presidenciales_de_Argentina_de_2023" target="_blank" rel="noopener">elección presidencial de 2023</a>.</p>
+    <p class="volanta">Elecciones · Mesa por mesa</p>
+    <h2>Más de 300.000 mesas, comparadas con sus vecinas</h2>
+    <p class="bajada">Los resultados provisorios de la Dirección Nacional Electoral, mesa por mesa, en tres elecciones nacionales. Cada mesa se compara con las de su circuito: las que más se apartan tienen su nota.</p>
   </header>
 
   <aside>
-    <p><strong>Otras elecciones.</strong> <a href="/elecciones/2019/">2019</a> · <b>2023</b> · <a href="/elecciones/2025/">2025</a></p>
-    <p><strong>Cómo leer los gráficos.</strong> Cada línea corresponde a un circuito. Los puntos grises son sus mesas; la raya negra, la mediana; el punto rojo, la mesa analizada.</p>
-    <p><strong>Metodología.</strong> El indicador z mide la distancia entre la mesa y la mediana de su circuito, en unidades de la dispersión habitual del circuito (desvío absoluto mediano). Un valor superior a 5 indica un caso atípico.</p>
-    <p>Se consideraron mesas con al menos 50 votos positivos, en circuitos de 8 mesas o más.</p>
-    <p><strong>Aclaración.</strong> Los datos corresponden al escrutinio provisorio de la <a href="https://www.argentina.gob.ar/dine" target="_blank" rel="noopener">Dirección Nacional Electoral</a>, que se construye con los telegramas cargados la noche de la elección. Un error de tipeo alcanza para que una mesa figure en estos listados. El escrutinio definitivo está a cargo de la <a href="https://www.electoral.gob.ar/" target="_blank" rel="noopener">Justicia Electoral</a>. Un caso atípico no implica irregularidad.</p>
-    <p>Fuente: DINE, resultados provisorios por mesa (<a href="https://datos.gob.ar/dataset?tags=Elecciones">datos.gob.ar</a>, CC-BY 4.0). <a href="https://github.com/alheir/raaaaaro/blob/main/pipeline/elecciones.py">Cómo se calculó</a>.</p>
+    <p><strong>Raro no es trucho.</strong> Los datos son los del escrutinio provisorio, que se arma con los telegramas cargados la noche de la elección. Un error de tipeo alcanza para que una mesa se aparte de sus vecinas. El escrutinio definitivo está a cargo de la <a href="https://www.electoral.gob.ar/" target="_blank" rel="noopener">Justicia Electoral</a>.</p>
+    <p>Fuente: DINE (<a href="https://datos.gob.ar/dataset?tags=Elecciones">datos.gob.ar</a>, CC-BY 4.0). <a href="https://github.com/alheir/raaaaaro/blob/main/pipeline/elecciones.py">Cómo se calculó</a>.</p>
   </aside>
 
   <section>
@@ -58,43 +54,32 @@ function cambiarTema() {
   </section>
 
   <section>
-    <h3>De la general al balotaje</h3>
-    <p>Entre octubre y noviembre, las mesas de un mismo circuito tendieron a moverse en la misma dirección y en magnitudes similares. Estas registraron variaciones muy distintas a las de sus vecinas.</p>
-    <table id="saltos"></table>
-  </section>
-
-  <section>
-    <h3>El resultado del balotaje</h3>
-    <p>Resultado de cada mesa frente al de su circuito. Con dos fórmulas en competencia, el porcentaje de una determina el de la otra: se toma el de LLA como referencia y el de UxP es su complemento.</p>
-    <table id="desvio"></table>
-  </section>
-
-  <section>
-    <h3>Participación</h3>
-    <p>Votos emitidos sobre electores habilitados en la general, comparados con el resto del circuito. En la mayoría de los casos se trata de mesas con pocos votos cargados.</p>
-    <table id="participacion"></table>
-  </section>
-
-  <section>
-    <h3>Más votos que electores</h3>
-    <p id="imposibles"></p>
-    <table id="imposibles-tabla"></table>
-  </section>
-
-  <section>
-    <h3>La ley de Benford y sus límites</h3>
-    <p>La <a href="https://es.wikipedia.org/wiki/Ley_de_Benford" target="_blank" rel="noopener">ley de Benford</a> describe cómo se distribuyen los dígitos en muchos conjuntos de datos. En conteos por mesa el primer dígito no es útil, porque cada mesa tiene alrededor de 350 electores y los números quedan acotados. Por eso se analiza el segundo.</p>
-    <div id="benford"></div>
-    <p>Las barras muestran la distribución observada en todos los conteos de 10 votos o más; la línea roja, la esperada según Benford. Hay más ceros y unos, y menos ochos y nueves, de lo que predice la ley, algo esperable en números acotados por el tamaño de la mesa. <a href="https://doi.org/10.1093/pan/mpr014" target="_blank" rel="noopener">Un estudio de Deckert, Myagkov y Ordeshook</a> (<i>Political Analysis</i>, 2011) concluyó que este análisis no sirve para detectar fraude electoral. Se incluye porque es un gráfico que circula con frecuencia en redes con esa interpretación.</p>
+    <h3>Las notas</h3>
+    <div class="secciones elecciones-notas">
+    <a class="seccion" href="/elecciones/2025/">
+      <p class="volanta">Legislativas 2025</p>
+      <h3>Una mesa que votó al 15% y otras que le dieron la espalda a la fuerza más votada</h3>
+      <p>En las legislativas de octubre de 2025 no hubo mesas con más votos que electores. Las rarezas están en otra parte: mesas con muy poca participación y otras donde La Libertad Avanza sacó una fracción de lo que obtuvo en su circuito.</p>
+    </a>
+    <a class="seccion" href="/elecciones/2023/">
+      <p class="volanta">Presidenciales 2023</p>
+      <h3>Las mesas que votaron distinto a su barrio</h3>
+      <p>Las mesas de un mismo circuito electoral suelen arrojar resultados parecidos. El relevamiento identificó las que más se apartan de ese patrón en la elección presidencial de 2023.</p>
+    </a>
+    <a class="seccion" href="/elecciones/2019/">
+      <p class="volanta">Presidenciales 2019</p>
+      <h3>Veinte mesas con más votos que electores</h3>
+      <p>En las PASO y la elección presidencial de 2019 hubo mesas que cargaron más votos que electores y otras en las que la misma fórmula pasó de casi nada a casi todo en dos meses. Un telegrama mal cargado alcanza para cualquiera de los dos casos.</p>
+    </a>
+    </div>
   </section>
 </article>
 
 <footer class="pie">
-  <span class="firma" aria-hidden="true">a</span> Hecho por <a href="https://aheir.com.ar">Ale</a> con datos abiertos. Código en <a href="https://github.com/alheir/raaaaaro">GitHub</a>. <a href="../fuentes.html">Fuentes y licencias</a>.
+  <span class="firma" aria-hidden="true">a</span> Hecho por <a href="https://aheir.com.ar">Ale</a> con datos abiertos. Código en <a href="https://github.com/alheir/raaaaaro">GitHub</a>. <a href="/fuentes.html">Fuentes y licencias</a>.
 </footer>
-<script src="/js/graficos.js?v=19"></script>
-<script src="/js/mesa.js?v=19"></script>
-<script src="/js/musica.js?v=19"></script>
-<script src="/js/dock.js?v=19"></script>
+<script src="/js/mesa.js?v=20"></script>
+<script src="/js/musica.js?v=20"></script>
+<script src="/js/dock.js?v=20"></script>
 </body>
 </html>

@@ -13,7 +13,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#f2ece0">
-<link rel="stylesheet" href="css/diario.css?v=19">
+<link rel="stylesheet" href="css/diario.css?v=20">
 <script>
 const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
 function cambiarTema() {
@@ -43,7 +43,7 @@ function cambiarTema() {
 <main class="tapa">
   <article>
     <p class="volanta">Elecciones 2023 · El cruce de datos</p>
-    <h2><a href="elecciones/">Dos mesas, dos provincias y el mismo cero: en una le tocó a LLA, en la otra a UxP</a></h2>
+    <h2><a href="elecciones/2023/">Dos mesas, dos provincias y el mismo cero: en una le tocó a LLA, en la otra a UxP</a></h2>
     <p class="bajada">Un relevamiento de las 104.520 mesas de la elección presidencial detectó casos que se apartan de lo que votaron sus vecinas de circuito. La explicación más probable, en casi todos, es un error de carga de telegramas.</p>
     <figure class="portada">
       <div id="portada"></div>
@@ -53,8 +53,8 @@ function cambiarTema() {
       <p>En la mesa 459 del departamento Juan Martín de Pueyrredón, en San Luis, La Libertad Avanza obtuvo 121 votos en la elección general del 22 de octubre y ninguno en el balotaje del 19 de noviembre, según el escrutinio provisorio publicado por la Dirección Nacional Electoral (DINE). En la mesa 1249 de Patiño, Formosa, el registro es el inverso: Unión por la Patria pasó de 186 votos a cero.</p>
       <p>Ambas mesas tienen alrededor de 330 electores, pero en el balotaje figuran con menos de 85 votos emitidos. El patrón es compatible con telegramas cargados de forma incompleta la noche de la elección, un tipo de error que el escrutinio definitivo, a cargo de la Justicia Electoral, suele corregir.</p>
       <p>Los dos casos surgen de comparar cada mesa con las demás de su circuito electoral, que por cercanía suelen votar de manera parecida.</p>
-      <p><a href="elecciones/">El ranking completo, mesa por mesa →</a></p>
-      <p class="meta">También: <a href="elecciones/2019/">las mesas raras de 2019</a> · <a href="elecciones/2025/">las de 2025</a></p>
+      <p><a href="elecciones/2023/">El ranking completo, mesa por mesa →</a></p>
+      <p class="meta">También: <a href="elecciones/2019/">las mesas raras de 2019</a> · <a href="elecciones/2025/">las de 2025</a> · <a href="elecciones/">buscá tu mesa</a></p>
     </div>
   </article>
 
@@ -118,7 +118,7 @@ const reloj = () => document.getElementById("hora").textContent =
 reloj(); setInterval(reloj, 15000);
 document.getElementById("hoy").textContent = new Date().toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " · Año I · N° 5";
 </script>
-<script src="/js/graficos.js?v=19"></script>
+<script src="/js/graficos.js?v=20"></script>
 <script>
 fetch("/data/rios.json").then(r => r.json()).then(d => {
   document.getElementById("cifra-rios").textContent = d.en_alerta.length;
@@ -141,9 +141,9 @@ fetch("/data/bancos.json").then(r => r.json()).then(d => {
   document.getElementById("titular-bancos").textContent = `es el costo financiero total anual más alto informado al BCRA para un préstamo personal. La mediana es ${Math.round(d.resumen.cft.mediana)}%.`;
 });
 </script>
-<script src="/js/buscador.js?v=19"></script>
-<script src="/js/orejas.js?v=19"></script>
-<script src="/js/musica.js?v=19"></script>
-<script src="/js/dock.js?v=19"></script>
+<script src="/js/buscador.js?v=20"></script>
+<script src="/js/orejas.js?v=20"></script>
+<script src="/js/musica.js?v=20"></script>
+<script src="/js/dock.js?v=20"></script>
 </body>
 </html>
