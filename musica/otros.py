@@ -7,7 +7,7 @@ Nivel parejo con el tango (-19 dB medio): GANANCIA=17.5 para el chamamé, 20 el 
 Después, igual que el tango: FluidSynth con GeneralUser GS y el gramófono de musica/render.sh.
 
 Milonga del padrón: milonga ciudadana en la menor, 3-3-2 en el bajo y la guitarra, bandoneón al frente,
-a 138, más rápida que el tango; guitarra rasgueada que alterna 3-3-2 y habanera, corte al final de cada frase,
+a 138, más rápida que el tango; guitarra rasgueada que alterna 3-3-2 y habanera, corte al final de cada frase con el bajo que arrastra a la siguiente,
 puente en do mayor con la guitarra cantando y un sello de votación cada dos compases.
 Vals de la imprenta: vals criollo en sol mayor, bajo en el uno y guitarra en el dos y el tres, bandoneón y
 violín alternándose, bordoneo de guitarra al cierre de cada frase, rotativa de imprenta en la segunda vuelta,
@@ -98,10 +98,14 @@ def milonga(ruta):
         arriba en el contratiempo, y alterna el 3-3-2 con la habanera. Al final de cada frase, corte: el uno y silencio."""
         for i, ac in enumerate(arm):
             t, (raiz, notas) = t0 + i * C, AC[ac]
-            corte = i == len(arm) - 1
+            corte = i == len(arm) - 1 and len(arm) > 2  # la intro no corta
             for k, g in enumerate(TRESTRESDOS[:1] if corte else TRESTRESDOS):
                 nota(BAJO, raiz if k % 3 != 1 else raiz + 7, t + g * S + random.randint(-4, 4), int(1.4 * S),
                      (84 if k % 3 == 0 else 62) + random.randint(-6, 6))
+            if corte:  # después del corte, el bajo sube cromático a la tónica de la frase que viene
+                sig = AC[arm[0]][0]
+                for k, n in enumerate((sig - 3, sig - 2, sig - 1)):
+                    nota(BAJO, n, t + (13 + k) * S, S, 68 + 8 * k)
             if guitarra and not corte:
                 for mitad, golpes in ((0, (0, 3, 6)), (8, (0, 3, 4, 6) if i % 2 else (0, 3, 6))):
                     for g in golpes:
@@ -117,16 +121,16 @@ def milonga(ruta):
 
     t = 0
     base(["Am", "E7"], t); t += 2 * C  # intro: bajo y guitarra solos
-    melodia(BANDO, A, t, C, 84, legato=0.75); base(ARM_A, t); t += 8 * C
-    melodia(BANDO, A, t, C, 82, legato=0.75); melodia(VIOLIN, [[(n - 12, i, d)] for c in A for (n, i, d) in c[:1]], t, C, 56, legato=0.98)
+    melodia(BANDO, A, t, C, 84, legato=0.88); base(ARM_A, t); t += 8 * C
+    melodia(BANDO, A, t, C, 82, legato=0.88); melodia(VIOLIN, [[(n - 12, i, d)] for c in A for (n, i, d) in c[:1]], t, C, 56, legato=0.98)
     base(ARM_A, t, piano=True, sellos=True); t += 8 * C
     melodia(GUITARRA, B, t, C, 92, octava=-1, legato=0.9)
     for i, ac in enumerate(ARM_B):
         for n in AC[ac][1]:
             nota(BANDO, n, t + i * C, 15 * S, 40)
     base(ARM_B, t, guitarra=False, piano=True); ding(t + 8 * C); t += 8 * C
-    melodia(BANDO, B, t, C, 84, legato=0.75); base(ARM_B, t, piano=True, sellos=True); t += 8 * C
-    melodia(BANDO, A, t, C, 90, legato=0.75); melodia(VIOLIN, A, t, C, 70, octava=-1, legato=0.8)
+    melodia(BANDO, B, t, C, 84, legato=0.88); base(ARM_B, t, piano=True, sellos=True); t += 8 * C
+    melodia(BANDO, A, t, C, 90, legato=0.88); melodia(VIOLIN, A, t, C, 70, octava=-1, legato=0.8)
     base(ARM_A[:7], t, piano=True, sellos=True); t += 7 * C
     # chan-chán
     for canal, ns in ((PIANO, AC["E7"][1]), (BANDO, [n + 12 for n in AC["E7"][1]]), (GUITARRA, AC["E7"][1])):
