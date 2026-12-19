@@ -384,3 +384,5 @@ h2 a:hover, h3 a:hover { text-decoration: underline; text-decoration-thickness: 
 .cabezal .fecha { gap: 2rem; }
 .cabezal .fecha > span:first-child { gap: .6rem; }
 .pastilla { margin-right: .4rem; }
+
+[hidden] { display: none !important; }
