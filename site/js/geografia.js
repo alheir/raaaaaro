@@ -2,7 +2,7 @@
 (() => {
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const nro = (x, d = 0) => x.toLocaleString("es-AR", { maximumFractionDigits: d });
-  const mapa = f => `<a href="https://www.openstreetmap.org/?mlat=${f.lat}&mlon=${f.lon}#map=13/${f.lat}/${f.lon}" target="_blank" rel="noopener">ver en el mapa</a>`;
+  const mapa = f => `<a href="https://www.google.com/maps/search/?api=1&query=${f.lat},${f.lon}" target="_blank" rel="noopener">ver en el mapa</a>`;
   const lugar = f => `<strong>${esc(f.nombre)}</strong><br><span class="meta">${esc(f.depto ? f.depto + ", " : "")}${esc(f.provincia)} · ${esc(f.tipo.toLowerCase())} · ${mapa(f)}</span>`;
   const tabla = (id, cab, filas) => document.getElementById(id).innerHTML =
     `<thead><tr>${cab.map(([h, n]) => `<th${n ? ' class="num"' : ""}>${h}</th>`).join("")}</tr></thead><tbody>${filas.join("")}</tbody>`;

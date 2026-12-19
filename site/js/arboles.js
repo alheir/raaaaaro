@@ -2,7 +2,7 @@
 (() => {
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const nro = x => x.toLocaleString("es-AR");
-  const mapa = f => `<a href="https://www.openstreetmap.org/?mlat=${f.lat}&mlon=${f.lon}#map=18/${f.lat}/${f.lon}" target="_blank" rel="noopener">ver en el mapa</a>`;
+  const mapa = f => `<a href="https://www.google.com/maps/search/?api=1&query=${f.lat},${f.lon}" target="_blank" rel="noopener">ver en el mapa</a> · <a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${f.lat},${f.lon}" target="_blank" rel="noopener">ver la vereda</a>`;
   const wiki = e => `https://es.wikipedia.org/w/index.php?search=${encodeURIComponent(e)}`;
   // nombres comunes solo donde no hay duda
   const COMUN = { "Fraxinus pennsylvanica": "fresno americano", "Platanus x acerifolia": "plátano", "Ficus benjamina": "ficus",
