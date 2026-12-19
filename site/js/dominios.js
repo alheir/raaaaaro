@@ -17,6 +17,26 @@
       <text x="${W}" y="${alto + 14}" font-size="11" font-family="var(--mono)" fill="var(--gris)" text-anchor="end">${esc(etiquetas.at(-1))}</text></svg>`;
   };
 
+  // buscador por palabra: la lista (unos 700 KB comprimida) se baja recién al primer uso
+  let base;
+  const plano = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9ñ]/g, "");
+  document.getElementById("dom-busca").addEventListener("submit", async e => {
+    e.preventDefault();
+    const q = plano(document.getElementById("dom-q").value), caja = document.getElementById("dom-res");
+    if (q.length < 3) return;
+    caja.hidden = false; caja.innerHTML = "<p class='meta'>Buscando…</p>";
+    base ??= await fetch("/data/dominios_lista.json").then(r => r.json());
+    const hits = base.d.filter(([dom]) => plano(dom.split(".")[0]).includes(q));
+    const sem = Math.ceil(base.fechas.length / 7), porSem = Array(sem).fill(0);
+    for (const [, i] of hits) porSem[Math.min(Math.floor((base.fechas.length - 1 - i) / 7), sem - 1)]++;
+    porSem.reverse();
+    const recientes = hits.slice(-10).reverse();
+    caja.innerHTML = `<p class="volanta">«${esc(document.getElementById("dom-q").value.trim())}»</p>
+      <p><strong class="cifra-chica">${nro(hits.length)}</strong> dominios nuevos la contienen, entre el ${dia(base.fechas[0])} y el ${dia(base.fechas.at(-1))}.</p>
+      ${hits.length ? barras(porSem, porSem.map((_, k) => k ? (k === sem - 1 ? "esta semana" : `semana ${k + 1}`) : `hace ${sem - 1} semanas`), 60) +
+        `<p class="meta">Los más recientes: ${recientes.map(([d, i]) => `${esc(d)} (${dia(base.fechas[i], { day: "numeric", month: "short" })})`).join(" · ")}</p>` : ""}`;
+  });
+
   fetch("/data/dominios.json").then(r => r.json()).then(d => {
     const u = d.ultimo, s0 = d.semanas[0];
     const top = s0?.palabras[0];

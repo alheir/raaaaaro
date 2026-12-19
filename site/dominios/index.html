@@ -12,7 +12,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#f2ece0">
-<link rel="stylesheet" href="/css/diario.css?v=29">
+<link rel="stylesheet" href="/css/diario.css?v=30">
 <script>
 const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
 function cambiarTema() {
@@ -43,6 +43,15 @@ function cambiarTema() {
   </aside>
 
   <section>
+    <h3>Buscá una palabra</h3>
+    <form id="dom-busca" class="tu-mesa">
+      <label>Palabra o frase<input id="dom-q" placeholder="mundial, vaca muerta, pizzeria…" style="width:min(22rem,80vw)" autocomplete="off" required minlength="3"></label>
+      <button>Buscar</button>
+    </form>
+    <div id="dom-res" class="ficha" hidden></div>
+  </section>
+
+  <section>
     <h3 id="dom-titulo-semana">La racha de la semana</h3>
     <div id="dom-semana"></div>
   </section>
@@ -68,8 +77,8 @@ function cambiarTema() {
 <footer class="pie">
   <span class="firma" aria-hidden="true">a</span> Hecho por <a href="https://aheir.com.ar">Ale</a> con datos abiertos. Código en <a href="https://github.com/alheir/raaaaaro">GitHub</a>. <a href="/fuentes.html">Fuentes y licencias</a>.
 </footer>
-<script src="/js/dominios.js?v=29"></script>
-<script src="/js/musica.js?v=29"></script>
-<script src="/js/dock.js?v=29"></script>
+<script src="/js/dominios.js?v=30"></script>
+<script src="/js/musica.js?v=30"></script>
+<script src="/js/dock.js?v=30"></script>
 </body>
 </html>

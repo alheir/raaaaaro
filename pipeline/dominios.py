@@ -156,6 +156,16 @@ def main() -> None:
     tmp.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     tmp.chmod(0o644)
     tmp.replace(OUT)
+    # lista para el buscador por palabra: solo altas, dominio y día (índice en "fechas")
+    fechas = sorted(p.stem for p in ESTADO.glob("*.tsv"))
+    lista = {"fechas": fechas, "d": [[r[1] + "." + r[2], i] for i, f in enumerate(fechas)
+                                     for r in (l.split("\t") for l in (ESTADO / f"{f}.tsv").read_text(encoding="utf-8").splitlines() if l)
+                                     if r[0] == "A"]}
+    ruta = OUT.with_name("dominios_lista.json")
+    tmp = ruta.with_suffix(".tmp")
+    tmp.write_text(json.dumps(lista, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    tmp.chmod(0o644)
+    tmp.replace(ruta)
     u = out["ultimo"]
     print(f"{OUT}: {len(out['serie'])} días, último {u['fecha']} con {u['altas']} altas (habitual {u['habitual']}), "
           f"palabras {[p['palabra'] for p in out['palabras'][:6]]}")
