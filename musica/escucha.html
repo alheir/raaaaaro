@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es-AR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prueba de sonido · raaaaaro</title>
+<style>
+  * { box-sizing:border-box }
+  body { max-width:40rem; margin:8vh auto; padding:0 1.25rem; background:#f2ece0; color:#1b1916; font:1.14rem/1.5 Georgia,serif }
+  header { display:flex; align-items:baseline; justify-content:space-between; border-bottom:4px double; flex-wrap:wrap }
+  b { font:2.6rem Georgia; letter-spacing:-.06em }
+  b i { color:#b52620 }
+  small,label,button { font:.86rem/1.4 monospace; text-transform:uppercase; letter-spacing:.03em }
+  h1 { font-weight:normal; font-size:2.4rem; line-height:1.05 }
+  select,audio { display:block; width:100%; margin:1rem 0 }
+  select,button { background:none; color:inherit; border:1px solid; padding:.7rem; cursor:pointer }
+  select { font:inherit }
+  button[aria-pressed=true] { color:#f2ece0; background:#1b1916 }
+  #puente { color:#ad211a }
+  main { border-bottom:1px solid; padding-bottom:1.4rem }
+  p { text-wrap:pretty }
+</style>
+<header><b>raaa<i>a</i>aro</b><small>Prueba de sonido</small></header>
+<main>
+  <h1>¿Qué toma queda?</h1>
+  <label for="tema">En el tocadiscos</label>
+  <select id="tema">
+    <option value="cierre">Cierre de edición</option>
+    <option value="tango">Tango de redacción</option>
+    <option value="milonga">Milonga del padrón</option>
+    <option value="vals">Vals de la imprenta</option>
+    <option value="chamame">Chamamé de la crecida</option>
+    <option value="zamba">Zamba de los parajes</option>
+  </select>
+  <button aria-pressed="true" data-toma="a">A · Original</button>
+  <button aria-pressed="false" data-toma="b">B · Prueba</button>
+  <audio controls preload="metadata"></audio>
+  <section>
+    <p>En la toma B, la zamba se mete entre el chamamé y el regreso del tango. Son ocho segundos más.</p>
+    <button id="puente">Escuchar desde 1:12</button>
+  </section>
+</main>
+<p>Podés cambiar de toma mientras suena. En el resto del disco, B conserva los arreglos y cambia la ecualización y el nivel.</p>
+<p role="status"></p>
+<script>
+const audio = document.querySelector("audio"), tema = document.querySelector("select");
+const botones = document.querySelectorAll("[data-toma]"), mensaje = document.querySelector("[role=status]");
+let toma = "a", turno = 0, urls = {};
+// Atenuar A para que el cambio no premie simplemente a la toma más fuerte.
+const nivelA = { tango:-18.4, milonga:-18.1, vals:-18.4, chamame:-19.4, zamba:-19.3, cierre:-19.5 };
+function sonar() {
+  audio.play().catch(e => { if (e.name !== "AbortError") mensaje.textContent = "Tocá el botón de reproducción para escuchar."; });
+}
+function cargar(t, seguir = !audio.paused) {
+  mensaje.textContent = "";
+  audio.src = urls[toma];
+  audio.volume = toma === "a" ? 10 ** ((-19.95 - nivelA[tema.value]) / 20) : 1;
+  audio.currentTime = t;
+  if (seguir) sonar();
+}
+for (const boton of botones) boton.onclick = () => {
+  if (boton.dataset.toma === toma) return;
+  let t = audio.currentTime;
+  if (tema.value === "cierre" && t >= 77.92) t = toma === "a" ? t + 8 : Math.max(77.92, t - 8);
+  toma = boton.dataset.toma;
+  botones.forEach(b => b.setAttribute("aria-pressed", b === boton));
+  cargar(t);
+};
+// http.server no sirve peticiones Range. Cargar el par como blobs permite
+// saltar de una mezcla a la otra en el mismo instante incluso sin ese soporte.
+tema.onchange = async () => {
+  const actual = ++turno;
+  const seguir = !audio.paused;
+  audio.pause();
+  botones.forEach(b => b.disabled = true);
+  document.querySelector("#puente").disabled = true;
+  document.querySelector("section").hidden = tema.value !== "cierre";
+  try {
+    const [a,b] = await Promise.all(["a","b"].map(async t => {
+      const r = await fetch(`${tema.value}-${t}.mp3`);
+      if (!r.ok) throw Error();
+      return r.blob();
+    }));
+    if (actual !== turno) return;
+    Object.values(urls).forEach(url => URL.revokeObjectURL(url));
+    urls = { a: URL.createObjectURL(a), b: URL.createObjectURL(b) };
+    cargar(0, seguir);
+    botones.forEach(b => b.disabled = false);
+    document.querySelector("#puente").disabled = false;
+  } catch {
+    if (actual === turno) mensaje.textContent = "No se cargaron las dos tomas. Volvé a elegir el tema.";
+  }
+};
+document.querySelector("#puente").onclick = () => { audio.currentTime = 72; sonar(); };
+tema.onchange();
+</script>
+</html>
