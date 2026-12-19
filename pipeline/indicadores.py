@@ -28,18 +28,22 @@ from pathlib import Path
 
 API = "https://apis.datos.gob.ar/series/api"
 OUT = Path(os.environ.get("RAAAAARO_OUT_INDICADORES") or Path(__file__).resolve().parent.parent / "site" / "data" / "indicadores.json")
-FRECUENCIAS = {  # lag interanual, desde cuándo pedir, antigüedad máxima del último dato, historia mínima
-    "R/P1M": {"lag": 12, "desde": "2012-01-01", "fresco": 150, "min_hist": 36, "nombre": "mensual"},
-    "R/P3M": {"lag": 4, "desde": "2006-01-01", "fresco": 270, "min_hist": 20, "nombre": "trimestral"},
-    "R/P1D": {"lag": 1, "desde": "2024-01-01", "fresco": 20, "min_hist": 200, "nombre": "diaria"},
+FRECUENCIAS = {  # lag interanual, desde cuándo pedir, antigüedad máxima del último dato, historia mínima, series por pedido
+    "R/P1M": {"lag": 12, "desde": "2012-01-01", "fresco": 150, "min_hist": 36, "nombre": "mensual", "lote": 40},
+    "R/P3M": {"lag": 4, "desde": "2006-01-01", "fresco": 270, "min_hist": 20, "nombre": "trimestral",
+              "lote": 10},  # en lotes de 40 desde 2006 la API devuelve 504
+    "R/P1D": {"lag": 1, "desde": "2024-01-01", "fresco": 20, "min_hist": 200, "nombre": "diaria", "lote": 40},
 }
-POR_PEDIDO = 40
 PISO_MAD = 0.02  # 2 puntos de variación logarítmica
 EN_PARALELO = 4  # pedidos simultáneos a la API; cada uno tarda ~20 s
 TOP = 30
 MAX_POR_DATASET = 2
 EXCLUIR_DATASETS = ("Indicadores de la Red de Datos Abiertos",)  # métricas del propio portal
 # partidas residuales y medidas derivadas: se mueven por arrastre contable, no cuentan nada
+# series en pesos corrientes y de precios: con la inflación bajando, su variación interanual se desploma en todas a la vez.
+# Eso es desinflación, no una rareza de la serie: quedan en el índice del buscador pero fuera del ranking.
+NOMINALES = re.compile(r"pesos|\$", re.I)
+PRECIOS = re.compile(r"precio|IPC|implícit|inflaci", re.I)
 RESIDUALES = re.compile(r"\b(otros|otras|resto|figurativ\w*|incidencia|discrepancia)\b", re.I)
 
 
@@ -140,7 +144,7 @@ def main() -> None:
     resultados = []
     for freq, f in FRECUENCIAS.items():
         grupo = [m for m in metas if m["indice_tiempo_frecuencia"] == freq]
-        lotes = [grupo[i:i + POR_PEDIDO] for i in range(0, len(grupo), POR_PEDIDO)]
+        lotes = [grupo[i:i + f["lote"]] for i in range(0, len(grupo), f["lote"])]
         with ThreadPoolExecutor(EN_PARALELO) as ex:
             futuros = {ex.submit(bajar, [m["serie_id"] for m in lote], f["desde"]): lote for lote in lotes}
             for n, fut in enumerate(as_completed(futuros), 1):
@@ -157,12 +161,18 @@ def main() -> None:
                     print(f"  {freq} {n}/{len(lotes)} lotes", flush=True)
 
     resultados.sort(key=lambda r: -abs(r["z"]))
-    top, por_dataset, titulos = [], {}, set()
+    top, por_dataset, titulos, ecos = [], {}, set(), set()
     for r in resultados:
         k = r["_dataset_id"]
         clave = re.sub(r"[\W_]+", " ", r["titulo"]).strip().lower()
         if clave in titulos:
             continue
+        if NOMINALES.search(r["unidades"] or "") or PRECIOS.search(r["titulo"]):
+            continue
+        eco = (k, r["fecha"], round(r["var"], 1))  # la misma serie en otra unidad (acumulado y promedio diario)
+        if eco in ecos:
+            continue
+        ecos.add(eco)
         titulos.add(clave)
         if por_dataset.get(k, 0) < MAX_POR_DATASET:
             por_dataset[k] = por_dataset.get(k, 0) + 1
