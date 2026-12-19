@@ -5,10 +5,9 @@ Uso: uv run pipeline/indicadores.py  ->  site/data/indicadores.json
 Tarda ~40 min (la API acepta 40 series por pedido y cada pedido demora ~20 s; van 4 a la vez). Corre una vez por semana:
 si el JSON tiene menos de 6 días, no hace nada.
 
-Medida: para mensuales y trimestrales, el salto de la variación interanual respecto del período
-anterior, comparado con los saltos habituales de la misma serie (z robusto: mediana y MAD).
-Así no pesan la inflación ni la estacionalidad, solo los quiebres. Para diarias, la variación
-contra el día hábil anterior.
+Medida: para mensuales y trimestrales se puntúan la variación interanual y su cambio
+respecto del período anterior (z robusto: mediana y MAD). Para diarias, la variación
+contra el dato anterior disponible.
 """
 
 import csv
@@ -37,7 +36,7 @@ FRECUENCIAS = {  # lag interanual, desde cuándo pedir, antigüedad máxima del 
 PISO_MAD = 0.02  # 2 puntos de variación logarítmica
 EN_PARALELO = 4  # pedidos simultáneos a la API; cada uno tarda ~20 s
 TOP = 30
-UMBRAL = 2  # menos que el doble de lo habitual no es noticia
+UMBRAL = 2  # mínimo del puntaje robusto en valor absoluto
 MAX_POR_DATASET = 2
 EXCLUIR_DATASETS = ("Indicadores de la Red de Datos Abiertos",)  # métricas del propio portal
 # partidas residuales y medidas derivadas: se mueven por arrastre contable, no cuentan nada
@@ -104,14 +103,22 @@ def robusto(x: float, hist: list[float]) -> float:
 
 def analizar(meta: dict, puntos: list[tuple[str, float]]) -> dict | None:
     f = FRECUENCIAS[meta["indice_tiempo_frecuencia"]]
-    if len(puntos) < f["min_hist"] + f["lag"] + 2:
+    lag = f["lag"]
+    if lag > 1:
+        # bajar omite los nulos. Solo en el tramo continuo más reciente, retroceder
+        # 12 meses o 4 trimestres por posición equivale a retroceder un año.
+        meses = [int(fecha[:4]) * 12 + int(fecha[5:7]) for fecha, _ in puntos]
+        for i in range(len(meses) - 1, 0, -1):
+            if meses[i] - meses[i - 1] != 12 // lag:
+                puntos = puntos[i:]
+                break
+    if len(puntos) < f["min_hist"] + lag + 2:
         return None
     if puntos[-1][0] < (date.today() - timedelta(days=f["fresco"])).isoformat():
         return None
     fechas, v = zip(*puntos)
     if not all(x > 0 for x in v) or len(set(v[-24:])) < 12:  # flujos que cambian de signo o series casi constantes
         return None
-    lag = f["lag"]
     var = [math.log(v[i] / v[i - lag]) for i in range(lag, len(v))]  # variación logarítmica
     if lag == 1:
         z = robusto(var[-1], var[:-1])

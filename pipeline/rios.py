@@ -1,4 +1,4 @@
-"""Ríos raros: altura de hoy contra el último año de cada estación del INA.
+"""Ríos raros: último promedio diario contra el último año de cada estación del INA.
 
 Fuente: INA, sistema de alerta (alerta.ina.gob.ar/a5).
 Uso: uv run pipeline/rios.py  ->  site/data/rios.json
@@ -16,6 +16,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 API = "https://alerta.ina.gob.ar/a5"
+ARG = timezone(timedelta(hours=-3))
 OUT = Path(os.environ.get("RAAAAARO_OUT") or Path(__file__).resolve().parent.parent / "site" / "data" / "rios.json")
 PAUSA = 0.4
 TOP = 15
@@ -46,13 +47,15 @@ def get(path: str):
 
 
 def diarios(obs: list[dict]) -> dict[str, float]:
-    """Promedio por día (fecha local aproximada por UTC-3)."""
+    """Promedio por día de Argentina, incluso si el INA ya indica el huso."""
     por_dia = defaultdict(list)
     for o in obs:
         if o["valor"] is None:
             continue
-        t = datetime.fromisoformat(o["timestart"].replace("Z", "+00:00")) - timedelta(hours=3)
-        por_dia[t.date().isoformat()].append(o["valor"])
+        t = datetime.fromisoformat(o["timestart"].replace("Z", "+00:00"))
+        if t.tzinfo is None:
+            t = t.replace(tzinfo=timezone.utc)
+        por_dia[t.astimezone(ARG).date().isoformat()].append(o["valor"])
     return {d: statistics.fmean(v) for d, v in sorted(por_dia.items())}
 
 
@@ -98,12 +101,14 @@ def main() -> None:
     print(f"{len(series)} series con datos de los últimos 3 días", flush=True)
 
     ok = []
+    fallidas = 0
     for i, s in enumerate(series, 1):
         try:
             e = estacion(s, desde, hasta)
             if e:
                 ok.append(e)
         except Exception as ex:  # una estación rota no frena el resto
+            fallidas += 1
             print(f"  serie {s['series_id']}: {ex}")
         if i % 50 == 0:
             print(f"  {i}/{len(series)}")
@@ -118,7 +123,9 @@ def main() -> None:
 
     out = {
         "fuente": "INA, sistema de alerta hidrológica (alerta.ina.gob.ar)",
-        "generado": hoy.isoformat(timespec="minutes"),
+        "generado": datetime.now(timezone.utc).isoformat(timespec="minutes"),
+        "cobertura": {"consultadas": len(series), "fallidas": fallidas,
+                      "sin_historia": len(series) - len(ok) - fallidas},
         "altos": [e["id"] for e in altos],
         "bajos": [e["id"] for e in bajos],
         "subidas": [e["id"] for e in subidas],

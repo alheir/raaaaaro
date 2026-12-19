@@ -13,6 +13,7 @@ jobs:
         working-directory: pipeline
         run: |
           uv run python test_pipelines.py
+          uv run python test_sube.py
           uv run python test_indicadores.py
       - name: Links internos del sitio
         run: python3 pipeline/test_sitio.py

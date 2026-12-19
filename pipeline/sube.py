@@ -1,4 +1,4 @@
-"""Transporte: viajes con SUBE por día y por línea, en todo el país.
+"""Transporte: transacciones con SUBE por día y por línea, en todo el país.
 
 Fuente: Ministerio de Transporte, "SUBE - Cantidad de transacciones (usos) por fecha" (datos.gob.ar).
 Uso: uv run pipeline/sube.py  ->  site/data/sube.json
@@ -24,7 +24,7 @@ from pathlib import Path
 URL = "https://archivos-datos.transporte.gob.ar/upload/Dat_Ab_Usos/dat-ab-usos-{}.csv"
 OUT = Path(os.environ.get("RAAAAARO_OUT_SUBE") or Path(__file__).resolve().parent.parent / "site" / "data" / "sube.json")
 SEMANAS_BASE = 8
-MIN_BASE_SEMANA = 7000  # viajes esperados en la semana: debajo de eso, una línea chica salta por cualquier cosa
+MIN_BASE_SEMANA = 7000  # usos esperados en la semana: debajo de eso, una línea chica salta por cualquier cosa
 TOP = 15
 
 
@@ -79,12 +79,44 @@ def escribir(ruta: Path, datos) -> None:
     tmp.replace(ruta)
 
 
+def ultima_semana(total):
+    """El último día suele venir incompleto: exigimos el 60% del mismo día de la semana anterior."""
+    for d in sorted(total, reverse=True):
+        fin = date.fromisoformat(d)
+        anterior = total.get((fin - timedelta(days=7)).isoformat(), 0)
+        if total[d] > 0 and total[d] >= 0.6 * anterior:
+            return [(fin - timedelta(days=i)).isoformat() for i in range(6, -1, -1)]
+    return []
+
+
+def clasificar(lineas):
+    """Contar sobre todas las fichas elegibles, antes de recortar cada lista."""
+    grupos = {"caidas": [], "subas": [], "sin_registros": []}
+    for r in lineas:
+        if r["esperado"] < MIN_BASE_SEMANA:
+            continue
+        if r["real"] == 0:
+            grupos["sin_registros"].append(r)
+        elif r["rel"] is not None:
+            if r["rel"] < 0.8:
+                grupos["caidas"].append(r)
+            elif r["rel"] > 1.25:
+                grupos["subas"].append(r)
+    grupos["caidas"].sort(key=lambda r: r["rel"])
+    grupos["subas"].sort(key=lambda r: r["rel"], reverse=True)
+    grupos["sin_registros"].sort(key=lambda r: r["esperado"], reverse=True)
+    return {
+        "totales": {k: len(v) for k, v in grupos.items()},
+        **{k: v[:TOP] for k, v in grupos.items()},
+    }
+
+
 def main() -> None:
     hoy = date.today()
-    total = defaultdict(int)  # fecha -> viajes del país
+    total = defaultdict(int)  # fecha -> usos del país
     prelim = set()
-    linea = defaultdict(lambda: defaultdict(int))  # clave -> fecha -> viajes
-    prov = defaultdict(lambda: defaultdict(int))  # provincia -> fecha -> viajes
+    linea = defaultdict(lambda: defaultdict(int))  # clave -> fecha -> usos
+    prov = defaultdict(lambda: defaultdict(int))  # provincia -> fecha -> usos
     info = {}
     desde_lineas = (hoy - timedelta(days=7 * (SEMANAS_BASE + 3))).isoformat()
     for anio in sorted({hoy.year - 1, hoy.year}):
@@ -105,12 +137,10 @@ def main() -> None:
                 raise
             print(f"{anio}: {e}")
 
-    fechas = sorted(total)
-    # el último día suele venir incompleto: se toma como fin el último con al menos 60% del mismo día de la semana anterior
-    fin = next(d for d in reversed(fechas)
-               if total[d] >= 0.6 * total.get((date.fromisoformat(d) - timedelta(days=7)).isoformat(), 0))
-    fin_d = date.fromisoformat(fin)
-    semana = [(fin_d - timedelta(days=i)).isoformat() for i in range(6, -1, -1)]
+    semana = ultima_semana(total)
+    if not semana:
+        raise ValueError("SUBE no informó transacciones; se conservan los archivos anteriores")
+    fin = semana[-1]
 
     def base(serie, d):  # mediana del mismo día de la semana en las semanas anteriores
         dd = date.fromisoformat(d)
@@ -119,18 +149,20 @@ def main() -> None:
     ratio_prov = {}
     for p, s in prov.items():
         esp = sum(base(s, d) for d in semana)
-        ratio_prov[p] = sum(s.get(d, 0) for d in semana) / esp if esp else 1
+        ratio_prov[p] = sum(s.get(d, 0) for d in semana) / esp if esp else None
 
     def ficha(k, s):
         esp = sum(base(s, d) for d in semana)
         real = sum(s.get(d, 0) for d in semana)
+        ajuste = ratio_prov[k[2]]
         return {
             "id": re.sub(r"[^a-z0-9]+", "-", sin_tildes(f"{k[1]} {k[2]} {k[3]}").lower()).strip("-"),
             "nombre": nombre(k[1], info[k][0]), "lugar": lugar(k[2], k[3], info[k][0]),
             "empresa": k[0], "linea": k[1], "provincia": k[2], "municipio": k[3],
             "tipo": info[k][0], "jurisdiccion": info[k][1], "amba": info[k][2] == "SI",
             "real": real, "esperado": round(esp),
-            "rel": round((real / esp) / (ratio_prov[k[2]] or 1), 3) if esp else None,
+            "rel_cruda": round(real / esp, 3) if real and esp else None,
+            "rel": round((real / esp) / ajuste, 3) if real and esp and ajuste else None,
             "dias": [s.get(d, 0) for d in semana], "base": [round(base(s, d)) for d in semana],
         }
 
@@ -140,13 +172,9 @@ def main() -> None:
         vistos[f["id"]] += 1
         if vistos[f["id"]] > 1:
             f["id"] += f"-{vistos[f['id']]}"
-    raras = [f for f in todas if f["esperado"] >= MIN_BASE_SEMANA]
-    raras.sort(key=lambda r: r["rel"])
-    caidas = [r for r in raras if r["rel"] < 0.8][:TOP]
-    subas = [r for r in raras[::-1] if r["rel"] > 1.25][:TOP]
 
-    # récords del año: los días con menos viajes en relación con su día de la semana
-    serie = [[d, total[d]] for d in fechas if d <= fin]
+    # Se conservan las claves históricas "viajes" y "viajes_semana": cuentan usos.
+    serie = [[d, total[d]] for d in sorted(total) if d <= fin]
     rel_dia = []
     for d, n in serie[7 * SEMANAS_BASE:]:
         b = base(total, d)
@@ -167,15 +195,16 @@ def main() -> None:
         "viajes_semana": sum(total[d] for d in semana),
         "serie": serie[-400:],
         "dias_raros": rel_dia[:8],
-        "caidas": caidas, "subas": subas,
+        **clasificar(todas),
         "mas_usadas": [fila(p, k) for p, k in prom[:10]],
         "menos_usadas": [fila(p, k) for p, k in prom[::-1] if p >= 1][:10],
     }
     escribir(OUT, out)
     # todas las líneas, para el buscador y las fichas de /transporte/#linea=<id>
     escribir(OUT.with_name("sube_lineas.json"), {"semana": semana, "lineas": todas})
-    print(f"{OUT}: semana {semana[0]}..{fin}, {len(raras)} líneas comparadas, "
-          f"{len(caidas)} caídas, {len(subas)} subas, {len(todas)} fichas, {OUT.stat().st_size // 1024} KB")
+    t = out["totales"]
+    print(f"{OUT}: semana {semana[0]}..{fin}, {t['caidas']} caídas, {t['subas']} subas, "
+          f"{t['sin_registros']} sin registros, {len(todas)} fichas, {OUT.stat().st_size // 1024} KB")
 
 
 if __name__ == "__main__":
