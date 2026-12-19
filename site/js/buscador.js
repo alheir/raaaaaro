@@ -6,12 +6,13 @@
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const nro = x => x.toLocaleString("es-AR", { maximumFractionDigits: 0 });
   const titulo = s => s.toLowerCase().replace(/(^|\s|\()(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
-  let items;
+  let items, distritos = [];
 
   const json = u => fetch(u).then(r => r.ok ? r.json() : null).catch(() => null);
   async function cargar() {
     if (items) return items;
-    const [lin, rios, ban, ser] = await Promise.all(["/data/sube_lineas.json", "/data/rios.json", "/data/bancos.json", "/data/series.json"].map(json));
+    const [lin, rios, ban, ser, ix] = await Promise.all(["/data/sube_lineas.json", "/data/rios.json", "/data/bancos.json", "/data/series.json", "/data/mesas/indice.json"].map(json));
+    distritos = (ix || []).map(d => ({ ...d, n: norm(d.distrito) }));
     items = [];
     lin?.lineas.forEach(r => items.push({ tipo: "Transporte", nombre: r.nombre, detalle: `${r.lugar} · ${titulo(r.empresa)} · ${nro(r.real)} viajes en la semana`,
       texto: `${r.nombre} ${r.lugar} ${r.empresa}`, url: `/transporte/#linea=${encodeURIComponent(r.id)}` }));
@@ -30,11 +31,23 @@
     return items;
   }
 
+  // "mesa 1249 formosa": un número y, opcionalmente, la provincia
+  function mesas(toks) {
+    const n = toks.find(t => /^\d{1,5}$/.test(t));
+    if (!n) return [];
+    const resto = toks.filter(t => t !== n && t !== "mesa");
+    const ds = resto.length ? distritos.filter(d => resto.every(t => d.n.includes(t))) : distritos.filter(d => +n <= d.mesas * 1.2);
+    return ds.slice(0, 4).map(d => [resto.length || toks.includes("mesa") ? 5 : 0.5, {
+      tipo: "Tu mesa", nombre: `Mesa ${+n}, ${d.distrito}`, detalle: "Elecciones 2023: cómo votó contra las mesas de su circuito",
+      url: `/elecciones/#mesa=${d.id}-${+n}` }]);
+  }
+
   function buscar(q) {
     const toks = norm(q).split(/\s+/).filter(Boolean);
     if (!toks.length) return [];
-    const res = [];
+    const res = mesas(toks);
     for (const i of items) {
+      if (toks.includes("mesa")) break;
       if (!toks.every(t => i.n.includes(t))) continue;
       // primero lo que coincide con palabras enteras del nombre ("60" -> Línea 60 antes que Línea 160)
       const palabras = i.nn.split(/[^a-z0-9]+/);

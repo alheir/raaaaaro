@@ -119,6 +119,43 @@ def benford2(c) -> dict:
     return {"observado": [o / tot for o in obs], "esperado": esp, "n": tot}
 
 
+def fichas(c) -> None:
+    """Un archivo por distrito con todas sus mesas, para el buscador "Buscá tu mesa".
+
+    Cada mesa: [mesa, seccion, circuito, electores, votos_gen, pos_gen, uxp_gen, lla_gen,
+                votos_bal, pos_bal, uxp_bal, lla_bal, z_part, z_lla, z_salto]
+    Cada circuito: [mediana participación, mediana LLA balotaje, mediana salto, mesas].
+    """
+    destino = OUT.parent / "mesas"
+    destino.mkdir(parents=True, exist_ok=True)
+    rel = c.sql(f"""
+    select g.distrito_id, g.distrito, g.seccion_id, g.seccion, g.circuito_id, g.mesa_id, g.electores,
+           g.total gt, g.positivos gp, g.uxp gu, g.lla gl, b.total bt, b.positivos bp, b.uxp bu, b.lla bl,
+           gz.z zp, bz.z zl, sz.z zs, gz.med mp, bz.med ml, sz.med ms, gz.n n
+    from gen g left join bal b using ({KEY})
+    left join gen_z gz using ({KEY}) left join bal_z bz using ({KEY}) left join salto_z sz using ({KEY})
+    order by g.distrito_id, g.mesa_id
+    """)
+    r1 = lambda x: None if x is None else round(x, 1)
+    r3 = lambda x: None if x is None else round(x, 3)
+    n = lambda x: None if x is None else int(x)
+    por = {}
+    for f in filas(rel):
+        d = por.setdefault(f["distrito_id"], {"distrito": f["distrito"], "secciones": {}, "circuitos": {}, "mesas": []})
+        d["secciones"][f["seccion_id"]] = f["seccion"]
+        if f["mp"] is not None:
+            d["circuitos"][f"{f['seccion_id']}|{f['circuito_id']}"] = [r3(f["mp"]), r3(f["ml"]), r3(f["ms"]), f["n"]]
+        d["mesas"].append([f["mesa_id"], f["seccion_id"], f["circuito_id"], n(f["electores"]),
+                           n(f["gt"]), n(f["gp"]), n(f["gu"]), n(f["gl"]), n(f["bt"]), n(f["bp"]), n(f["bu"]), n(f["bl"]),
+                           r1(f["zp"]), r1(f["zl"]), r1(f["zs"])])
+    indice = []
+    for did, d in por.items():
+        (destino / f"{did}.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        indice.append({"id": did, "distrito": d["distrito"], "mesas": len(d["mesas"])})
+    (destino / "indice.json").write_text(json.dumps(indice, ensure_ascii=False), encoding="utf-8")
+    print(f"{destino}: {len(indice)} distritos, {sum(i['mesas'] for i in indice)} mesas")
+
+
 def main() -> None:
     c = duckdb.connect()
     cargar(c)
@@ -144,6 +181,8 @@ def main() -> None:
     """)
     vecinas(c, "salto", "lla / positivos - g_lla / g_pos")
     saltos = filas(c.sql(f"select * from salto_z order by abs(z) desc limit {TOP}"))
+
+    fichas(c)
 
     out = {
         "fuente": "DINE, resultados provisorios por mesa 2023 (datos.gob.ar, CC-BY 4.0)",

@@ -13,7 +13,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#f2ece0">
-<link rel="stylesheet" href="css/diario.css?v=16">
+<link rel="stylesheet" href="css/diario.css?v=17">
 <script>
 const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
 function cambiarTema() {
@@ -36,7 +36,7 @@ function cambiarTema() {
 
 <form class="buscador-tapa" role="search">
   <label for="busqueda" class="meta">Buscá lo tuyo</label>
-  <input id="busqueda" type="search" autocomplete="off" placeholder="Tu línea de colectivo, tu ciudad o tu río, tu banco, una cifra oficial…">
+  <input id="busqueda" type="search" autocomplete="off" placeholder="Tu mesa, tu línea de colectivo, tu río, tu banco…">
   <ul id="resultados" class="resultados"></ul>
 </form>
 
@@ -117,7 +117,7 @@ const reloj = () => document.getElementById("hora").textContent =
 reloj(); setInterval(reloj, 15000);
 document.getElementById("hoy").textContent = new Date().toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " · Año I · N° 5";
 </script>
-<script src="/js/graficos.js?v=16"></script>
+<script src="/js/graficos.js?v=17"></script>
 <script>
 fetch("/data/rios.json").then(r => r.json()).then(d => {
   document.getElementById("cifra-rios").textContent = d.en_alerta.length;
@@ -140,9 +140,9 @@ fetch("/data/bancos.json").then(r => r.json()).then(d => {
   document.getElementById("titular-bancos").textContent = `es el costo financiero total anual más alto informado al BCRA para un préstamo personal. La mediana es ${Math.round(d.resumen.cft.mediana)}%.`;
 });
 </script>
-<script src="/js/buscador.js?v=16"></script>
-<script src="/js/orejas.js?v=16"></script>
-<script src="/js/musica.js?v=16"></script>
-<script src="/js/dock.js?v=16"></script>
+<script src="/js/buscador.js?v=17"></script>
+<script src="/js/orejas.js?v=17"></script>
+<script src="/js/musica.js?v=17"></script>
+<script src="/js/dock.js?v=17"></script>
 </body>
 </html>
