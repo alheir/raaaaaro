@@ -11,8 +11,9 @@
 <meta property="og:image" content="https://raaaaaro.aheir.com.ar/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#f2ece0">
-<link rel="stylesheet" href="css/diario.css?v=4">
+<link rel="stylesheet" href="css/diario.css?v=8">
 <script>
 const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
 function cambiarTema() {
@@ -24,7 +25,7 @@ function cambiarTema() {
 </head>
 <body>
 <header class="cabezal">
-  <div class="fecha"><span><button class="tema" onclick="cambiarTema()" aria-label="Cambiar entre edición de día y de noche">◐</button> Buenos Aires</span><span id="hoy">Año I · N° 3</span><span>Precio: gratis</span></div>
+  <div class="fecha"><span><button class="tema" onclick="cambiarTema()" aria-label="Cambiar entre edición de día y de noche">◐</button><button class="pastilla" id="musica" aria-pressed="false" aria-label="Tango de redacción (apagado)" title="Música de fondo"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span> Tango</button> Buenos Aires, <time id="hora"></time></span><span id="hoy">Año I · N° 5</span><span>Precio: gratis</span></div>
   <h1><a href="/" aria-label="raaaaaro">raaa<span class="rara">a</span>aro</a></h1>
   <p class="lema">Datos públicos argentinos, leídos con lupa</p>
 </header>
@@ -57,14 +58,15 @@ function cambiarTema() {
       <p>mesas con más votos que electores habilitados, en la general y en el balotaje. El control más básico no arrojó casos.</p>
     </div>
     <div class="proxima">
-      <p class="volanta">Próximo número</p>
-      <h3>El pulso de los bondis</h3>
-      <p>A qué velocidad circulan los colectivos porteños, por hora y por corredor, según el GPS de cada unidad.</p>
+      <p class="volanta">Nuevo · Transporte</p>
+      <h3><a href="transporte/">Las líneas que no hicieron lo de siempre</a></h3>
+      <p id="titular-sube">Viajes con SUBE en todo el país, línea por línea, comparados con su semana habitual.</p>
+      <p><a href="transporte/">Ver las líneas →</a></p>
     </div>
     <div class="proxima">
       <p class="volanta">Próximamente</p>
-      <h3>Indicadores, geografía y presupuesto</h3>
-      <p>Las cifras oficiales que más se salieron de su historia, las escuelas y pueblos más curiosos del mapa, y cómo se ejecuta el gasto del Estado.</p>
+      <h3>Geografía y presupuesto</h3>
+      <p>Las escuelas y los pueblos más curiosos del mapa, y cómo se ejecuta el gasto del Estado.</p>
     </div>
   </div>
 </main>
@@ -84,6 +86,13 @@ function cambiarTema() {
     <p id="titular-bancos">es el costo financiero total más alto informado al BCRA para un préstamo personal.</p>
     <p class="mas">Préstamos, plazos fijos, tarjetas y paquetes →</p>
   </a>
+  <a class="seccion" href="indicadores/" id="seccion-ind" hidden>
+    <p class="volanta">Economía · Indicadores</p>
+    <h3>Cifras fuera de libreto</h3>
+    <span class="cifra" id="cifra-ind">—</span>
+    <p id="titular-ind">veces lo habitual se movió la serie oficial más rara de la semana.</p>
+    <p class="mas">El ranking semanal →</p>
+  </a>
   <a class="seccion" href="elecciones/">
     <p class="volanta">Elecciones 2023</p>
     <h3>El ranking de mesas</h3>
@@ -94,16 +103,30 @@ function cambiarTema() {
 </section>
 
 <footer class="pie">
-  Hecho por <a href="https://aheir.com.ar">Ale</a> con datos abiertos. Código en <a href="https://github.com/alheir/raaaaaro">GitHub</a>. <a href="fuentes.html">Fuentes y licencias</a>.
+  <span class="firma" aria-hidden="true">a</span> Hecho por <a href="https://aheir.com.ar">Ale</a> con datos abiertos. Código en <a href="https://github.com/alheir/raaaaaro">GitHub</a>. <a href="fuentes.html">Fuentes y licencias</a>.
 </footer>
 <script>
-document.getElementById("hoy").textContent = new Date().toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " · Año I · N° 3";
+const reloj = () => document.getElementById("hora").textContent =
+  new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "America/Argentina/Buenos_Aires" }) + " h";
+reloj(); setInterval(reloj, 15000);
+document.getElementById("hoy").textContent = new Date().toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " · Año I · N° 5";
 </script>
-<script src="/js/graficos.js?v=4"></script>
+<script src="/js/graficos.js?v=8"></script>
 <script>
 fetch("/data/rios.json").then(r => r.json()).then(d => {
   document.getElementById("cifra-rios").textContent = d.en_alerta.length;
   document.getElementById("titular-rios").textContent = `estaciones de río superaban su nivel de alerta al ${new Date(d.generado).toLocaleDateString("es-AR", { day: "numeric", month: "long" })}, según el INA.`;
+});
+fetch("/data/indicadores.json").then(r => r.json()).then(d => {
+  const s = d.top[0];
+  document.getElementById("seccion-ind").hidden = false;
+  document.getElementById("cifra-ind").textContent = Math.round(Math.abs(s.z));
+  document.getElementById("titular-ind").textContent = `veces lo habitual se movió la serie oficial más rara de la semana: ${s.titulo.charAt(0).toLowerCase() + s.titulo.slice(1)}.`;
+});
+fetch("/data/sube.json").then(r => r.json()).then(d => {
+  const c = d.caidas.filter(x => x.real > 0).length, s = d.subas.length;
+  document.getElementById("titular-sube").textContent =
+    `${(d.viajes_semana / 1e6).toLocaleString("es-AR", { maximumFractionDigits: 1 })} millones de viajes con SUBE en una semana. ${c} líneas viajaron mucho menos que lo habitual y ${s}, mucho más.`;
 });
 fetch("/data/bancos.json").then(r => r.json()).then(d => {
   const top = d.prestamos.reduce((a, b) => b.cft > a.cft ? b : a);
@@ -111,5 +134,7 @@ fetch("/data/bancos.json").then(r => r.json()).then(d => {
   document.getElementById("titular-bancos").textContent = `es el costo financiero total anual más alto informado al BCRA para un préstamo personal. La mediana es ${Math.round(d.resumen.cft.mediana)}%.`;
 });
 </script>
+<script src="/js/orejas.js?v=8"></script>
+<script src="/js/musica.js?v=8"></script>
 </body>
 </html>

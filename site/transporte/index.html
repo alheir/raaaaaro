@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transporte · raaaaaro</title>
+<meta name="description" content="Viajes con SUBE en todo el país, línea por línea: las que se salieron de lo habitual esta semana.">
+<meta property="og:title" content="Transporte · raaaaaro">
+<meta property="og:description" content="Viajes con SUBE, línea por línea: las que se salieron de lo habitual esta semana.">
+<meta property="og:image" content="https://raaaaaro.aheir.com.ar/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#f2ece0">
+<link rel="stylesheet" href="/css/diario.css?v=8">
+<script>
+const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
+function cambiarTema() {
+  const noche = document.documentElement.dataset.tema ? document.documentElement.dataset.tema === "noche" : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.tema = noche ? "dia" : "noche";
+  localStorage.setItem("tema", document.documentElement.dataset.tema);
+}
+</script>
+</head>
+<body>
+<header class="cabezal">
+  <div class="fecha"><span><button class="tema" onclick="cambiarTema()" aria-label="Cambiar entre edición de día y de noche">◐</button><button class="pastilla" id="musica" aria-pressed="false" aria-label="Tango de redacción (apagado)" title="Música de fondo"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span> Tango</button> Sociedad</span><span>Transporte</span><span><a href="/">← Tapa</a></span></div>
+  <h1><a href="/" aria-label="raaaaaro">raaa<span class="rara">a</span>aro</a></h1>
+</header>
+
+<article class="nota">
+  <header>
+    <p class="volanta">Transporte · SUBE</p>
+    <h2>Las líneas que esta semana no hicieron lo de siempre</h2>
+    <p class="bajada" id="bajada"></p>
+  </header>
+
+  <aside>
+    <p><strong>Cómo se mide.</strong> Para cada línea se suman los viajes pagados con SUBE en los últimos siete días informados y se comparan con lo que hizo esa misma línea los mismos días de la semana en las ocho semanas anteriores (la mediana). Para descontar feriados, lluvias o paros generales, el resultado se divide por el de su provincia.</p>
+    <p>Se comparan solo las líneas que esperaban más de 7.000 viajes en la semana.</p>
+    <p>Fuente: <a href="https://datos.gob.ar/dataset/sube-cantidad-de-transacciones-usos-por-fecha" target="_blank" rel="noopener">Ministerio de Transporte, SUBE</a>.</p>
+    <p><strong>Aclaración.</strong> Una línea que deja de figurar puede haber cambiado de código o de recorrido, o la empresa puede haber dejado de informar. Los datos de los últimos días son preliminares y el Ministerio de Transporte los corrige después.</p>
+  </aside>
+
+  <section>
+    <h3>Viajes por día en todo el país</h3>
+    <figure id="serie" class="serie-sube"></figure>
+    <figcaption class="meta" id="serie-pie"></figcaption>
+  </section>
+
+  <section>
+    <h3>Las que viajaron mucho menos</h3>
+    <p>Relativo a lo esperado para cada línea, ya descontado lo que pasó en su provincia. Las barras grises son la semana habitual; las negras, esta.</p>
+    <ol class="lineas" id="caidas"></ol>
+  </section>
+
+  <section>
+    <h3>Las que viajaron mucho más</h3>
+    <ol class="lineas" id="subas"></ol>
+  </section>
+
+  <section class="dos">
+    <div>
+      <h3>Las más usadas</h3>
+      <table><thead><tr><th>Línea</th><th class="num">Viajes por día</th></tr></thead><tbody id="mas"></tbody></table>
+    </div>
+    <div>
+      <h3>Las que casi nadie usa</h3>
+      <table><thead><tr><th>Línea</th><th class="num">Viajes por día</th></tr></thead><tbody id="menos"></tbody></table>
+    </div>
+  </section>
+  <p class="meta" id="generado"></p>
+</article>
+
+<footer class="pie">
+  <span class="firma" aria-hidden="true">a</span> Hecho por <a href="https://aheir.com.ar">Ale</a> con datos abiertos. Código en <a href="https://github.com/alheir/raaaaaro">GitHub</a>. <a href="/fuentes.html">Fuentes y licencias</a>.
+</footer>
+<script src="/js/transporte.js?v=8"></script>
+<script src="/js/musica.js?v=8"></script>
+</body>
+</html>

@@ -12,7 +12,7 @@ const RUBROS = {
   prestamos: {
     valor: p => p.cft, peorSiAlto: true, log: true, unidad: "CFT",
     fmt: pct, ver: v => "CFT " + pct(v),
-    detalle: p => `TEA ${pct(p.tea)} · hasta ${plata(p.monto)} · ${nro(p.plazo)} meses`,
+    detalle: p => `TEA ${pct(p.tea)} · hasta ${plata(p.monto)} · ${nro(p.plazo)} ${p.plazo === 1 ? "mes" : "meses"}`,
     intro: (r, n) => `${nro(n)} avisos vigentes. El costo financiero total máximo mediano es de ${pct(r.mediana)} anual; el 5% más caro supera el ${pct(r.p95)}.`,
   },
   plazos: {
@@ -45,18 +45,18 @@ function el(tag, attrs = {}, parent) {
 
 // Todos los avisos del rubro como puntos, con la mediana y el corte del 95%.
 function distribucion(cont, filas, cfg, r) {
-  const W = 640, H = 70, vals = filas.map(cfg.valor).filter(v => v > 0);
+  const W = 640, H = 90, vals = filas.map(cfg.valor).filter(v => v > 0);
   const lo = cfg.log ? Math.log10(Math.min(...vals)) : 0, hi = cfg.log ? Math.log10(Math.max(...vals)) : Math.max(...vals);
   const x = v => 10 + (W - 20) * ((cfg.log ? Math.log10(v) : v) - lo) / (hi - lo || 1);
   const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, class: "dist-svg", role: "img",
     "aria-label": `Distribución de ${vals.length} avisos; mediana ${cfg.fmt(r.mediana)}` });
-  el("line", { x1: 10, x2: W - 10, y1: 34, y2: 34, class: "raya" }, svg);
-  vals.forEach((v, i) => el("circle", { cx: x(v), cy: 34 + ((i * 53) % 23 - 11), r: 1.8,
+  el("line", { x1: 10, x2: W - 10, y1: 44, y2: 44, class: "raya" }, svg);
+  vals.forEach((v, i) => el("circle", { cx: x(v), cy: 44 + ((i * 53) % 23 - 11), r: 1.8,
     class: v >= r.p95 ? "esta" : "punto" }, svg));
-  el("line", { x1: x(r.mediana), x2: x(r.mediana), y1: 16, y2: 52, class: "mediana" }, svg);
-  el("text", { x: x(r.mediana), y: 66, "text-anchor": "middle" }, svg).textContent = "mediana " + cfg.fmt(r.mediana);
-  el("text", { x: 10, y: 10 }, svg).textContent = cfg.fmt(Math.min(...vals));
-  el("text", { x: W - 10, y: 10, "text-anchor": "end" }, svg).textContent = cfg.fmt(Math.max(...vals));
+  el("line", { x1: x(r.mediana), x2: x(r.mediana), y1: 26, y2: 62, class: "mediana" }, svg);
+  el("text", { x: x(r.mediana), y: 86, "text-anchor": "middle" }, svg).textContent = "mediana " + cfg.fmt(r.mediana);
+  el("text", { x: 10, y: 20 }, svg).textContent = cfg.fmt(Math.min(...vals));
+  el("text", { x: W - 10, y: 20, "text-anchor": "end" }, svg).textContent = cfg.fmt(Math.max(...vals));
   cont.replaceChildren(svg);
 }
 
@@ -65,7 +65,7 @@ function aviso(p, cfg, r, etiqueta = "") {
   return `<div class="aviso${raro ? " raro" : ""}">
     ${etiqueta ? `<span class="etiqueta">${etiqueta}</span>` : ""}
     <strong>${esc(titulo(p.e))}</strong>
-    <span class="producto">${esc(p.n)}</span>
+    <span class="producto">${esc(p.n.replace(/[-_]+/g, " "))}</span>
     <span class="cifra-aviso">${cfg.ver(v)}</span>
     <span class="detalle">${cfg.detalle(p)}</span>
     <span class="fecha-aviso">Informado el ${new Date(p.f + "T12:00").toLocaleDateString("es-AR")}</span>
