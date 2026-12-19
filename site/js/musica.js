@@ -24,23 +24,27 @@
   };
   const rotular = () => {
     boton.lastChild.textContent = " " + TEMAS[id].nombre;
-    const sonando = audio && !audio.paused;
-    boton.setAttribute("aria-label", `${TEMAS[id].titulo} (${sonando ? "sonando" : "apagado"})`);
+    boton.setAttribute("aria-label", `${TEMAS[id].titulo} (${sonando() ? "sonando" : "apagado"})`);
   };
   const marcar = sonando => {
     boton.setAttribute("aria-pressed", sonando);
     if (sonando) boton.classList.remove("seguir");
     rotular();
   };
-  // la aguja cae solo cuando un tema empieza desde el principio, no en cada vuelta del loop
+  // la aguja cae solo cuando un tema empieza desde el principio, no en cada vuelta del loop,
+  // y la música entra medio segundo después, cuando la púa ya está en el surco
+  let espera = null;
+  const callar = () => { clearTimeout(espera); espera = null; audio?.pause(); };
   const sonar = () => {
-    if (audio.currentTime < 0.3) { const a = new Audio("/musica/aguja.mp3"); a.volume = 0.6; a.play().catch(() => {}); }
-    return audio.play();
+    if (audio.currentTime >= 0.3) return audio.play();
+    const a = new Audio("/musica/aguja.mp3"); a.volume = 0.6; a.play().catch(() => {});
+    return new Promise((ok, mal) => { espera = setTimeout(() => { espera = null; audio.play().then(ok, mal); }, 550); });
   };
-  const guardar = () => audio && sessionStorage.setItem("musica", JSON.stringify({ id, t: audio.currentTime, sonando: !audio.paused }));
+  const sonando = () => !!audio && (!audio.paused || !!espera);
+  const guardar = () => audio && sessionStorage.setItem("musica", JSON.stringify({ id, t: audio.currentTime, sonando: sonando() }));
 
   function crear(cual, desde = 0) {
-    audio?.pause();
+    callar();
     id = cual; ultimo = desde;
     audio = new Audio(`/musica/${id}.mp3`);
     audio.loop = modo !== "todas"; audio.volume = 0.6; audio.currentTime = desde;
@@ -59,8 +63,8 @@
 
   boton.addEventListener("click", () => {
     if (!audio) crear(id);
-    const prender = audio.paused;
-    prender ? sonar() : audio.pause();
+    const prender = !sonando();
+    prender ? sonar() : callar();
     marcar(prender);
     guardar();
   });
@@ -75,7 +79,7 @@
   elegir.addEventListener("change", () => {
     modo = elegir.value;
     localStorage.setItem("musica-modo", modo);
-    const sonaba = audio && !audio.paused;
+    const sonaba = sonando();
     if (modo !== "todas" && modo !== id) crear(modo);
     else if (audio) audio.loop = modo !== "todas";
     if (sonaba) sonar().then(() => marcar(true));
