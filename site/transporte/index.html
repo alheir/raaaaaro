@@ -5,16 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Colectivos y SUBE: las líneas que no hicieron lo de siempre · raaaaaro</title>
 <link rel="canonical" href="https://raaaaaro.aheir.com.ar/transporte/">
-<meta name="description" content="Viajes con SUBE en todo el país, línea por línea: las que se salieron de lo habitual esta semana.">
+<meta name="description" content="Usos de SUBE en todo el país: compará dos líneas y mirá cuáles se salieron de lo habitual esta semana.">
 <meta property="og:title" content="Transporte · raaaaaro">
-<meta property="og:description" content="Viajes con SUBE, línea por línea: las que se salieron de lo habitual esta semana.">
+<meta property="og:description" content="Usos de SUBE, línea por línea: las que se salieron de lo habitual esta semana.">
 <meta property="og:image" content="https://raaaaaro.aheir.com.ar/og/transporte.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#f2ece0">
-<link rel="stylesheet" href="/css/diario.css?v=51">
+<link rel="stylesheet" href="/css/diario.css?v=53">
+<link rel="stylesheet" href="/css/buscador.css?v=53">
 <script>
 const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
 function cambiarTema() {
@@ -34,52 +35,63 @@ function cambiarTema() {
   <header>
     <p class="volanta">Transporte · SUBE</p>
     <h2>Las líneas que esta semana no hicieron lo de siempre</h2>
-    <p class="bajada" id="bajada"></p>
+    <p class="bajada" id="bajada" role="status">Cargando los datos de SUBE…</p>
+    <p id="totales"></p>
   </header>
 
   <aside>
-    <p><strong>Cómo se mide.</strong> Para cada línea se suman los viajes pagados con SUBE en los últimos siete días informados y se comparan con lo que hizo esa misma línea los mismos días de la semana en las ocho semanas anteriores (la mediana). Para descontar feriados, lluvias o paros generales, el resultado se divide por el de su provincia.</p>
-    <p>Se comparan solo las líneas que esperaban más de 7.000 viajes en la semana.</p>
+    <p><strong>Qué se cuenta.</strong> Cada uso de SUBE es una transacción. No es un conteo de pasajeros únicos: una persona puede usar la tarjeta varias veces.</p>
+    <p><strong>Variación cruda.</strong> Comparamos los usos de siete días con lo habitual para esa línea: la suma de las medianas de cada día de la semana en las ocho semanas anteriores.</p>
+    <p><strong>Ajuste provincial.</strong> Dividimos la relación entre usos y expectativa de la línea por la misma relación en su provincia o grupo de jurisdicción. Si ambos bajan un 10%, la variación ajustada es 0%.</p>
+    <p>Los listados incluyen líneas con al menos 7.000 usos esperados. La caída debe superar el 20% y la suba el 25%, después del ajuste. Mostramos hasta 15 por lista.</p>
     <p>Fuente: <a href="https://datos.gob.ar/dataset/sube-cantidad-de-transacciones-usos-por-fecha" target="_blank" rel="noopener">Ministerio de Transporte, SUBE</a>.</p>
     <p><strong>Aclaración.</strong> Una línea que deja de figurar puede haber cambiado de código o de recorrido, o la empresa puede haber dejado de informar. Los datos de los últimos días son preliminares y el Ministerio de Transporte los corrige después.</p>
   </aside>
 
   <section>
-    <h3>Buscá tu línea</h3>
+    <h3>Buscá tu línea o compará dos</h3>
     <form id="tu-linea" class="tu-mesa">
-      <label>Colectivo, tren, subte o lancha<input id="linea-q" list="lineas-lista" placeholder="60, Tren Sarmiento, Subte B…" class="campo" autocomplete="off"></label>
+      <label>Colectivo, tren, subte o lancha<input id="linea-q" list="lineas-lista" placeholder="60, Tren Sarmiento, Subte B…" class="campo" autocomplete="off" required disabled></label>
+      <label>Comparar con (opcional)<input id="comparar-q" list="lineas-lista" placeholder="Otra línea de la misma semana" class="campo" autocomplete="off" disabled></label>
       <datalist id="lineas-lista"></datalist>
-      <button>Ver</button>
+      <button id="ver-lineas" disabled>Ver</button>
     </form>
+    <p id="estado-lineas" class="meta" role="status">Cargando las líneas…</p>
+    <p class="chico">En cada par de barras, la primera muestra lo habitual y la segunda, los usos de esta semana. Cada línea tiene su propia escala.</p>
   </section>
 
-  <section id="ficha" class="ficha" hidden></section>
+  <section id="ficha" class="ficha" aria-live="polite" hidden></section>
 
-  <section>
-    <h3>Viajes por día en todo el país</h3>
+  <section data-resumen hidden>
+    <h3>Usos de SUBE por día en todo el país</h3>
     <figure id="serie" class="serie-sube"></figure>
     <figcaption class="meta" id="serie-pie"></figcaption>
   </section>
 
-  <section>
-    <h3>Las que viajaron mucho menos</h3>
-    <p>Relativo a lo esperado para cada línea, ya descontado lo que pasó en su provincia. Las barras grises son la semana habitual; las negras, esta.</p>
+  <section data-resumen hidden>
+    <h3>Las mayores caídas con ajuste provincial</h3>
     <ol class="lineas" id="caidas"></ol>
   </section>
 
-  <section>
-    <h3>Las que viajaron mucho más</h3>
+  <section data-resumen hidden>
+    <h3>Las mayores subas con ajuste provincial</h3>
     <ol class="lineas" id="subas"></ol>
   </section>
 
-  <section class="dos">
+  <section data-resumen hidden>
+    <h3>Sin registros esta semana</h3>
+    <p>No las contamos como caídas. Que no figuren usos no alcanza para saber si la línea dejó de circular.</p>
+    <ol class="lineas" id="sin_registros"></ol>
+  </section>
+
+  <section class="dos" data-resumen hidden>
     <div>
       <h3>Las más usadas</h3>
-      <table><thead><tr><th>Línea</th><th class="num">Viajes por día</th></tr></thead><tbody id="mas"></tbody></table>
+      <table><thead><tr><th>Línea</th><th class="num">Usos por día</th></tr></thead><tbody id="mas"></tbody></table>
     </div>
     <div>
-      <h3>Las que casi nadie usa</h3>
-      <table><thead><tr><th>Línea</th><th class="num">Viajes por día</th></tr></thead><tbody id="menos"></tbody></table>
+      <h3>Las de menos usos</h3>
+      <table><thead><tr><th>Línea</th><th class="num">Usos por día</th></tr></thead><tbody id="menos"></tbody></table>
     </div>
   </section>
   <p class="meta" id="generado"></p>
@@ -88,8 +100,9 @@ function cambiarTema() {
 <footer class="pie">
   <span class="firma" aria-hidden="true">a</span> Hecho por <a href="https://aheir.com.ar">Ale</a> con datos abiertos y <svg class="mate" viewBox="0 0 24 28" aria-hidden="true"><path d="M17 1 13 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M6.5 9.5h11c.6 0 1 .4 1 1v1.2c2.2 1.6 3.5 4.2 3.5 7.1 0 4.8-4 8.2-10 8.2S2 23.6 2 18.8c0-2.9 1.3-5.5 3.5-7.1v-1.2c0-.6.4-1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6 14c2.5 1.2 9.5 1.2 12 0" fill="none" stroke="var(--rojo)" stroke-width="1.2"/></svg>. Código en <a href="https://github.com/alheir/raaaaaro">GitHub</a>. <a href="/fuentes.html">Fuentes y licencias</a>.
 </footer>
-<script src="/js/transporte.js?v=51"></script>
+<script src="/js/transporte.js?v=53"></script>
 <script src="/js/musica.js?v=51"></script>
-<script src="/js/dock.js?v=51"></script>
+<script src="/js/dock.js?v=53"></script>
+<script src="/js/buscador.js?v=53"></script>
 </body>
 </html>

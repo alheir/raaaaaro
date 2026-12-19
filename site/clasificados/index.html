@@ -14,7 +14,8 @@
 <link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#f2ece0">
-<link rel="stylesheet" href="/css/diario.css?v=51">
+<link rel="stylesheet" href="/css/diario.css?v=53">
+<link rel="stylesheet" href="/css/buscador.css?v=53">
 <script>
 const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
 function cambiarTema() {
@@ -34,34 +35,44 @@ function cambiarTema() {
   <header>
     <p class="volanta">Economía · Régimen de Transparencia</p>
     <h2>Lo que cobran bancos y financieras, aviso por aviso</h2>
-    <p class="bajada" id="bajada">Las entidades financieras están obligadas a informar al Banco Central las condiciones de sus productos. Reunidas en una sola página, las diferencias entre una y otra llegan a ser de cientos de veces.</p>
+    <p class="bajada" id="bajada">Compará lo que las entidades informaron al Banco Central en un mismo mes. En préstamos y plazos fijos, elegí también el plazo informado.</p>
   </header>
 
   <aside>
-    <p><strong>Qué son estos avisos.</strong> Cada recuadro es un producto tal como la entidad lo informó al <a href="https://www.bcra.gob.ar/BCRAyVos/Regimen_de_transparencia.asp" target="_blank" rel="noopener">Régimen de Transparencia</a> del BCRA. Se muestran solo los informados en los últimos doce meses.</p>
-    <p><strong>Aclaración.</strong> En préstamos y tarjetas se informan valores <em>máximos</em>: es lo más que la entidad dice que puede cobrar, no lo que cobra a todos. Los datos los carga cada entidad y pueden contener errores; los casos extremos se muestran tal como figuran.</p>
-    <p><strong>CFT</strong> es el costo financiero total: la tasa más los cargos, seguros e impuestos. Es el número que hay que mirar para comparar préstamos.</p>
-    <p>En rojo, los avisos por encima del 95% de su rubro.</p>
+    <p><strong>Qué son estos avisos.</strong> Son datos del <a href="https://www.bcra.gob.ar/BCRAyVos/Regimen_de_transparencia.asp" target="_blank" rel="noopener">Régimen de Transparencia</a> del BCRA. La fecha indica cuándo informó la entidad, no hasta cuándo vale la oferta. Confirmá las condiciones antes de contratar.</p>
+    <p><strong>Qué se compara.</strong> En préstamos, el costo financiero total (CFT) máximo, que incluye intereses y cargos. En plazos fijos, la tasa efectiva anual (TEA) mínima. En tarjetas y paquetes, la comisión máxima mensual. Cada rubro se compara por separado.</p>
+    <p>Que dos avisos declaren el mismo plazo máximo o mínimo no garantiza la misma duración ni que esa tasa corresponda a ese plazo. Pueden variar el monto, el canal y los requisitos. Se omiten los avisos sin un valor positivo para comparar o sin plazo válido cuando corresponde.</p>
+    <p>Se muestran los extremos de cada grupo. En rojo, los valores desde el percentil 95, solo en grupos de al menos 20 avisos. La búsqueda filtra los recuadros, no la distribución ni la mediana.</p>
   </aside>
 
   <section>
+    <div class="tu-mesa">
+      <label for="mes">Mes de informe <select id="mes" disabled></select></label>
+    </div>
     <div class="buscador">
-      <label for="buscar" class="meta">Buscá tu banco, financiera o mutual</label>
-      <input id="buscar" type="search" placeholder="Nación, Galicia, Mercado Pago…" autocomplete="off">
-      <span class="meta" id="encontrados"></span>
+      <label for="buscar" class="meta">Buscá una entidad o producto en la selección</label>
+      <input id="buscar" type="search" placeholder="Nación, Galicia, Mercado Pago…" autocomplete="off" disabled>
+      <span class="meta" id="encontrados" role="status">Cargando avisos…</span>
     </div>
   </section>
 
   <section class="rubro" id="prestamos">
     <h3>Préstamos personales</h3>
-    <p class="rubro-intro"></p>
+    <div class="tu-mesa">
+      <label for="plazo-prestamos">Plazo máximo informado <select id="plazo-prestamos" disabled></select></label>
+    </div>
+    <p class="rubro-intro" aria-live="polite"></p>
     <div class="dist"></div>
     <div class="avisos"></div>
   </section>
 
   <section class="rubro" id="plazos">
     <h3>Plazos fijos en pesos</h3>
-    <p class="rubro-intro"></p>
+    <div class="tu-mesa">
+      <label for="plazo-plazos">Plazo mínimo informado <select id="plazo-plazos" aria-describedby="nota-plazos" disabled></select></label>
+    </div>
+    <p class="meta" id="nota-plazos">Agrupamos por el valor del campo de plazo mínimo del BCRA. En los avisos aparecen valores que no coinciden con los días indicados en el nombre del producto. No los interpretamos como días.</p>
+    <p class="rubro-intro" aria-live="polite"></p>
     <div class="dist"></div>
     <div class="avisos"></div>
   </section>
@@ -85,8 +96,9 @@ function cambiarTema() {
 <footer class="pie">
   <span class="firma" aria-hidden="true">a</span> Hecho por <a href="https://aheir.com.ar">Ale</a> con datos abiertos y <svg class="mate" viewBox="0 0 24 28" aria-hidden="true"><path d="M17 1 13 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M6.5 9.5h11c.6 0 1 .4 1 1v1.2c2.2 1.6 3.5 4.2 3.5 7.1 0 4.8-4 8.2-10 8.2S2 23.6 2 18.8c0-2.9 1.3-5.5 3.5-7.1v-1.2c0-.6.4-1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6 14c2.5 1.2 9.5 1.2 12 0" fill="none" stroke="var(--rojo)" stroke-width="1.2"/></svg>. Código en <a href="https://github.com/alheir/raaaaaro">GitHub</a>. <a href="/fuentes.html">Fuentes y licencias</a>.
 </footer>
-<script src="/js/clasificados.js?v=51"></script>
+<script src="/js/clasificados.js?v=53"></script>
 <script src="/js/musica.js?v=51"></script>
-<script src="/js/dock.js?v=51"></script>
+<script src="/js/dock.js?v=53"></script>
+<script src="/js/buscador.js?v=53"></script>
 </body>
 </html>

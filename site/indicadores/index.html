@@ -14,7 +14,8 @@
 <link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#f2ece0">
-<link rel="stylesheet" href="/css/diario.css?v=51">
+<link rel="stylesheet" href="/css/diario.css?v=53">
+<link rel="stylesheet" href="/css/buscador.css?v=53">
 <script>
 const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
 function cambiarTema() {
@@ -34,19 +35,20 @@ function cambiarTema() {
   <header>
     <p class="volanta">Economía · Series de tiempo</p>
     <h2>Las cifras oficiales que se salieron de libreto</h2>
-    <p class="bajada" id="bajada">Cada semana se revisan miles de series que publica el Estado nacional, de precios a producción y finanzas. Estas son las que más se apartaron de su propio comportamiento.</p>
+    <p class="bajada" id="bajada">Cada semana se revisan miles de series que publica el Estado nacional. El porcentaje muestra cuánto cambió cada indicador. El rango histórico permite comparar ese cambio con los anteriores de la misma serie.</p>
   </header>
 
   <aside>
-    <p><strong>Cómo se mide.</strong> En series mensuales y trimestrales se toma la variación contra el mismo período del año anterior, para descontar la estacionalidad. Para entrar en la lista, esa variación tiene que ser inusual para la serie y además haber cambiado de golpe respecto del período anterior: así no cuenta el efecto base (un pico el año pasado que este año "cae" al volver a lo normal) ni las tendencias largas. En las diarias, la variación contra el día anterior.</p>
-    <p>El número grande indica cuántas veces más grande que lo habitual fue el movimiento (un z robusto, calculado con mediana y desvío absoluto mediano; se toma el menor de los dos). Entran las que pasan de 2. Las barras muestran el mismo mes, o trimestre, de cada año.</p>
+    <p><strong>Cómo leerlo.</strong> En las series mensuales y trimestrales se compara con el mismo mes o trimestre del año anterior, como en las barras. En las diarias, con el dato anterior disponible. El rango histórico va del percentil 10 al 90 de las variaciones previas: el 80% central.</p>
+    <p><strong>Cómo se eligen.</strong> El puntaje estadístico (z robusto) mide la distancia de la variación logarítmica a su mediana histórica. Se divide por el desvío absoluto mediano multiplicado por 1,4826, con un piso de 0,02. No es un porcentaje ni un múltiplo del movimiento habitual.</p>
+    <p>En mensuales y trimestrales también se puntúa el cambio de la variación interanual respecto del período anterior. Si ambos puntajes tienen el mismo signo, se usa el menor en valor absoluto; si no, se descarta la serie. El umbral es 2 en valor absoluto, redondeado a un decimal.</p>
     <p><strong>Aclaración.</strong> Un salto puede ser un hecho económico, un cambio de metodología, una revisión o un error de carga. Se muestran como figuran en la <a href="https://datos.gob.ar/series" target="_blank" rel="noopener">API de Series de Tiempo</a>; cada recuadro enlaza la serie completa en el explorador oficial.</p>
   </aside>
 
-  <section id="ficha" class="ficha indicador-ficha" hidden></section>
+  <section id="ficha" class="ficha indicador-ficha" aria-live="polite" hidden></section>
 
   <section>
-    <p class="meta" id="resumen"></p>
+    <p class="meta" id="resumen" role="status">Cargando indicadores…</p>
     <ol class="indicadores" id="lista"></ol>
   </section>
   <p class="meta" id="generado"></p>
@@ -55,8 +57,9 @@ function cambiarTema() {
 <footer class="pie">
   <span class="firma" aria-hidden="true">a</span> Hecho por <a href="https://aheir.com.ar">Ale</a> con datos abiertos y <svg class="mate" viewBox="0 0 24 28" aria-hidden="true"><path d="M17 1 13 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M6.5 9.5h11c.6 0 1 .4 1 1v1.2c2.2 1.6 3.5 4.2 3.5 7.1 0 4.8-4 8.2-10 8.2S2 23.6 2 18.8c0-2.9 1.3-5.5 3.5-7.1v-1.2c0-.6.4-1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6 14c2.5 1.2 9.5 1.2 12 0" fill="none" stroke="var(--rojo)" stroke-width="1.2"/></svg>. Código en <a href="https://github.com/alheir/raaaaaro">GitHub</a>. <a href="/fuentes.html">Fuentes y licencias</a>.
 </footer>
-<script src="/js/indicadores.js?v=51"></script>
+<script src="/js/indicadores.js?v=53"></script>
 <script src="/js/musica.js?v=51"></script>
-<script src="/js/dock.js?v=51"></script>
+<script src="/js/dock.js?v=53"></script>
+<script src="/js/buscador.js?v=53"></script>
 </body>
 </html>
