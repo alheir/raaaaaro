@@ -1,9 +1,18 @@
 """Cada link y recurso interno de site/*.html apunta a un archivo que existe. python pipeline/test_sitio.py"""
 import re
+import sys
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-SITE = Path(__file__).resolve().parent.parent / "site"
+SITE = Path(sys.argv[1]) if __name__ == "__main__" and sys.argv[1:] else Path(__file__).resolve().parent.parent / "site"
+portada = (SITE / "index.html").read_text(encoding="utf-8")
+assert "Cerca tuyo" in portada and "Sorprendeme" in portada
+assert 'href="/archivo/9/"' in portada and 'href="/archivo/"' in portada
+sorteo = re.search(r'<template id="bolillero">(.*?)</template>', portada, re.S)[1]
+destinos = re.findall(r'href="([^"]+)"', sorteo)
+assert len(set(destinos)) == len(destinos) >= 8
+for nota in (SITE / "recortes").glob("*/index.html"):
+    assert f"/recortes/{nota.parent.name}/" in destinos, nota
 rotos = []
 for html in SITE.glob("**/*.html"):
     if html.name.startswith("_"):

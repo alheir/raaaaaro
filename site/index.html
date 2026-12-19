@@ -18,6 +18,8 @@
 <meta name="theme-color" content="#f2ece0">
 <link rel="stylesheet" href="/css/diario.css?v=53">
 <link rel="stylesheet" href="/css/buscador.css?v=53">
+<link rel="stylesheet" href="/css/cerca.css?v=55">
+<link rel="stylesheet" href="/css/tapa.css?v=55">
 <script>
 const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
 function cambiarTema() {
@@ -46,7 +48,7 @@ function cambiarTema() {
   <ul id="resultados" class="resultados"></ul>
 </form>
 
-<div class="cierre meta"><span>La Argentina entre paréntesis · <time datetime="2026-12-19">19 de diciembre de 2026</time></span><a href="/archivo/">Tapas anteriores</a></div>
+<div class="cierre meta"><span>N.º 10 · La Argentina entre paréntesis · <time datetime="2026-12-19">19 de diciembre de 2026</time></span><a href="/archivo/">Tapas anteriores</a></div>
 <main class="tapa edicion">
   <article>
     <p class="volanta">Geografía · Departamento de Choya</p>
@@ -69,14 +71,62 @@ function cambiarTema() {
       <h3><a href="/recortes/caju/">¿Sigue ahí el cajú de Gaona al 3200?</a></h3>
       <p>En el censo porteño de 2017–2018 quedó anotado uno solo. Hasta sabemos el número de puerta.</p>
     </article>
-    <p class="meta"><a href="/archivo/9/">Del archivo · Dos mesas, dos provincias y el mismo cero →</a></p>
+    <p class="meta"><a href="#cerca">Cerca tuyo</a> · <a href="#azar">Al azar</a></p>
   </div>
 </main>
+<div class="hallazgos">
+  <section id="cerca" aria-labelledby="cerca-titulo">
+    <h2 id="cerca-titulo">Cerca tuyo</h2>
+    <p>¿Dónde hay otro lugar con tu nombre? ¿Qué río se mide por ahí?</p>
+    <form>
+      <label for="cerca-q">Tu localidad</label>
+      <input type="search" id="cerca-q" autocomplete="off" placeholder="Ej. Bella Vista" required>
+      <button>Buscar</button>
+    </form>
+    <div id="cerca-resultado" aria-live="polite"></div>
+  </section>
+  <section id="azar" aria-label="Hallazgo al azar">
+    <svg viewBox="0 0 112 104" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+      <path d="M5 96h100M23 99h57M21 92h59v4H21zM30 92l6-33m-2 33 5-29m31 29-5-33m1 33-5-29"/>
+      <g transform="rotate(-14 51 43)">
+        <circle cx="51" cy="43" r="35"/>
+        <circle cx="51" cy="43" r="32"/>
+        <g stroke-width=".8"><ellipse cx="51" cy="43" rx="19" ry="32"/><ellipse cx="51" cy="43" rx="8" ry="32"/>
+          <path d="M51 11C12 22 12 64 51 75M51 11C90 22 90 64 51 75M24 26h54M24 60h54M19 39h64M19 47h64"/></g>
+        <path d="M16 42h70v3H16zM43 8V4h16v4"/>
+        <path d="M38 6h26" stroke="var(--rojo)" stroke-width="3"/>
+      </g>
+      <path d="M9 43h9m66 0h9V27h11v4H93"/>
+      <g fill="var(--papel)"><circle cx="50" cy="44" r="4"/><circle cx="32" cy="56" r="5"/><circle cx="58" cy="62" r="6"/><circle cx="68" cy="54" r="5"/></g>
+      <circle cx="45" cy="66" r="6" fill="var(--rojo)" stroke="var(--rojo)"/>
+    </svg>
+    <p class="volanta">El bolillero de la redacción</p>
+    <button type="button" id="sortear" hidden>Sorprendeme</button>
+    <p id="sorpresa" aria-live="polite"><a href="/geografia/#lugar=Bella%20Vista">¿En cuántas provincias figura Bella Vista?</a></p>
+    <template id="bolillero">
+      <a href="/recortes/las-palmitas/">El paréntesis que mandó a Las Palmitas a otra provincia.</a>
+      <a href="/recortes/el-cadillo/">¿En cuántas provincias queda El Cadillo?</a>
+      <a href="/recortes/caju/">Un cajú con número de puerta en la avenida Gaona.</a>
+      <a href="/archivo/9/">Dos mesas, dos provincias y el mismo cero.</a>
+      <a href="/geografia/#lugar=Bella%20Vista">¿En cuántas provincias figura Bella Vista?</a>
+      <a href="/geografia/#aislados">El vecino más próximo de El Chaltén queda a más de 80 km en la planilla.</a>
+      <a href="/geografia/#kilometros">En Río Negro hay un lugar anotado como Kilómetro 1071.</a>
+      <a href="/arboles/#arbol=alnus-glutinosa">El único aliso negro del censo de veredas de 2017–18 estaba en la General Paz.</a>
+      <a href="/geografia/#cortos">Gil y Ham: tres letras alcanzan para entrar en el mapa.</a>
+      <a href="/elecciones/#mesa=2023-9-1249">La mesa de Patiño que pasó de 186 votos para una lista a cero en el provisorio.</a>
+    </template>
+  </section>
+</div>
 <section class="partes">
   <h3>Últimos partes</h3>
   <a href="/transporte/"><b>Transporte</b> <span id="parte-sube">Compará dos líneas en la misma semana de SUBE.</span></a>
   <a href="/fuego-y-agua/"><b>Ríos</b> <span id="parte-rios">Buscá las estaciones del INA cercanas a tu localidad.</span></a>
   <a href="/dominios/"><b>Dominios .ar</b> <span id="parte-dominios">Buscá una palabra entre las altas de NIC Argentina.</span></a>
+</section>
+<section class="anteriores">
+  <h2>De otras ediciones</h2>
+  <p><span class="meta">N.º 9 · Elecciones</span> <a href="/archivo/9/">Dos mesas, dos provincias y el mismo cero</a></p>
+  <a class="meta" href="/archivo/">Hemeroteca · Todas las tapas →</a>
 </section>
 
 <footer class="pie">
@@ -94,9 +144,11 @@ function reloj() {
 reloj(); setInterval(reloj, 1000);
 </script>
 <script src="/js/partes.js?v=53"></script>
-<script src="/js/orejas.js?v=54"></script>
-<script src="/js/musica.js?v=51"></script>
+<script src="/js/orejas.js?v=55"></script>
+<script src="/js/musica.js?v=55"></script>
 <script src="/js/dock.js?v=53"></script>
+<script src="/js/sorpresa.js?v=55"></script>
+<script src="/js/cerca.js?v=55"></script>
 <script src="/js/buscador.js?v=53"></script>
 </body>
 </html>

@@ -1,0 +1,73 @@
+/* Fuego y agua usa div#cerca. Esta sección es exclusiva de la tapa. */
+section#cerca {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-column: 1 / -1;
+  align-items: baseline;
+  column-gap: 2rem;
+  margin-top: 2rem;
+  padding-top: .8rem;
+  border-top: 3px double var(--tinta);
+  overflow: visible;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+#cerca-titulo { margin: 0; font-size: clamp(2rem, 4vw, 2.6rem); }
+section#cerca form {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: .35rem .85rem;
+  align-items: baseline;
+}
+section#cerca :is(label, button, h4) {
+  font: 500 .74rem/1.45 var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+#cerca-q {
+  min-width: 0;
+  width: 100%;
+  padding: .3rem 0;
+  font: 1.1rem var(--serif);
+  color: var(--tinta);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid var(--tinta);
+}
+#cerca-q::placeholder { color: var(--gris); opacity: 1; }
+section#cerca button {
+  background: var(--tinta);
+  color: var(--papel);
+  padding: .55rem .8rem;
+  border: 0;
+}
+section#cerca button:hover { box-shadow: 3px 3px 0 var(--rojo); }
+#cerca-resultado { grid-column: 1 / -1; min-width: 0; }
+#cerca-resultado:not(:empty) { margin-top: 1rem; border-top: 1px solid var(--filete); padding-top: .9rem; }
+#cerca-resultado h3 { scroll-margin-top: 8rem; }
+#cerca-resultado h4 { color: var(--rojo); margin: 0 0 .35rem; }
+#cerca-resultado p { margin: .35rem 0 .65rem; }
+#cerca-resultado small { display: block; color: var(--gris); font: .74rem/1.55 var(--mono); margin-top: .2rem; }
+#cerca-resultado ul { list-style: none; margin: 0 0 .6rem; padding: 0; }
+#cerca-resultado li { border-bottom: 1px solid var(--filete); }
+.cerca-opciones {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  column-gap: 1.2rem;
+}
+.cerca-opciones a { display: block; padding: .65rem 0; text-decoration: none; }
+.cerca-opciones strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.cerca-ficha { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 1rem 2rem; }
+.cerca-ficha > div + div { padding-left: 2rem; border-left: 1px solid var(--filete); }
+.cerca-ficha li { padding: .4rem 0; }
+.cerca-ficha a { font-style: italic; }
+.cerca-ficha > div > a { display: inline-block; margin-top: .45rem; }
+@media (max-width: 760px) {
+  section#cerca, .cerca-ficha { grid-template-columns: minmax(0, 1fr); row-gap: .75rem; }
+  section#cerca form { grid-template-columns: minmax(0, 1fr) auto; }
+  section#cerca label { grid-column: 1 / -1; }
+  #cerca-resultado:empty { display: none; }
+  #cerca-resultado:not(:empty) { margin-top: .25rem; }
+  .cerca-ficha > div + div { border-left: 0; padding-left: 0; border-top: 1px solid var(--filete); padding-top: .8rem; }
+}

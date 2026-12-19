@@ -1,0 +1,44 @@
+.hallazgos, .anteriores {
+  margin: 1.8rem 0;
+  border-top: 3px double var(--tinta);
+  padding-top: 1rem;
+}
+.hallazgos {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(17rem, 2fr);
+  gap: 1.5rem;
+}
+.hallazgos h2, .anteriores h2, #sortear {
+  font: 400 2.1rem/1.1 "Caslon Display",var(--serif);
+  letter-spacing: -.01em;
+}
+.hallazgos section { margin: 0; }
+.hallazgos section#cerca { display: block; grid-column: auto; padding: 0; margin: 0; border: 0; }
+#cerca-titulo + p { margin: .55rem 0 1rem; }
+.hallazgos:has(#cerca-resultado:not(:empty)) { grid-template-columns: minmax(0, 1fr); }
+.hallazgos:has(#cerca-resultado:not(:empty)) #azar {
+  padding: 1rem 0 0; border: 0; border-top: 1px solid var(--filete);
+}
+#azar { border-left: 1px solid var(--filete); padding-left: 1.5rem; }
+#azar svg { width: 5rem; float: right; margin: .1rem 0 .4rem .5rem; }
+#sortear {
+  background: none; border: 0; padding: .15rem 0;
+  color: var(--tinta); text-decoration: underline var(--rojo) 1px;
+  text-underline-offset: .22rem;
+}
+#sortear:hover { color: var(--rojo); }
+#sorpresa { margin: .75rem 0 0; text-wrap: pretty; }
+#sorpresa a { font-style: italic; text-decoration: none; }
+#sorpresa a::after { content: " →"; color: var(--rojo); }
+.anteriores p { margin: .6rem 0; border-top: 1px solid var(--filete); padding-top: .6rem; }
+.anteriores span { display: inline-block; min-width: 9rem; color: var(--rojo); }
+.anteriores p a { font-size: 1.12rem; text-decoration: none; }
+@media (max-width: 900px) {
+  .hallazgos { grid-template-columns: minmax(0, 1fr); }
+  #azar { padding: 1rem 0 0; border: 0; border-top: 1px solid var(--filete); }
+  .anteriores span { display: block; }
+}
+@media (max-width: 415px) {
+  #azar svg { width: 3.6rem; }
+  #sortear { font-size: 1.85rem; }
+}
