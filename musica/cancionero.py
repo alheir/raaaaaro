@@ -1,7 +1,7 @@
 """Cancionero: la partitura de cada tema, salida de los mismos programas que el disco.
 
 Desde la raíz (necesita Edge):
-  uv run --no-project --with mido --with numpy==2.5.5 --with lameenc==1.9.0 --with music21==10.5.2 --with verovio==6.4.1 --with playwright musica/cancionero.py
+  uv run --no-project --with mido --with numpy==2.5.5 --with music21==10.5.2 --with verovio==6.4.1 --with playwright musica/cancionero.py
 
 Para cada tema deja en site/cancionero/:
   TEMA.pdf       una hoja con el grabado del género, la melodía y el cifrado, y después la partitura general;
@@ -50,8 +50,7 @@ TEMAS = {
                 "bajo, y al cierre de cada frase larga todo cae en 3/4. La parte B pasa a re."),
     "zamba": ("zamba.py", ["--midi"], "Zamba", "6/8", "re menor",
               "La quena canta la copla y en la segunda vuelta le toma la voz el requinto. El estribillo pasa al "
-              "relativo mayor. Es la única que no usa banco de sonidos: guitarra, quena y bombo legüero se "
-              "sintetizan nota por nota."),
+              "relativo mayor, y el bombo legüero marca el seis por ocho con el golpe en el aro."),
     "chacarera": ("otros.py", ["chacarera"], "Chacarera", "6/8", "sol mayor",
                   "Violín al frente, guitarra y bombo. La primera vuelta pregunta y la segunda contesta; en el medio "
                   "se va el rasguido y el final vuelve con zapateo."),
@@ -368,7 +367,7 @@ function cambiarTema() {{
   <aside>
     <p><strong>Qué trae cada PDF.</strong> Una hoja con la melodía y el cifrado de cada parte, y después la partitura general con todos los instrumentos. En la fuga y el popurrí va solo la general.</p>
     <p><strong>Para tocar o cambiar.</strong> El MusicXML se abre en <a href="https://musescore.org/es">MuseScore</a> y otros editores, que sacan las particellas. El MIDI trae una pista por instrumento; la máquina de escribir y los sellos están solo ahí.</p>
-    <p><strong>Cómo suena.</strong> Con <a href="https://www.fluidsynth.org/">FluidSynth</a> y el banco <a href="https://github.com/mrbumpy409/GeneralUser-GS">GeneralUser GS</a>; la zamba, con síntesis propia. Partituras grabadas con <a href="https://www.verovio.org/">Verovio</a> a partir de <a href="https://www.music21.org/">music21</a>. <a href="https://github.com/alheir/raaaaaro/tree/main/musica">El código de cada tema</a>.</p>
+    <p><strong>Cómo suena.</strong> Con <a href="https://www.fluidsynth.org/">FluidSynth</a> y el banco <a href="https://github.com/mrbumpy409/GeneralUser-GS">GeneralUser GS</a>. Partituras grabadas con <a href="https://www.verovio.org/">Verovio</a> a partir de <a href="https://www.music21.org/">music21</a>. <a href="https://github.com/alheir/raaaaaro/tree/main/musica">El código de cada tema</a>.</p>
   </aside>
   <section>
 {temas}

@@ -51,10 +51,10 @@ test("sin autoplay, todas en orden con aguja y vuelta al tango", async () => {
   p.click();
   for (const id of ["tango", "milonga", "vals", "chamame", "zamba", "chacarera", "cierre", "fuga", "tango"]) {
     const [tema, aguja] = p.audios.slice(-2);
-    assert.equal(tema.src, `/musica/${id}.mp3?v=58`);
+    assert.equal(tema.src, `/musica/${id}.mp3?v=59`);
     assert.ok(p.menu.innerHTML.includes(`value="${id}"`));
     assert.ok(existsSync(join(sitio, tema.src.split("?")[0])));
-    assert.equal(aguja.src, "/musica/aguja.mp3?v=58");
+    assert.equal(aguja.src, "/musica/aguja.mp3?v=59");
     assert.equal(tema.loop, false);
     await p.arrancar();
     assert.equal(tema.paused, false);

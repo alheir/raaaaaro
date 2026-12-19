@@ -37,8 +37,8 @@ Cada tema es un programa en `musica/` (el tango en `tango.py`, la zamba en `zamb
 `otros.py`). Con FluidSynth y el banco GeneralUser GS en `data/`:
 
 ```sh
-uv run --no-project --with mido --with numpy==2.5.5 --with lameenc==1.9.0 python musica/disco.py [tema ...]
-uv run --no-project --with mido --with numpy==2.5.5 --with lameenc==1.9.0 --with music21==10.5.2 --with verovio==6.4.1 --with playwright python musica/cancionero.py
+uv run --no-project --with mido --with numpy==2.5.5 python musica/disco.py [tema ...]
+uv run --no-project --with mido --with numpy==2.5.5 --with music21==10.5.2 --with verovio==6.4.1 --with playwright python musica/cancionero.py
 ```
 
 El primero graba los MP3 de `site/musica/`; el segundo arma `site/cancionero/` (PDF, MusicXML, MIDI

@@ -1,7 +1,7 @@
 """Graba el disco de raaaaaro: MIDI, FluidSynth y un gramófono parejo.
 
 Desde la raíz, con FluidSynth y el banco en data/:
-  uv run --no-project --with mido --with numpy==2.5.5 --with lameenc==1.9.0 musica/disco.py
+  uv run --no-project --with mido --with numpy==2.5.5 musica/disco.py
 Deja los MP3 en site/musica y una copia de las tomas anteriores en data/escucha.
 """
 
@@ -29,6 +29,8 @@ def midi(tema):
     destino = SALIDA / f"{tema}.mid"
     if tema == "tango":
         correr(sys.executable, RAIZ / "musica/tango.py", destino)
+    elif tema == "zamba":
+        correr(sys.executable, RAIZ / "musica/zamba.py", "--midi", destino)
     else:
         correr(sys.executable, RAIZ / "musica/otros.py", tema, destino)
     return destino
@@ -86,12 +88,6 @@ def main():
         previo = ESCUCHA / f"{tema}-a.mp3"
         if actual.exists() and not previo.exists():
             shutil.copyfile(actual, previo)
-        if tema == "zamba":  # síntesis propia, sin banco: zamba.py la deja cruda en site/ y acá se nivela una vez
-            correr(sys.executable, RAIZ / "musica/zamba.py")
-            gramofono(tema, actual, SALIDA / "zamba.mp3")
-            shutil.copyfile(SALIDA / "zamba.mp3", actual)
-            shutil.copyfile(actual, ESCUCHA / "zamba-b.mp3")
-            continue
         partitura = midi(tema)
         crudo = wav(tema, partitura)
         destino = SALIDA / f"{tema}.mp3"

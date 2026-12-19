@@ -99,7 +99,7 @@
     // La aguja cae al empezar, no al retomar una sección ni en cada vuelta del loop.
     if (retomar || audio.currentTime >= .3) arrancar();
     else {
-      aguja = new Audio("/musica/aguja.mp3?v=58");
+      aguja = new Audio("/musica/aguja.mp3?v=59");
       aguja.volume = .6; aguja.play().catch(() => {});
       espera = setTimeout(arrancar, 550);
     }
@@ -110,7 +110,7 @@
     callar();
     limpiarAviso();
     id = cual; ultimo = desde;
-    audio = new Audio(`/musica/${id}.mp3?v=58`);
+    audio = new Audio(`/musica/${id}.mp3?v=59`);
     audio.loop = modo !== "todas"; audio.volume = 0.6; audio.currentTime = desde;
     const este = audio;
     audio.addEventListener("error", () => { if (este === audio) fallo(); });
