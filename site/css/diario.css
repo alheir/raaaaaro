@@ -444,3 +444,5 @@ select, select option { background: var(--papel); color: var(--tinta); }
   a, button, select, label, summary, .seccion, .oreja, .leaflet-interactive { cursor: url(/cursor-lupa.svg) 12 12, pointer; }
   input, textarea { cursor: text; }
 }
+.arboles { list-style: none; padding: 0; columns: 2 18rem; column-gap: 2rem; }
+.arboles li { break-inside: avoid; padding: .35rem 0; border-bottom: 1px solid var(--filete); }

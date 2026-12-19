@@ -12,7 +12,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#f2ece0">
-<link rel="stylesheet" href="/css/diario.css?v=23">
+<link rel="stylesheet" href="/css/diario.css?v=24">
 <script>
 const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
 function cambiarTema() {
@@ -56,6 +56,13 @@ function cambiarTema() {
   </section>
 
   <section>
+    <h3>Los árboles solitarios de Buenos Aires</h3>
+    <p id="arboles-intro"></p>
+    <ul class="arboles" id="arboles"></ul>
+    <p class="chico">Fuente: <a href="https://data.buenosaires.gob.ar/dataset/arbolado-publico-lineal">censo de arbolado público lineal 2017-2018</a>, Buenos Aires Data. Solo árboles de vereda; los de plazas y parques tienen otro censo. Se cuentan solo especies con nombre científico completo.</p>
+  </section>
+
+  <section>
     <h3>Los nombres que más se repiten</h3>
     <table id="repetidos"></table>
   </section>
@@ -75,8 +82,8 @@ function cambiarTema() {
 <footer class="pie">
   <span class="firma" aria-hidden="true">a</span> Hecho por <a href="https://aheir.com.ar">Ale</a> con datos abiertos. Código en <a href="https://github.com/alheir/raaaaaro">GitHub</a>. <a href="/fuentes.html">Fuentes y licencias</a>.
 </footer>
-<script src="/js/geografia.js?v=23"></script>
-<script src="/js/musica.js?v=23"></script>
-<script src="/js/dock.js?v=23"></script>
+<script src="/js/geografia.js?v=24"></script>
+<script src="/js/musica.js?v=24"></script>
+<script src="/js/dock.js?v=24"></script>
 </body>
 </html>
