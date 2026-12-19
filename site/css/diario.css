@@ -157,7 +157,7 @@ tbody tr:hover { background: rgba(196, 38, 29, .05); }
   :root:not([data-tema="dia"]) { --papel: #15130f; --tinta: #ebe3d3; --gris: #9b9384; --filete: #4a453c; --rojo: #e5493d; }
 }
 .tema {
-  background: none; border: 0; padding: 0; cursor: pointer; color: inherit;
+  background: none; border: 0; padding: 0; color: inherit;
   font: inherit; letter-spacing: inherit; text-transform: inherit;
 }
 .tema:hover { color: var(--rojo); }
@@ -166,7 +166,7 @@ tbody tr:hover { background: rgba(196, 38, 29, .05); }
 .mapa-wrap { overflow: visible; }
 .mapa-botones { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-bottom: .6rem; }
 .mapa-botones button, .tema-boton {
-  font: 500 .72rem var(--mono); letter-spacing: .08em; text-transform: uppercase; cursor: pointer;
+  font: 500 .72rem var(--mono); letter-spacing: .08em; text-transform: uppercase;
   background: var(--tinta); color: var(--papel); border: 0; padding: .55rem .9rem;
   box-shadow: 3px 3px 0 var(--rojo); transition: transform .12s, box-shadow .12s;
 }
@@ -292,7 +292,7 @@ p, li { text-wrap: pretty; hyphens: auto; -webkit-hyphens: auto; }
 h2 a, h3 a { text-decoration: none; }
 h2 a:hover, h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }
 :focus-visible { outline: 2px solid var(--rojo); outline-offset: 3px; }
-.tema { min-width: 2rem; min-height: 2rem; padding: .2rem .4rem; cursor: pointer; }
+.tema { min-width: 2rem; min-height: 2rem; padding: .2rem .4rem; }
 .dist-svg text { font-size: 14px; }
 @media (max-width: 600px) { .dist-svg text { font-size: 22px; } }
 .aviso .producto { text-transform: lowercase; }
@@ -337,7 +337,7 @@ h2 a:hover, h3 a:hover { text-decoration: underline; text-decoration-thickness: 
 .pastilla {
   display: inline-flex; align-items: center; gap: .4rem; margin-left: .4rem; padding: .15rem .6rem .15rem .5rem;
   font: 500 .68rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--rojo);
-  background: transparent; border: 1px solid var(--rojo); border-radius: 1rem; cursor: pointer;
+  background: transparent; border: 1px solid var(--rojo); border-radius: 1rem;
   animation: llamar 2.4s ease-in-out 1.5s 3;
 }
 .pastilla:hover, .pastilla[aria-pressed="true"] { background: var(--rojo); color: var(--papel); }
@@ -358,7 +358,7 @@ h2 a:hover, h3 a:hover { text-decoration: underline; text-decoration-thickness: 
 .tema { font-size: 1.25rem; line-height: 1; min-width: 1.9rem; min-height: 1.9rem; padding: 0; display: inline-grid; place-items: center; border: 1px solid transparent; border-radius: 50%; }
 .tema:hover { border-color: var(--filete); }
 .pastilla { margin-left: 0; height: 1.6rem; line-height: 1; }
-.oreja { cursor: pointer; }
+
 .oreja svg { transition: opacity .35s; }
 .oreja.cambia svg, .oreja.cambia figcaption { opacity: 0; }
 .pastilla.seguir { animation: llamar 1.2s ease-in-out infinite; }
@@ -391,7 +391,7 @@ h2 a:hover, h3 a:hover { text-decoration: underline; text-decoration-thickness: 
 .dock { position: fixed; right: 1rem; bottom: 1rem; z-index: 1000; display: flex; flex-direction: column; gap: .35rem;
   opacity: 0; transform: translateY(.5rem); pointer-events: none; transition: opacity .25s, transform .25s; }
 .dock.visible { opacity: 1; transform: none; pointer-events: auto; }
-.dock button { width: 2.4rem; height: 2.4rem; display: grid; place-items: center; cursor: pointer;
+.dock button { width: 2.4rem; height: 2.4rem; display: grid; place-items: center;
   font: 1.05rem var(--mono); color: var(--tinta); background: var(--papel); border: 1px solid var(--tinta); border-radius: 50%;
   box-shadow: 2px 2px 0 var(--filete); }
 .dock button:hover { color: var(--rojo); border-color: var(--rojo); }
@@ -422,7 +422,7 @@ h2 a:hover, h3 a:hover { text-decoration: underline; text-decoration-thickness: 
 .tu-mesa label { display: grid; gap: .2rem; font: .7rem var(--mono); letter-spacing: .06em; text-transform: uppercase; }
 .tu-mesa select, .tu-mesa input { font: 1.1rem var(--serif); color: var(--tinta); background: transparent; border: 0; border-bottom: 2px solid var(--tinta); padding: .2rem 0; }
 .tu-mesa input { width: 7rem; }
-.tu-mesa button { font: .8rem var(--mono); letter-spacing: .08em; text-transform: uppercase; background: var(--tinta); color: var(--papel); border: 0; padding: .5rem 1rem; cursor: pointer; box-shadow: 3px 3px 0 var(--rojo); }
+.tu-mesa button { font: .8rem var(--mono); letter-spacing: .08em; text-transform: uppercase; background: var(--tinta); color: var(--papel); border: 0; padding: .5rem 1rem; box-shadow: 3px 3px 0 var(--rojo); }
 .ficha table { width: 100%; }
 .ficha tr.rojo td { color: var(--rojo); }
 .boton-chico { display: inline-block; margin: .2rem .3rem .2rem 0; padding: .2rem .6rem; border: 1px solid var(--tinta); font: .8rem var(--mono); text-decoration: none; }
@@ -441,6 +441,6 @@ select, select option { background: var(--papel); color: var(--tinta); }
 /* cursor de redacción: lápiz rojo de corrector; lupa sobre lo que se puede tocar */
 @media (pointer: fine) {
   html { cursor: url(/cursor-lapiz.svg) 6 26, auto; }
-  a, button, select, label, summary, .seccion, .leaflet-interactive { cursor: url(/cursor-lupa.svg) 12 12, pointer; }
+  a, button, select, label, summary, .seccion, .oreja, .leaflet-interactive { cursor: url(/cursor-lupa.svg) 12 12, pointer; }
   input, textarea { cursor: text; }
 }
