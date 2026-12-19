@@ -1,0 +1,46 @@
+[
+  {
+    "slug": "madryn",
+    "volanta": "Puerto Madryn · Chubut",
+    "titulo": "Antes que del buceo, Madryn fue capital de las telecomunicaciones educativas.",
+    "bajada": "Entre una ley y otra pasaron dieciocho años. La primera hasta dice en qué escuela hay que poner la placa.",
+    "pie": "Por encima y por debajo del agua. Dos leyes para la misma ciudad.",
+    "mensaje": "Puerto Madryn es capital nacional del buceo. ¿Y de qué más? Para encontrar la otra placa hay que ir a una escuela.",
+    "leyes": ["25.132", "27.388"],
+    "texto": [
+      "Si hubiera que adivinar el título de Puerto Madryn mirando una postal, uno arrancaría por las ballenas. En la ley del 4 de agosto de 1999 no hay una sola.",
+      "El artículo primero declara a Madryn Capital Nacional de las Telecomunicaciones Educativas. El homenaje tiene nombre y apellido: el maestro Daniel Reyes, impulsor del Plan Nacional de Telecomunicaciones Educativas.",
+      "El segundo artículo se ocupa de la letra chica. Le encarga al Ministerio de Cultura y Educación que disponga la colocación de una placa en la Escuela de la Costa. Si la pusieron o si sigue ahí, la ley no lo dice.",
+      "El 13 de septiembre de 2017 el Congreso volvió a escribir «Puerto Madryn». Esta vez, después de «Capital Nacional del Buceo y las Actividades Subacuáticas». Ahora sí, la postal."
+    ]
+  },
+  {
+    "slug": "termas",
+    "volanta": "Santiago del Estero y Entre Ríos",
+    "titulo": "Dos leyes seguidas y el agua caliente para todos.",
+    "bajada": "El mismo día, el Congreso nombró una capital del turismo termal y otra de los circuitos termales. Una es una ciudad. La otra, una provincia entera.",
+    "pie": "1 de julio de 2015. La diferencia está en el sustantivo.",
+    "mensaje": "¿Cuál es la capital de las termas? Depende de la palabra que sigue. El Congreso resolvió las dos el mismo día.",
+    "leyes": ["27.157", "27.158"],
+    "texto": [
+      "Ley 27.157, artículo primero: la ciudad de Termas de Río Hondo, en Santiago del Estero, se lleva el título de Capital Nacional del Turismo Termal.",
+      "Damos vuelta la hoja. Ley 27.158, artículo primero: la provincia de Entre Ríos se lleva el de Capital Nacional de los Circuitos Termales.",
+      "La fecha de sanción es la misma: 1 de julio de 2015. Pero si uno las busca en el Boletín Oficial aparecen al revés. La 158 salió el 28 de julio. La 157, al día siguiente.",
+      "Para armar un mapa hay que tomar una decisión. Si le ponemos a la segunda un puntito en Paraná, le regalamos a una ciudad lo que el Congreso le dio a toda la provincia. Por eso la dejamos sin alfiler."
+    ]
+  },
+  {
+    "slug": "doble-capital",
+    "volanta": "El fichero · Diez leyes",
+    "titulo": "Bariloche se anotó dos veces. Madryn también.",
+    "bajada": "De la porcelana al tamal, leímos diez leyes y ordenamos los títulos por lugar. Se puede bajar la planilla y abrir cada original.",
+    "pie": "Aventura en 2012, chocolate en 2014. Dos títulos para Bariloche.",
+    "mensaje": "Bariloche tiene el chocolate y el turismo aventura. Madryn también juega a dos puntas. Diez leyes argentinas para la sobremesa.",
+    "leyes": ["26.802", "27.089", "26.808", "27.259", "27.383", "27.105", "25.132", "27.388", "27.157", "27.158"],
+    "texto": [
+      "El 28 de noviembre de 2012 el Congreso le dio a Bariloche el título de Capital Nacional del Turismo Aventura. Ese mismo día nombró a Capitán Bermúdez, en Santa Fe, Capital Nacional de la Porcelana.",
+      "Dos años más tarde le tocó al chocolate. Otra vez Bariloche. Si contáramos una sola vez cada lugar, nos quedaríamos sin postre.",
+      "En esta selección hay siete nombres de ciudades, localidades o municipios y una provincia completa. Bariloche y Madryn aparecen dos veces cada una. Elegimos los casos a mano: no es un ranking de todo el país. Afuera quedaron los proyectos sin sanción, las fiestas y los títulos que sólo figuran en los carteles de entrada."
+    ]
+  }
+]

@@ -2,6 +2,35 @@
 
 Rarezas en datos públicos argentinos. Sitio estático: https://raaaaaro.aheir.com.ar
 
+## Prueba de imprenta
+
+`site/` sigue con la edición 10. La 11 se prepara en un directorio nuevo, fuera
+de `site/`. Los insumos editoriales están en `ediciones/11/`: tres notas, tres
+grabados y una selección de diez leyes con fecha de sanción e ID de Normativa.
+Para revisar la próxima tapa con sus datos locales e imágenes (requiere Edge):
+
+```sh
+uv run --with playwright python pipeline/edicion.py data/previa-11 --fecha 2026-12-19
+python pipeline/test_sitio.py data/previa-11
+python pipeline/test_recortes.py data/previa-11
+python -m http.server 8766 --bind 127.0.0.1 --directory data/previa-11
+```
+
+Con el servidor abierto, `uv run --with playwright python pipeline/test_tapa.py 8766`
+prueba la navegación, la música, el sorteo y las localidades. Necesita los JSON
+locales de Geografía. Las URL para redes son las definitivas: las de la 11 no
+funcionarán afuera hasta que se publique. `python pipeline/test_edicion.py`
+verifica el armado sin navegador ni datos.
+
+El cambio de edición es manual. Con la fecha de cierre definitiva, generar
+otra prueba en un directorio nuevo, validarla y trasladar a `site/` solamente
+`index.html`, `archivo/index.html`, `archivo/11/`, los tres directorios nuevos
+de `recortes/` y sus imágenes `og/recortes-*.png`, `og/tapa.png` y
+`og/archivo-11.png`. No reemplazar los datos diarios ni las ediciones anteriores.
+Revisar el diff y volver a probar antes de publicar. Para regenerar las imágenes
+verticales y los enlaces de las notas actuales, usar
+`uv run --with playwright python pipeline/recortes.py site`.
+
 ## Elecciones 2023
 
 ```sh

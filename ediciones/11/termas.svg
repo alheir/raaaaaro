@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 310" fill="none" stroke="#1b1916" stroke-width="2.4" stroke-linecap="round">
+  <defs>
+    <pattern id="r" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6 6 0" stroke-width="1.2"/></pattern>
+    <g id="sello">
+      <circle r="129"/><circle r="123" stroke-dasharray="1 5"/><circle r="117"/><circle r="86" stroke-width="1"/>
+      <path d="M-68 4c12 0 12 8 24 8s12-8 24-8 12 8 24 8 12-8 24-8 12 8 24 8l16-7q-14 52-68 52T-68 4Z" fill="url(#r)"/>
+      <path d="M-73-2q73 49 146 0M-55 34H55M-32 52h64"/>
+      <path stroke="#c4261d" stroke-width="4" d="M-29-8c-26-23 25-26 0-50M0-8c-26-23 25-26 0-57M29-8c-26-23 25-26 0-50"/>
+      <path id="arco" d="M-96 0a96 96 0 0 1 192 0" stroke="none"/>
+      <text font-family="monospace" font-size="17" font-weight="bold" letter-spacing="2" fill="#1b1916" stroke="none"><textPath href="#arco" startOffset="50%" text-anchor="middle">CAPITAL NACIONAL</textPath></text>
+    </g>
+  </defs>
+  <g font-family="monospace" text-anchor="middle" font-size="17">
+    <g transform="translate(158 154) rotate(-9)">
+      <use href="#sello"/>
+      <path d="M-132 37h264v38h-264z" fill="#f2ece0"/>
+      <g stroke="none" fill="#1b1916"><text y="62">DEL TURISMO TERMAL</text><text y="102" fill="#c4261d">27.157</text></g>
+    </g>
+    <g transform="translate(442 154) rotate(7)">
+      <use href="#sello"/>
+      <path d="M-132 37h264v38h-264z" fill="#f2ece0"/>
+      <g stroke="none" fill="#1b1916"><text y="62">DE LOS CIRCUITOS TERMALES</text><text y="102" fill="#c4261d">27.158</text></g>
+    </g>
+  </g>
+</svg>

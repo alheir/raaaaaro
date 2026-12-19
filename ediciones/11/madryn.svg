@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 310" fill="none" stroke="#1b1916" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <pattern id="r" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6 6 0" stroke-width="1.4"/></pattern>
+    <path id="ola" d="M0 0q9 6 18 0t18 0 18 0 18 0 18 0 18 0 18 0 18 0 18 0 18 0 18 0 18 0 18 0 18 0 18 0 18 0 18 0 18 0 18 0 18 0 18 0 18 0 18 0 18 0 18 0 18 0 18 0 18 0 18 0 18 0"/>
+  </defs>
+  <path d="M26 13h548v284H26zM31 18h538v274H31z" stroke-width="1.1"/>
+  <g transform="translate(153 36)">
+    <path d="M-41 105 0 9l41 96H28L0 33l-28 72z" fill="url(#r)"/>
+    <path d="M-26 105 18 78l-27-17 13-9M26 105l-44-27L9 61l-13-9M-48 105h96M0 10V0"/>
+    <g stroke="#c4261d" stroke-width="3"><circle r="4" cy="4" fill="#c4261d"/>
+      <path d="M-14-6q-9 11 0 22M14-6q9 11 0 22M-23-10q-15 16 0 33M23-10q15 16 0 33"/>
+    </g>
+    <path d="M-96 105V80h40v25m-45-25 25-16 25 16M-88 105V91h9v14M63 105V92h32v13m-36-13 19-11 21 11"/>
+  </g>
+  <use href="#ola" x="30" y="150"/><use href="#ola" x="30" y="159" stroke-width=".9"/>
+  <g transform="translate(456 226) rotate(6)">
+    <path d="M-40 0Q-38-31-22-34l42-5 4 5-7 5-29 5Q-23-19-20 0Z" fill="url(#r)"/>
+    <path d="M-25-26q33 3 38 22T-2 24l-64 5-57 21-5-10 51-26 37-18Z" fill="#f2ece0"/>
+    <path d="M-125 41-165 46l-26 14q33 0 66-10ZM-99 24l-30-9-39-2 24 16 29 4" fill="url(#r)"/>
+    <path d="M-41 1l-23 14-42 17M-7 15l-45 6-52 22M-23-8q14-6 26 4l8 9 38-2 13 4-53 9-22-6"/>
+    <rect x="-54" y="-19" width="55" height="14" rx="6" fill="#c4261d"/>
+    <circle cx="22" cy="-8" r="13" fill="url(#r)"/><path d="M23-14h16v8H23z" fill="#f2ece0"/>
+    <circle cx="55" cy="-15" r="3"/><circle cx="53" cy="-30" r="6"/><circle cx="68" cy="-42" r="4"/>
+  </g>
+  <g fill="#1b1916" text-anchor="middle" stroke="none">
+    <g font-family="Georgia,serif" font-size="40" font-style="italic" fill="#c4261d"><text x="406" y="75">1999</text><text x="156" y="220">2017</text></g>
+    <g font-family="monospace" font-size="14"><text x="406" y="99">TELECOMUNICACIONES</text><text x="406" y="117">EDUCATIVAS</text><text x="156" y="244">BUCEO Y ACTIVIDADES</text><text x="156" y="262">SUBACUÁTICAS</text></g>
+  </g>
+</svg>
