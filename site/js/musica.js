@@ -6,21 +6,29 @@
   const boton = document.getElementById("musica");
   if (!boton) return;
   const TEMAS = {
-    tango: { nombre: "Tango", titulo: "Tango de redacción", guinos: [29.5, 85.6] },  // la "a" salta: en el tango, la pifia y el sello; en los demás, la entrada de la parte B y el golpe final
-    milonga: { nombre: "Milonga", titulo: "Milonga del padrón", guinos: [31.3, 72.0] },
-    vals: { nombre: "Vals", titulo: "Vals de la imprenta", guinos: [36.8, 68.5] },
-    chamame: { nombre: "Chamamé", titulo: "Chamamé de la crecida", guinos: [31.0, 79.1] },
-    cierre: { nombre: "Cierre", titulo: "Cierre de edición", guinos: [83.1, 106.2] },  // entra el tango grandioso; el chan-chán
+    tango: { nombre: "Tango", titulo: "Tango de redacción", guinos: [29.5, 85.6], pulsos: [[0, 1.034]] },  // la "a" salta: en el tango, la pifia y el sello; en los demás, la entrada de la parte B y el golpe final
+    milonga: { nombre: "Milonga", titulo: "Milonga del padrón", guinos: [31.3, 72.0], pulsos: [[0, 0.870]] },
+    vals: { nombre: "Vals", titulo: "Vals de la imprenta", guinos: [36.8, 68.5], pulsos: [[0, 1.023]] },
+    chamame: { nombre: "Chamamé", titulo: "Chamamé de la crecida", guinos: [31.0, 79.1], pulsos: [[0, 0.776]] },
+    cierre: { nombre: "Cierre", titulo: "Cierre de edición", guinos: [83.1, 106.2],
+      pulsos: [[0, 1.034], [22.56, 0.870], [36.25, 1.023], [52.88, 0.776], [77.92, 1.304], [98.78, 1.429], [101.64, 1.667], [104.98, 0]] },  // entra el tango grandioso; el chan-chán
   };
   const ORDEN = Object.keys(TEMAS);
   let modo = localStorage.getItem("musica-modo") || "todas";
   if (modo !== "todas" && !TEMAS[modo]) modo = "todas";
   let audio, id = modo === "todas" ? "tango" : modo, ultimo = 0;
 
+  // pulsos: [segundo, período] del tiempo fuerte, de musica/otros.py (el cierre cambia de tempo por sección)
+  const quieto = matchMedia("(prefers-reduced-motion: reduce)");
   const guino = () => {
     const a = document.querySelector(".cabezal .rara");
     if (!a) return;
-    a.classList.add("suena"); setTimeout(() => a.classList.remove("suena"), 600);
+    a.classList.remove("late"); a.classList.add("suena"); setTimeout(() => a.classList.remove("suena"), 600);
+  };
+  const late = () => {  // el latido: un saltito por tiempo fuerte, más chico que el guiño
+    const a = document.querySelector(".cabezal .rara");
+    if (!a || quieto.matches || a.classList.contains("suena")) return;
+    a.classList.remove("late"); void a.offsetWidth; a.classList.add("late");
   };
   const rotular = () => {
     boton.lastChild.textContent = " " + TEMAS[id].nombre;
@@ -53,6 +61,18 @@
       if (TEMAS[id].guinos.some(g => ultimo < g && t >= g)) guino();
       ultimo = t;
     });
+    const este = audio;
+    let previo = null;
+    const latido = () => {
+      if (este !== audio || este.paused) return;
+      const t = este.currentTime, ps = TEMAS[id].pulsos;
+      const k = ps.findLastIndex(p => p[0] <= t), [ini, per] = ps[Math.max(k, 0)];
+      const clave = per ? `${k}:${Math.floor((t - ini) / per)}` : "";
+      if (clave && clave !== previo) late();
+      previo = clave;
+      setTimeout(latido, 40);
+    };
+    audio.addEventListener("play", latido);
     audio.addEventListener("ended", () => {  // con "todas", pasa a la siguiente
       crear(ORDEN[(ORDEN.indexOf(id) + 1) % ORDEN.length]);
       sonar().then(() => marcar(true));

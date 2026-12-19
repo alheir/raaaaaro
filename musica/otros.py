@@ -356,9 +356,14 @@ def cierre(ruta):
     rampa(t + 7 * C, C, 116, 138)
     t += 8 * C
     # 3. milonga en la menor -> re 7; 4. vals en sol -> mi 7; 5. chamamé en la -> la 7, cada pase con su rampa
+    pulsos = [(0, 2 * 60 / 116)]  # (segundo, período): el latido de la "a", un pulso por tiempo fuerte
+    pulsos.append((segundos(t), 2 * 60 / 138))
     t_ini = t; t = milonga(t0=t, pivote="D7"); rampa(t - (t - t_ini) // 8, (t - t_ini) // 8, 138, 176)
+    pulsos.append((segundos(t), 3 * 60 / 176))
     t_ini = t; t = vals(t0=t, pivote="E7"); rampa(t - (t - t_ini) // 16, (t - t_ini) // 16, 176, 116)
+    pulsos.append((segundos(t), 1.5 * 60 / 116))
     t_ini = t; t = chamame(t0=t, pivote="A7"); rampa(t - (t - t_ini) // 16, (t - t_ini) // 16, 116, 92)
+    pulsos.append((segundos(t), 2 * 60 / 92))
     # 6. crecida: dominante de re con trémolo de cuerdas y redoble que sube
     for n in (45, 57, 61, 64, 67):
         for k in range(32):
@@ -384,6 +389,7 @@ def cierre(ruta):
         if i % 2 == 1:
             sello(tt + 12 * S, 60)
     a_tempo(t + 6 * C, 84); a_tempo(t + 7 * C, 72)  # se ensancha antes del final
+    pulsos += [(segundos(t + 6 * C), 2 * 60 / 84), (segundos(t + 7 * C), 2 * 60 / 72), (segundos(t + 8 * C), 0)]
     t += 8 * C
     # 8. chan-chán: dominante con todo, silencio, tónica cortita, timbal, sello y campanita
     for canal, notas in ((PIANO, AC["A7"][1]), (BANDO, [n + 12 for n in AC["A7"][1]]), (CUERDAS, AC["A7"][1] + [69, 73]),
@@ -401,6 +407,7 @@ def cierre(ruta):
     t += C + C // 2
     guardar(ruta, 116, t)
     print("guiños:", ", ".join(f"{g:.1f}" for g in guino))
+    print("pulsos:", ", ".join(f"[{a:.2f}, {b:.3f}]" for a, b in pulsos))
 
 
 if __name__ == "__main__":
