@@ -13,7 +13,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#f2ece0">
-<link rel="stylesheet" href="css/diario.css?v=49">
+<link rel="stylesheet" href="css/diario.css?v=50">
 <script>
 const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
 function cambiarTema() {
@@ -29,9 +29,8 @@ function cambiarTema() {
   <h1><a href="/" aria-label="raaaaaro">raaa<span class="rara">a</span>aro</a></h1>
   <p class="lema">Datos públicos argentinos, leídos con lupa</p>
 </header>
-<div class="cintillo" aria-hidden="true"><div>
-  <span>595.331 mesas revisadas en seis elecciones</span><span>2023: 0 con más votos que electores</span><span>2019: 20</span><span>PASO 2017: 626</span><span>2015, 2021 y 2025: 0</span><span>2 mesas espejo en el balotaje</span><span>fuente: DINE, escrutinio provisorio</span>
-  <span>595.331 mesas revisadas en seis elecciones</span><span>2023: 0 con más votos que electores</span><span>2019: 20</span><span>PASO 2017: 626</span><span>2015, 2021 y 2025: 0</span><span>2 mesas espejo en el balotaje</span><span>fuente: DINE, escrutinio provisorio</span>
+<div class="cintillo" aria-hidden="true"><div id="cintillo">
+  <span>595.331 mesas revisadas en seis elecciones</span><span>PASO 2017: 626 mesas con más votos que electores, casi todas por error de carga</span><span>61 especies de árbol con un solo ejemplar en la Ciudad</span>
 </div></div>
 
 <form class="buscador-tapa" role="search">
@@ -139,27 +138,40 @@ const reloj = () => document.getElementById("hora").textContent =
 reloj(); setInterval(reloj, 1000);
 document.getElementById("hoy").textContent = new Date().toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " · Año I · N° 9";
 </script>
-<script src="/js/graficos.js?v=49"></script>
+<script src="/js/graficos.js?v=50"></script>
 <script>
+// cintillo: lo fijo (elecciones, árboles) más un renglón por sección con datos del día
+const cintillo = document.getElementById("cintillo"), fijos = cintillo.innerHTML.trim(), vivos = {};
+const ORDEN_CINTA = ["rios", "ind", "sube", "dom", "bancos"];
+const cinta = (clave, texto) => {
+  vivos[clave] = texto;
+  const todo = ORDEN_CINTA.filter(k => vivos[k]).map(k => `<span>${vivos[k]}</span>`).join("") + fijos;
+  cintillo.innerHTML = todo + todo;  // dos copias: la animación corre medio ancho y empalma
+  cintillo.style.animationDuration = `${cintillo.children.length * 4}s`;
+};
 fetch("/data/dominios.json").then(r => r.json()).then(d => {
   document.getElementById("cifra-dom").textContent = d.ultimo.altas.toLocaleString("es-AR");
   const p = d.semanas[0]?.palabras[0];
   if (p) document.getElementById("titular-dom").textContent = `dominios .ar nuevos en un día. La palabra de la semana: «${p.palabra}», en ${p.semana} dominios recién registrados.`;
+  cinta("dom", `${d.ultimo.altas.toLocaleString("es-AR")} dominios .ar nuevos en un día`);
 }).catch(() => {});
 fetch("/data/rios.json").then(r => r.json()).then(d => {
   document.getElementById("cifra-rios").textContent = d.en_alerta.length;
   document.getElementById("titular-rios").textContent = `estaciones de río superaban su nivel de alerta al ${new Date(d.generado).toLocaleDateString("es-AR", { day: "numeric", month: "long" })}, según el INA.`;
+  cinta("rios", d.en_alerta.length ? `${d.en_alerta.length} estaciones de río sobre el nivel de alerta (INA)` : "Ningún río sobre el nivel de alerta (INA)");
 });
 fetch("/data/indicadores.json").then(r => r.json()).then(d => {
   const s = d.top[0];
   document.getElementById("seccion-ind").hidden = false;
   document.getElementById("cifra-ind").textContent = Math.round(Math.abs(s.z));
   document.getElementById("titular-ind").textContent = `veces lo habitual se movió la serie oficial más rara de la semana: ${s.titulo.charAt(0).toLowerCase() + s.titulo.slice(1)}.`;
+  cinta("ind", `La cifra rara de la semana: ${s.titulo.replace(/ en (miles de )?\w+$/i, "").toLowerCase()}, ${s.var > 0 ? "+" : ""}${s.var.toLocaleString("es-AR", { maximumFractionDigits: 0 })}% interanual`);
 });
 fetch("/data/sube.json").then(r => r.json()).then(d => {
   const c = d.caidas.filter(x => x.real > 0).length, s = d.subas.length;
   document.getElementById("titular-sube").textContent =
     `${(d.viajes_semana / 1e6).toLocaleString("es-AR", { maximumFractionDigits: 1 })} millones de viajes con SUBE en una semana. ${c} líneas viajaron mucho menos que lo habitual y ${s}, mucho más.`;
+  cinta("sube", `${(d.viajes_semana / 1e6).toLocaleString("es-AR", { maximumFractionDigits: 1 })} millones de viajes en SUBE en una semana`);
 });
 fetch("/data/bancos.json").then(r => r.json()).then(d => {
   const top = d.prestamos.reduce((a, b) => b.cft > a.cft ? b : a);
@@ -169,11 +181,12 @@ fetch("/data/bancos.json").then(r => r.json()).then(d => {
   document.getElementById("titular-bancos").textContent = top.cft > 10 * d.resumen.cft.p95
     ? `es el costo financiero total anual que ${top.e} informó al BCRA para un préstamo personal a ${top.plazo} meses. Es tan alto que probablemente sea un error de carga: la mediana del mercado es ${med}%.`
     : `es el costo financiero total anual más alto informado al BCRA para un préstamo personal. La mediana es ${med}%.`;
+  cinta("bancos", `Préstamo personal: costo financiero total mediano de ${med}% anual (BCRA)`);
 });
 </script>
-<script src="/js/buscador.js?v=49"></script>
-<script src="/js/orejas.js?v=49"></script>
-<script src="/js/musica.js?v=49"></script>
-<script src="/js/dock.js?v=49"></script>
+<script src="/js/buscador.js?v=50"></script>
+<script src="/js/orejas.js?v=50"></script>
+<script src="/js/musica.js?v=50"></script>
+<script src="/js/dock.js?v=50"></script>
 </body>
 </html>

@@ -75,7 +75,7 @@ fetch("/data/indicadores.json").then(r => r.json()).then(d => {
         ${queEs(s) ? `<p class="que-es"><b>Qué mide.</b> ${queEs(s)}</p>` : ""}
         ${grafico}
         <p>Último dato (${fecha(s.fecha, s.frecuencia)}): <b>${nro(s.valor)}</b> ${esc(s.unidades)}. ${mov}.${habitual}</p>
-        <p class="meta"><a href="https://datos.gob.ar/series/?ids=${encodeURIComponent(s.id)}" target="_blank" rel="noopener">Ver la serie completa en datos.gob.ar</a></p>
+        <p class="meta"><a href="https://datos.gob.ar/series/${encodeURIComponent(s.id)}" target="_blank" rel="noopener">Ver la serie completa en datos.gob.ar</a></p>
       </div>
     </li>`;
   }).join("");
@@ -105,7 +105,7 @@ function ficha() {
       ${linea(serie)}
       <p>Último dato (${fecha(ult[0], fila?.[4])}): <b>${nro(ult[1])}</b> ${esc(m.field.units || "")}.
         ${z == null ? "" : Math.abs(z) >= 3 ? `<b class="rojo">Su último movimiento fue ${nro(Math.abs(z), 0)} veces más grande que lo habitual.</b>` : "Su último movimiento está dentro de lo habitual."}</p>
-      <p class="meta"><a href="https://datos.gob.ar/series/?ids=${encodeURIComponent(id)}" target="_blank" rel="noopener">Ver la serie completa en datos.gob.ar</a></p>`;
+      <p class="meta"><a href="https://datos.gob.ar/series/${encodeURIComponent(id)}" target="_blank" rel="noopener">Ver la serie completa en datos.gob.ar</a></p>`;
   }).catch(() => { caja.innerHTML = `<p class="meta">La API de Series de Tiempo no respondió. Probá de nuevo en un rato.</p>`; });
 }
 addEventListener("hashchange", ficha);

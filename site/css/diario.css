@@ -113,7 +113,7 @@ td svg { display: block; width: 100%; min-width: 9rem; height: 22px; }
 
 /* cintillo */
 .cintillo { overflow: hidden; border-bottom: 1px solid var(--tinta); padding: .35rem 0; white-space: nowrap; }
-.cintillo div { display: inline-block; animation: correr 50s linear infinite; }
+.cintillo div { display: inline-block; animation: correr 50s linear infinite; }  /* la duración la ajusta la tapa según cuántos renglones haya */
 .cintillo span { font: .72rem var(--mono); letter-spacing: .06em; text-transform: uppercase; margin-right: 2.2rem; }
 .cintillo span::before { content: "●"; color: var(--rojo); margin-right: .6rem; font-size: .6rem; vertical-align: .1em; }
 @keyframes correr { to { transform: translateX(-50%); } }
