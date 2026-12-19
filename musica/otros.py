@@ -3,11 +3,12 @@
   uvx --with mido python musica/otros.py milonga milonga.mid
   uvx --with mido python musica/otros.py vals vals.mid
   uvx --with mido python musica/otros.py chamame chamame.mid
-Nivel parejo con el tango (-19 dB medio): GANANCIA=17.5 para la milonga, 17.5 para el chamamé, 20 el resto.
+Nivel parejo con el tango (-19 dB medio): GANANCIA=17.5 para el chamamé, 20 el resto.
 Después, igual que el tango: FluidSynth con GeneralUser GS y el gramófono de musica/render.sh.
 
 Milonga del padrón: milonga ciudadana en la menor, 3-3-2 en el bajo y la guitarra, bandoneón al frente,
-a 138, más rápida que el tango; puente en do mayor con la guitarra cantando, un sello de votación en cada uno.
+a 138, más rápida que el tango; guitarra rasgueada que alterna 3-3-2 y habanera, corte al final de cada frase,
+puente en do mayor con la guitarra cantando y un sello de votación cada dos compases.
 Vals de la imprenta: vals criollo en sol mayor, bajo en el uno y guitarra en el dos y el tres, bandoneón y
 violín alternándose, bordoneo de guitarra al cierre de cada frase, rotativa de imprenta en la segunda vuelta,
 parte B en mi menor y la campanita de la máquina de escribir cada ocho compases.
@@ -93,18 +94,26 @@ def milonga(ruta):
     TRESTRESDOS = (0, 3, 6, 8, 11, 14)
 
     def base(arm, t0, guitarra=True, piano=False, sellos=False):
+        """El bajo lleva el 3-3-2; la guitarra rasguea (las cuerdas no suenan juntas), abajo en el tiempo y
+        arriba en el contratiempo, y alterna el 3-3-2 con la habanera. Al final de cada frase, corte: el uno y silencio."""
         for i, ac in enumerate(arm):
             t, (raiz, notas) = t0 + i * C, AC[ac]
-            for k, g in enumerate(TRESTRESDOS):
-                nota(BAJO, raiz if k % 3 != 1 else raiz + 7, t + g * S, 2 * S, 92 if k % 3 == 0 else 78)
-                if guitarra:
-                    for n in notas:
-                        nota(GUITARRA, n - 12, t + g * S + random.randint(0, 8), S, 70 if k % 3 == 0 else 56)
-                if piano and k % 3 == 0:
-                    for n in notas:
-                        nota(PIANO, n, t + g * S, S, 66)
-                if sellos and k % 3 == 0:  # un sello por compás, en el uno
-                    sello(t + g * S, 48)
+            corte = i == len(arm) - 1
+            for k, g in enumerate(TRESTRESDOS[:1] if corte else TRESTRESDOS):
+                nota(BAJO, raiz if k % 3 != 1 else raiz + 7, t + g * S + random.randint(-4, 4), int(1.4 * S),
+                     (84 if k % 3 == 0 else 62) + random.randint(-6, 6))
+            if guitarra and not corte:
+                for mitad, golpes in ((0, (0, 3, 6)), (8, (0, 3, 4, 6) if i % 2 else (0, 3, 6))):
+                    for g in golpes:
+                        cuerdas = notas if g in (0, 4) else notas[::-1][:2]
+                        for j, n in enumerate(cuerdas):
+                            nota(GUITARRA, n - 12, t + (mitad + g) * S + j * 14 + random.randint(-6, 6), S,
+                                 (60 if g == 0 else 44) + random.randint(-6, 6))
+            if piano and not corte:
+                for n in notas:
+                    nota(PIANO, n, t + random.randint(-4, 4), S, 56)
+            if sellos:  # un sello por compás doble, en el uno
+                sello(t, 44)
 
     t = 0
     base(["Am", "E7"], t); t += 2 * C  # intro: bajo y guitarra solos
