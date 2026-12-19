@@ -11,9 +11,13 @@
     vals: { nombre: "Vals", titulo: "Vals de la imprenta", guinos: [36.8, 68.5], pulsos: [[0, 1.023, "vals"]] },
     chamame: { nombre: "Chamamé", titulo: "Chamamé de la crecida", guinos: [31.0, 79.1], pulsos: [[0, 1.552, "chamame"]] },
     zamba: { nombre: "Zamba", titulo: "Zamba de los parajes", guinos: [56, 82], pulsos: [[0, 2, "zamba"], [82, 0]] },
-    cierre: { nombre: "Cierre", titulo: "Cierre de edición", guinos: [83.1, 106.2],
+    chacarera: { nombre: "Chacarera", titulo: "Chacarera del escrutinio", guinos: [18.2, 37.5], pulsos: [[0, 1.071, "chacarera"]] },
+    cierre: { nombre: "Cierre", titulo: "Cierre de edición", guinos: [107.5, 130.6],
       pulsos: [[0, 2.069, "tango"], [22.56, 0.870, "milonga"], [36.25, 1.023, "vals"], [52.88, 1.552, "chamame"],
-        [77.92, 2.609, "grande"], [98.78, 2.857, "grande"], [101.64, 3.333, "grande"], [104.98, 0]] },  // entra el tango grandioso; el chan-chán
+        [77.94, 2, "zamba"], [93.32, 1.071, "chacarera"], [102.30, 2.609, "grande"], [123.17, 2.857, "grande"],
+        [126.03, 3.333, "grande"], [129.36, 0]] },
+    fuga: { nombre: "Fuga", titulo: "Fuga de redacción", guinos: [28.4, 63.8],  // entrada en fa mayor; acorde final
+      pulsos: [[0, 3.158, "fuga"], [60.0, 3.529, "fuga"], [61.76, 4, "fuga"], [63.77, 0]] },
   };
   const ORDEN = Object.keys(TEMAS);
   let modo, previo;
@@ -35,6 +39,8 @@
     vals: { golpes: [[0, 1]], fuerte: [.03, 7, 1, .95], hamaca: true },  // balanceo, un compás para cada lado
     chamame: { golpes: [[0, 1], [1 / 3, 0], [.5, 1], [5 / 6, 0]], fuerte: [.06, 5, 1.02, .22], suave: [.02, 2, 1, .14], hamaca: true },  // galope
     zamba: { golpes: [[0, 1], [1 / 3, 0], [2 / 3, 1]], fuerte: [.045, 6, 1.02, .59], suave: [.015, 2, 1, .25], hamaca: true },  // parche, aro, parche
+    chacarera: { golpes: [[0, 1], [1 / 3, 0], [.5, 1], [5 / 6, 0]], fuerte: [.055, 4, 1.03, .18], suave: [.02, 2, 1, .12], hamaca: true },
+    fuga: { golpes: [[0, 1], [.5, 0]], fuerte: [.04, -2, 1.02, .4], suave: [.015, -1, 1, .28] },
     grande: { golpes: [[0, 1], [.5, 0]], fuerte: [.12, -4, 1.12, 1.1], suave: [.05, -2, 1.05, .7] },  // respira
   };
   const quieto = matchMedia("(prefers-reduced-motion: reduce)");
@@ -93,7 +99,7 @@
     // La aguja cae al empezar, no al retomar una sección ni en cada vuelta del loop.
     if (retomar || audio.currentTime >= .3) arrancar();
     else {
-      aguja = new Audio("/musica/aguja.mp3");
+      aguja = new Audio("/musica/aguja.mp3?v=58");
       aguja.volume = .6; aguja.play().catch(() => {});
       espera = setTimeout(arrancar, 550);
     }
@@ -104,7 +110,7 @@
     callar();
     limpiarAviso();
     id = cual; ultimo = desde;
-    audio = new Audio(`/musica/${id}.mp3`);
+    audio = new Audio(`/musica/${id}.mp3?v=58`);
     audio.loop = modo !== "todas"; audio.volume = 0.6; audio.currentTime = desde;
     const este = audio;
     audio.addEventListener("error", () => { if (este === audio) fallo(); });

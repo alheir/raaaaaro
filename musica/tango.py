@@ -3,9 +3,7 @@
 Escribe la partitura como MIDI; después se pasa a audio con FluidSynth y GeneralUser GS:
   uvx --with mido python musica/tango.py tango.mid
   fluidsynth -ni -F tango.wav -r 44100 GeneralUser-GS.sf2 tango.mid
-Se corta en 86,9 s (42 compases a 116) sumando la cola de reverb al principio, para que empalme,
-y se pasa por un gramófono con ffmpeg: mono, highpass=280, lowpass=3800, vibrato=f=0.55:d=0.04,
-acompressor + asoftclip, ruido rosa (amplitud 0.012) y crujidos al azar; MP3 mono a 80 kbps.
+La edición de disco (disco.py) repliega la cola de sala sobre la introducción.
 
 Tango en re menor para orquesta típica chica (bandoneón, violín, piano, contrabajo) y máquina de
 escribir. Percusión de tango (chicharra, golpe de caja) y de oficina (máquina, sellos, cajón).
@@ -18,6 +16,8 @@ import random
 import sys
 
 import mido
+
+from otros import PARTITURA, escribir, hoja
 
 random.seed(1922)  # siempre la misma partitura
 TPQ = 480
@@ -88,18 +88,21 @@ def melodia(canal, compases, t0, vel, octava=0, legato=0.85, glisar=frozenset(),
     for i, compas in enumerate(compases):
         for n, ini, dur in compas:
             t = t0 + i * COMPAS + ini * S
-            if (i, ini) in glisar:
+            if (i, ini) in glisar and not PARTITURA:
                 glisando(canal, t)
             acento = 12 if ini in (0, 8) else 0
-            nota(canal, n + 12 * octava, t + random.randint(-6, 6), int(dur * S * legato), vel + acento + random.randint(-5, 5))
+            nota(canal, n + 12 * octava, t + random.randint(-6, 6), int(dur * S * (1 if PARTITURA else legato)), vel + acento + random.randint(-5, 5))
 
 
 def piano(armonia, t0, estilo):
     for i, ac in enumerate(armonia):
         t = t0 + i * COMPAS
-        golpes = {"marcato": (0, 4, 8, 12), "sincopa": (0, 6, 12), "suave": (0, 8)}[estilo]
+        golpes = {"marcato": (0, 4, 8, 12), "sincopa": (0, 6, 12), "suave": (0, 8),
+                  "yumba": (0, 7, 8, 15) if i % 2 == 0 else (0, 6, 8)}[estilo]
         for g in golpes:
-            vel = 78 if g in (0, 8) else 60
+            vel = 74 if g in (0, 8) else 53
+            if estilo == "yumba" and g in (0, 8):
+                nota(PIANO, AC[ac][0], t + g * S, 2 * S, 83)
             for n in AC[ac][1]:
                 nota(PIANO, n, t + g * S + random.randint(-4, 4), S * (3 if estilo == "suave" else 1), vel)
 
@@ -164,15 +167,29 @@ def ding(t):
 
 
 def variacion(armonia, t0):
-    """Bandoneón en semicorcheas: arpegios que suben y bajan, como en las variaciones de cierre."""
-    for i, ac in enumerate(armonia):
-        notas = sorted({n + 12 * o for n in AC[ac][1] for o in (1, 2)})
-        ida = notas + notas[-2:0:-1]
-        for k in range(16):
-            nota(BANDO, ida[k % len(ida)], t0 + i * COMPAS + k * S, int(S * 0.8), 70 + (16 if k % 4 == 0 else 0))
+    """Variación escrita a dos manos: el piano completa las frases del fueye."""
+    frases = [
+        [74, 77, 81, 80, 81, 77, 74, 69, 65, 69, 74, 77],
+        [79, 82, 81, 79, 76, 74, 70, 67],
+        [73, 76, 79, 82, 81, 79, 76, 73, 69, 73, 76, 79],
+        [77, 76, 74, 69, 65, 64, 62, 61],
+        [62, 65, 68, 70, 74, 77, 80, 82, 80, 77, 74, 70],
+        [69, 73, 76, 79, 82, 81, 79, 76],
+        [77, 74, 69, 65, 62, 65, 69, 74, 77, 81, 86, 81],
+        [85, 81, 79, 76, 73, 69, 67, 64],
+    ]
+    for i, frase in enumerate(frases):
+        t = t0 + i * COMPAS
+        for k, n in enumerate(frase):
+            nota(BANDO, n, t + k * S, int(S * (.94 if k % 4 < 3 else .68)),
+                 65 + (14 if k % 4 == 0 else 0) + i)
+        if i % 2:
+            for j, n in enumerate(AC[armonia[i]][1]):
+                nota(PIANO, n + 12, t + (10 + 2 * j) * S, 2 * S, 60 + 7 * j)
 
 
 t = 0
+eventos += [(0, 0, mido.MetaMessage("time_signature", numerator=4, denominator=4)), (0, 0, mido.MetaMessage("key_signature", key="Dm"))]
 # intro: máquina de escribir sola y el contrabajo que se acerca
 maquina(t, 2, 0.45)
 contrabajo(["Dm", "A7"], t, "marcato")
@@ -184,26 +201,26 @@ piano(ARM_A, t, "marcato"); contrabajo(ARM_A, t, "marcato"); maquina(t, 8, 0.1, 
 t += 8 * COMPAS
 # A': contracanto de violín, y el bandoneón pifia
 melodia(BANDO, [TEMA_A[0], TEMA_A[1], TEMA_A[2], TEMA_A[3], PIFIA] + TEMA_A[5:], t, 80, legato=0.7)
-melodia(VIOLIN, CONTRA_A, t, 62, legato=0.98)
-piano(ARM_A, t, "marcato"); contrabajo(ARM_A, t, "marcato"); maquina(t, 8, 0.1, base=32); caja(t, 8); chicharra(t, 8)
+melodia(VIOLIN, CONTRA_A, t + 22, 60, legato=0.96)
+piano(ARM_A, t, "yumba"); contrabajo(ARM_A, t, "marcato"); chicharra(t, 4)
 ding(t + 8 * COMPAS)
 t += 8 * COMPAS
 # B: el violín canta en fa, con síncopa abajo
 melodia(VIOLIN, TEMA_B, t, 80, legato=0.98, glisar=GLISAR_B)
-for i, ac in enumerate(ARM_B):  # el bandoneón sostiene los acordes
-    for n in AC[ac][1]:
-        nota(BANDO, n, t + i * COMPAS, 15 * S, 44)
-piano(ARM_B, t, "sincopa"); contrabajo(ARM_B, t, "sincopa"); caja(t, 8)
+melodia(BANDO, [[], [(64, 9, 3), (67, 12, 4)], [], [(69, 8, 3), (72, 11, 2), (77, 13, 3)],
+                [(72, 0, 7)], [(70, 0, 7), (67, 8, 6)], [(68, 0, 10)], [(69, 0, 8), (73, 10, 4)]],
+        t, 56, legato=.94)
+piano(ARM_B, t, "sincopa"); contrabajo(ARM_B, t, "sincopa")
 t += 8 * COMPAS
 # variación: el bandoneón se luce, el violín sostiene
 variacion(ARM_A, t)
-melodia(VIOLIN, CONTRA_A, t, 58, octava=1, legato=0.98)
-piano(ARM_A, t, "suave"); contrabajo(ARM_A, t, "sincopa"); maquina(t, 8, 0.2, base=30); chicharra(t, 8)
+melodia(VIOLIN, CONTRA_A[4:], t + 4 * COMPAS, 55, legato=0.96)
+piano(ARM_A, t, "suave"); contrabajo(ARM_A, t, "sincopa"); maquina(t + 6 * COMPAS, 2, 0.2, base=30)
 t += 8 * COMPAS
 # A final: bandoneón y violín al unísono, una octava de distancia
-melodia(BANDO, TEMA_A, t, 88, legato=0.7)
-melodia(VIOLIN, TEMA_A, t, 74, octava=-1, legato=0.8)
-piano(ARM_A[:7], t, "marcato"); contrabajo(ARM_A[:7], t, "marcato"); oficina(t, 7); chicharra(t, 7); maquina(t, 7, 0.08, base=32)
+melodia(BANDO, TEMA_A[:7], t, 88, legato=0.7)
+melodia(VIOLIN, TEMA_A[:7], t, 74, octava=-1, legato=0.8)
+piano(ARM_A[:7], t, "marcato"); contrabajo(ARM_A[:7], t, "marcato"); oficina(t, 4); chicharra(t + 4 * COMPAS, 3)
 t += 7 * COMPAS
 # chan-chán: dominante con todo, silencio, tónica cortita y el sello
 for canal, notas in ((PIANO, AC["A7"][1]), (BANDO, [n + 12 for n in AC["A7"][1]]), (VIOLIN, [73])):
@@ -218,18 +235,7 @@ sello(t + 6 * S, 100)
 ding(t + COMPAS)
 t += COMPAS
 
-mid = mido.MidiFile(ticks_per_beat=TPQ)
-pista = mido.MidiTrack()
-mid.tracks.append(pista)
-pista.append(mido.MetaMessage("set_tempo", tempo=mido.bpm2tempo(BPM)))
-for canal, prog in PROGRAMAS.items():
-    pista.append(mido.Message("program_change", channel=canal, program=prog))
-pista.append(mido.Message("control_change", channel=VIOLIN, control=91, value=70))  # más sala para el violín
-pista.append(mido.Message("control_change", channel=PIANO, control=7, value=88))
-anterior = 0
-for tick, _, msg in sorted(eventos, key=lambda e: (e[0], e[1])):
-    pista.append(msg.copy(time=tick - anterior))
-    anterior = tick
-pista.append(mido.MetaMessage("end_of_track", time=max(0, t - anterior)))
-mid.save(sys.argv[1] if len(sys.argv) > 1 else "tango.mid")
-print(f"{t // COMPAS} compases, {mido.tick2second(t, TPQ, mido.bpm2tempo(BPM)):.1f} s")
+escribir(sys.argv[1] if len(sys.argv) > 1 else "tango.mid", eventos, BPM, t, PROGRAMAS,
+         controles=((VIOLIN, 91, 70), (PIANO, 7, 88)),  # más sala para el violín
+         hoja=hoja("Tango de redacción", "4/4", "Dm", BPM, 16, ("A", TEMA_A, ARM_A), ("B", TEMA_B, ARM_B)))
+print(f"{t // COMPAS} compases")

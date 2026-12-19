@@ -49,18 +49,38 @@ test("sin autoplay, todas en orden con aguja y vuelta al tango", async () => {
   const p = pagina();
   assert.equal(p.audios.length, 0);
   p.click();
-  for (const id of ["tango", "milonga", "vals", "chamame", "zamba", "cierre", "tango"]) {
+  for (const id of ["tango", "milonga", "vals", "chamame", "zamba", "chacarera", "cierre", "fuga", "tango"]) {
     const [tema, aguja] = p.audios.slice(-2);
-    assert.equal(tema.src, `/musica/${id}.mp3`);
+    assert.equal(tema.src, `/musica/${id}.mp3?v=58`);
     assert.ok(p.menu.innerHTML.includes(`value="${id}"`));
-    assert.ok(existsSync(join(sitio, tema.src)));
-    assert.equal(aguja.src, "/musica/aguja.mp3");
+    assert.ok(existsSync(join(sitio, tema.src.split("?")[0])));
+    assert.equal(aguja.src, "/musica/aguja.mp3?v=58");
     assert.equal(tema.loop, false);
     await p.arrancar();
     assert.equal(tema.paused, false);
     tema.paused = true;
     tema.dispatchEvent(new Event("ended"));
   }
+});
+
+test("la chacarera se puede repetir y el cierre recorre los seis ritmos", () => {
+  const p = pagina();
+  assert.match(p.menu.innerHTML, /Chacarera del escrutinio/);
+  p.elegir("chacarera");
+  assert.equal(p.boton.lastChild.textContent, " Chacarera");
+  assert.ok(p.audios[0].loop && p.audios[0].paused);
+  const cierre = codigo.slice(codigo.indexOf("cierre: {"), codigo.indexOf("fuga: {"));
+  for (const ritmo of ["tango", "milonga", "vals", "chamame", "zamba", "chacarera", "grande"]) {
+    assert.ok(cierre.includes(`"${ritmo}"`), ritmo);
+  }
+});
+
+test("después del cierre entra la fuga y se puede repetir", () => {
+  const p = pagina();
+  assert.match(p.menu.innerHTML, /Fuga de redacción/);
+  p.elegir("fuga");
+  assert.equal(p.boton.lastChild.textContent, " Fuga");
+  assert.ok(p.audios[0].loop && p.audios[0].paused);
 });
 
 test("pausa durante la aguja cancela ambos sonidos", async () => {

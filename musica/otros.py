@@ -3,9 +3,9 @@
   uvx --with mido python musica/otros.py milonga milonga.mid
   uvx --with mido python musica/otros.py vals vals.mid
   uvx --with mido python musica/otros.py chamame chamame.mid
+  uvx --with mido python musica/otros.py chacarera chacarera.mid
   uvx --with mido python musica/otros.py cierre cierre.mid
-Nivel parejo con el tango (-19 dB medio): GANANCIA=19.5 para el chamamé, 17.5 para el cierre, 20 el resto.
-Después, igual que el tango: FluidSynth con GeneralUser GS y el gramófono de musica/render.sh.
+La grabación del disco la arma musica/disco.py.
 
 Milonga del padrón: milonga ciudadana en la menor, 3-3-2 en el bajo y la guitarra, bandoneón al frente,
 a 138, más rápida que el tango; guitarra rasgueada que alterna 3-3-2 y habanera, corte al final de cada frase con el bajo que arrastra a la siguiente,
@@ -16,22 +16,39 @@ parte B en mi menor y la campanita de la máquina de escribir cada ocho compases
 Chamamé de la crecida: en la mayor a 116, acordeón en terceras con mordentes, rasguido de 6/8 con el chas antes
 del bajo y hemiola de 3/4 al cierre de cada frase larga,
 guitarra rasgueando en el medio y parte B en re; sin percusión, salvo la campanita del final.
+Chacarera del escrutinio: chacarera en sol, 6/8, violín al frente, guitarra y bombo. La primera
+vuelta pregunta, la segunda contesta, el medio deja el rasguido y el final vuelve con zapateo.
 Cierre de edición: la redacción a la hora de cerrar. La máquina se acelera sobre un redoble de timbal y pasan
-el tango, la milonga, el vals y el chamamé encadenados como en un popurrí de orquesta típica: cada uno termina en
-la dominante del que sigue (mi 7, re 7, mi 7, la 7) mientras el tempo acelera o frena hacia el nuevo. El tango
-vuelve lento y grandioso con cuerdas, coro y timbales hasta el chan-chán final.
+el tango, la milonga, el vals, el chamamé, la zamba y la chacarera. Cada uno termina en la dominante
+del que sigue mientras el tempo se acomoda. El tango vuelve lento con cuerdas y timbales hasta el chan-chán.
+Fuga de redacción: fuga a tres voces en re menor (violín, bandoneón y piano). El sujeto es la cabeza
+del tango; la respuesta es real, a la quinta. Episodio por quintas descendentes con arpegios de vals,
+entradas en fa mayor y en sol menor (con cadencia frigia), pedal de dominante, sujeto en re y final
+con tercera de picardía.
 """
 
+import json
+import os
 import random
 import sys
+from pathlib import Path
 
 import mido
 
 random.seed(1946)
 TPQ = 480
 S = TPQ // 4
-BANDO, VIOLIN, PIANO, BAJO, TIMBRE, GUITARRA, ACORDEON, CUERDAS, CORO, PERC, TIMBAL = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
-PROGRAMAS = {BANDO: 23, VIOLIN: 40, PIANO: 0, BAJO: 32, TIMBRE: 112, GUITARRA: 24, ACORDEON: 21, CUERDAS: 48, CORO: 52, TIMBAL: 47}
+BANDO, VIOLIN, PIANO, BAJO, TIMBRE, GUITARRA, ACORDEON, CUERDAS, CORO, PERC, TIMBAL, QUENA = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11
+PROGRAMAS = {BANDO: 23, VIOLIN: 40, PIANO: 0, BAJO: 32, TIMBRE: 112, GUITARRA: 24, ACORDEON: 21, CUERDAS: 48, CORO: 52, TIMBAL: 47, QUENA: 75}
+NOMBRES = {BANDO: "Bandoneón", VIOLIN: "Violín", PIANO: "Piano", BAJO: "Contrabajo", TIMBRE: "Timbre", GUITARRA: "Guitarra",
+           ACORDEON: "Acordeón", CUERDAS: "Cuerdas", CORO: "Coro", PERC: "Percusión", TIMBAL: "Timbales", QUENA: "Quena"}
+
+# PARTITURA=1 escribe las mismas notas sin interpretación: sin desfasajes al azar, con la duración escrita
+# y sin adornos. El azar se consume igual, así que la música es la misma que la del disco.
+PARTITURA = os.environ.get("PARTITURA") == "1"
+if PARTITURA:
+    _azar = random.randint
+    random.randint = lambda a, b: (_azar(a, b), 0)[1]
 
 eventos = []
 
@@ -45,9 +62,10 @@ def nota(canal, n, t, dur, vel):
 def melodia(canal, compases, t0, compas, vel, octava=0, legato=0.85):
     for i, c in enumerate(compases):
         for n, ini, dur in c:
-            acento = 10 if ini == 0 else 0
-            nota(canal, n + 12 * octava, t0 + i * compas + ini * S + random.randint(-5, 5),
-                 int(dur * S * legato), vel + acento + random.randint(-5, 5))
+            acento = (8 if ini == 0 else 0) + (0, 3, 5, -3)[i % 4]
+            atraso = 0 if PARTITURA else 13 if canal == VIOLIN else -6 if canal == BANDO else 0
+            nota(canal, n + 12 * octava, t0 + i * compas + ini * S + atraso + random.randint(-7, 7),
+                 int(dur * S * (1 if PARTITURA else legato)), vel + acento + random.randint(-4, 4))
 
 
 def sello(t, vel):
@@ -62,20 +80,49 @@ def tempo(t, bpm):
     eventos.append((t, 0, mido.MetaMessage("set_tempo", tempo=mido.bpm2tempo(bpm))))
 
 
-def guardar(ruta, bpm, fin):
-    mid = mido.MidiFile(ticks_per_beat=TPQ)
-    pista = mido.MidiTrack(); mid.tracks.append(pista)
-    pista.append(mido.MetaMessage("set_tempo", tempo=mido.bpm2tempo(bpm)))
-    for canal, prog in PROGRAMAS.items():
-        pista.append(mido.Message("program_change", channel=canal, program=prog))
-    pista.append(mido.Message("control_change", channel=VIOLIN, control=91, value=70))
-    pista.append(mido.Message("control_change", channel=GUITARRA, control=91, value=40))
-    anterior = 0
-    for tick, _, msg in sorted(eventos, key=lambda e: (e[0], e[1])):
-        pista.append(msg.copy(time=tick - anterior)); anterior = tick
-    pista.append(mido.MetaMessage("end_of_track", time=max(0, fin - anterior)))
+def metro(t, compas, tonalidad):
+    """Compás ("6/8") y armadura ("Dm", "Bb") desde t; van al MIDI y a la partitura."""
+    num, den = map(int, compas.split("/"))
+    eventos.append((t, 0, mido.MetaMessage("time_signature", numerator=num, denominator=den)))
+    eventos.append((t, 0, mido.MetaMessage("key_signature", key=tonalidad)))
+
+
+def escribir(ruta, eventos, bpm, fin, programas=PROGRAMAS, controles=(), hoja=None, nombres=NOMBRES):
+    """MIDI tipo 1: una pista de director (tempo, compás, armadura) y una por instrumento, con su nombre.
+    La hoja (melodía y cifrado de cada sección) queda al lado, en .hoja.json, para el cancionero."""
+    ruta = Path(ruta)
+    mid = mido.MidiFile(type=1, ticks_per_beat=TPQ)
+    propio = any(t == 0 and m.type == "set_tempo" for t, _, m in eventos)  # si el tema fija su tempo, no se repite
+    pistas = {None: [] if propio else [(0, 0, mido.MetaMessage("set_tempo", tempo=mido.bpm2tempo(bpm)))]}
+    for tick, orden, msg in eventos:
+        pistas.setdefault(getattr(msg, "channel", None), []).append((tick, orden, msg))
+    for canal in sorted(pistas, key=lambda c: -1 if c is None else c):
+        pista = mido.MidiTrack(); mid.tracks.append(pista)
+        if canal is not None:
+            pista.append(mido.MetaMessage("track_name", name=nombres[canal]))
+            if canal in programas:
+                pista.append(mido.Message("program_change", channel=canal, program=programas[canal]))
+            for c, control, valor in controles:
+                if c == canal:
+                    pista.append(mido.Message("control_change", channel=canal, control=control, value=valor))
+        anterior = 0
+        for tick, _, msg in sorted(pistas[canal], key=lambda e: (e[0], e[1])):
+            pista.append(msg.copy(time=tick - anterior)); anterior = tick
+        pista.append(mido.MetaMessage("end_of_track", time=max(0, fin - anterior)))
     mid.save(ruta)
+    if hoja:
+        ruta.with_suffix(".hoja.json").write_text(json.dumps(hoja, ensure_ascii=False), encoding="utf-8")
     print(f"{ruta}: {mid.length:.1f} s")
+
+
+def guardar(ruta, bpm, fin, hoja=None):
+    escribir(ruta, eventos, bpm, fin, controles=((VIOLIN, 91, 70), (GUITARRA, 91, 40)), hoja=hoja)
+
+
+def hoja(titulo, compas, tonalidad, bpm, largo, *secciones):
+    """largo: semicorcheas por renglón de la melodía. secciones: (nombre, melodía, cifras por renglón)."""
+    return {"titulo": titulo, "compas": compas, "tonalidad": tonalidad, "tempo": bpm, "largo": largo,
+            "secciones": [{"nombre": n, "compases": m, "cifras": c} for n, m, c in secciones]}
 
 
 # ---------------------------------------------------------------- milonga
@@ -130,20 +177,26 @@ def milonga(ruta=None, t0=None, pivote=None):
                 sello(t, 44)
 
     if t0 is not None:  # solo la parte A, para el cierre; el último compás pasa a la dominante del tema que sigue
+        metro(t0, "2/4", "Am")
         melodia(BANDO, A, t0, C, 86, legato=0.88); base(ARM_A[:-1] + [pivote], t0, piano=True, sellos=True, cortar=False)
         return t0 + 8 * C
     t = 0
+    metro(t, "2/4", "Am")
     base(["Am", "E7"], t); t += 2 * C  # intro: bajo y guitarra solos
     melodia(BANDO, A, t, C, 84, legato=0.88); base(ARM_A, t); t += 8 * C
-    melodia(BANDO, A, t, C, 82, legato=0.88); melodia(VIOLIN, [[(n - 12, i, d)] for c in A for (n, i, d) in c[:1]], t, C, 56, legato=0.98)
+    for i in (0, 4):
+        melodia(BANDO, A[i:i+2], t + i*C, C, 82, legato=.77)
+        melodia(VIOLIN, A[i+2:i+4], t + (i+2)*C, C, 78, legato=.93)
+    melodia(PIANO, [[], [(64, 10, 2), (62, 12, 2), (59, 14, 2)], [], [(57, 9, 2), (62, 12, 3)],
+                    [], [(60, 9, 2), (64, 12, 2), (67, 14, 2)]], t, C, 62)
     base(ARM_A, t, piano=True, sellos=True); t += 8 * C
     melodia(GUITARRA, B, t, C, 92, octava=-1, legato=0.9)
-    for i, ac in enumerate(ARM_B):
-        for n in AC[ac][1]:
-            nota(BANDO, n, t + i * C, 15 * S, 40)
-    base(ARM_B, t, guitarra=False, piano=True); ding(t + 8 * C); t += 8 * C
+    melodia(BANDO, [[], [(67, 8, 3), (71, 11, 3), (74, 14, 2)], [], [(72, 6, 5), (67, 12, 2)],
+                    [], [(69, 8, 3), (65, 11, 3), (62, 14, 2)], [], [(64, 3, 3), (60, 6, 2)]],
+            t, C, 54, legato=.72)
+    base(ARM_B, t, guitarra=False); ding(t + 8 * C); t += 8 * C
     melodia(BANDO, B, t, C, 84, legato=0.88); base(ARM_B, t, piano=True, sellos=True); t += 8 * C
-    melodia(BANDO, A, t, C, 90, legato=0.88); melodia(VIOLIN, A, t, C, 70, octava=-1, legato=0.8)
+    melodia(BANDO, A[:7], t, C, 88, legato=0.82); melodia(VIOLIN, A[4:7], t + 4*C, C, 70, octava=-1, legato=0.8)
     base(ARM_A[:7], t, piano=True, sellos=True); t += 7 * C
     # chan-chán
     for canal, ns in ((PIANO, AC["E7"][1]), (BANDO, [n + 12 for n in AC["E7"][1]]), (GUITARRA, AC["E7"][1])):
@@ -155,7 +208,7 @@ def milonga(ruta=None, t0=None, pivote=None):
             nota(canal, n, t + 6 * S, S, 100)
     nota(BAJO, 45, t + 6 * S, S, 110); sello(t + 6 * S, 100)
     t += C
-    guardar(ruta, 138, t)
+    guardar(ruta, 138, t, hoja("Milonga del padrón", "2/4", "Am", 138, 16, ("A", A, ARM_A), ("B", B, ARM_B)))
 
 
 # ---------------------------------------------------------------- vals
@@ -203,26 +256,29 @@ def vals(ruta=None, t0=None, pivote=None):
                 ding(t + C)
 
     if t0 is not None:
+        metro(t0, "3/4", "G")
         melodia(VIOLIN, A, t0, C, 82, legato=0.97); melodia(BANDO, A, t0, C, 66, octava=-1, legato=0.8)
         base(ARM_A[:-1] + [pivote], t0, piano=True, rotativa=True, enlaza=True)
         return t0 + 16 * C
     t = 0
+    metro(t, "3/4", "G")
     base(["G", "G", "D7", "D7"], t); t += 4 * C
     melodia(BANDO, A, t, C, 82, legato=0.8); base(ARM_A, t); t += 16 * C
-    melodia(VIOLIN, A, t, C, 78, legato=0.97); base(ARM_A, t, piano=True, rotativa=True); t += 16 * C
+    melodia(VIOLIN, A, t, C, 78, legato=0.97)
+    melodia(BANDO, [[], [], [(74, 8, 4)], [], [], [], [(79, 8, 4)], []], t, C, 48, octava=-1, legato=.9)
+    base(ARM_A, t, piano=True, rotativa=True); t += 16 * C
     melodia(VIOLIN, B, t, C, 80, legato=0.97)
-    for i, ac in enumerate(ARM_B):
-        for n in AC[ac][1]:
-            nota(BANDO, n, t + i * C, 11 * S, 38)
+    melodia(BANDO, [[(64, 0, 8)], [], [(66, 0, 10)], [], [], [(67, 4, 8)], [], []], t, C, 46, legato=.92)
     base(ARM_B, t, piano=True); t += 16 * C
-    melodia(BANDO, A[:15], t, C, 86, legato=0.8); melodia(VIOLIN, A[:15], t, C, 70, octava=1, legato=0.95)
+    melodia(BANDO, A[:8], t, C, 84, legato=0.8)
+    melodia(VIOLIN, A[8:15], t + 8*C, C, 76, legato=0.95)
     base(ARM_A[:15], t, piano=True); t += 15 * C
     for canal, ns in ((PIANO, AC["G"][1]), (BANDO, [n + 12 for n in AC["G"][1]]), (GUITARRA, AC["G"][1]), (VIOLIN, [79])):
         for n in ns:
             nota(canal, n, t, 8 * S, 96)
     nota(BAJO, 31, t, 8 * S, 104); ding(t + 6 * S)
     t += 2 * C
-    guardar(ruta, 176, t)
+    guardar(ruta, 176, t, hoja("Vals de la imprenta", "3/4", "G", 176, 12, ("A", A, ARM_A), ("B", B, ARM_B)))
 
 
 # ---------------------------------------------------------------- chamamé
@@ -270,6 +326,8 @@ def chamame(ruta=None, t0=None, pivote=None):
 
     def mordentes(compases, t0, vel):
         """El acordeón chamamecero adorna las notas largas con la vecina de arriba, al pasar."""
+        if PARTITURA:
+            return
         for i, c in enumerate(compases):
             for n, ini, d in c:
                 if d >= 6:
@@ -277,24 +335,140 @@ def chamame(ruta=None, t0=None, pivote=None):
                     nota(ACORDEON, arriba, t0 + i * C + ini * S - 50, 40, vel)
 
     if t0 is not None:
+        metro(t0, "6/8", "A")
         melodia(ACORDEON, A, t0, C, 86, legato=0.9); melodia(ACORDEON, terceras(A), t0, C, 72, legato=0.9); mordentes(A, t0, 66)
         base(ARM_A[:-1] + [pivote], t0)
         return t0 + 16 * C
     t = 0
+    metro(t, "6/8", "A")
     base(["A", "A", "E7", "A"], t); t += 4 * C
     melodia(ACORDEON, A, t, C, 84, legato=0.9); melodia(ACORDEON, terceras(A), t, C, 70, legato=0.9); mordentes(A, t, 64)
     base(ARM_A, t); t += 16 * C
     melodia(ACORDEON, B, t, C, 82, legato=0.92); melodia(GUITARRA, B, t, C, 58, octava=-1, legato=0.7)
     base(ARM_B, t, guitarra=False); t += 16 * C
-    melodia(ACORDEON, A[:15], t, C, 90, legato=0.9); melodia(ACORDEON, terceras(A[:15]), t, C, 76, legato=0.9); mordentes(A[:15], t, 70)
-    melodia(VIOLIN, A[:15], t, C, 54, octava=-1, legato=0.97)
+    melodia(ACORDEON, A[:15], t, C, 90, legato=0.9); melodia(ACORDEON, terceras(A[:8]), t, C, 72, legato=0.9); mordentes(A[:15], t, 70)
+    melodia(VIOLIN, A[8:15], t + 8*C, C, 58, octava=-1, legato=0.97)
     base(ARM_A[:15], t); t += 15 * C
     for canal, ns in ((ACORDEON, [n + 12 for n in AC["A"][1]]), (GUITARRA, AC["A"][1])):
         for n in ns:
             nota(canal, n, t, 8 * S, 100)
     nota(BAJO, 33, t, 8 * S, 106); ding(t + 6 * S)
     t += 2 * C
-    guardar(ruta, 116, t)
+    guardar(ruta, 116, t, hoja("Chamamé de la crecida", "6/8", "A", 116, 12, ("A", A, ARM_A), ("B", B, ARM_B)))
+
+
+# ---------------------------------------------------------------- zamba (solo para el cierre; el disco sale de zamba.py)
+def zamba(t0, pivote):
+    C = 12 * S  # 6/8
+    AC = {"Dm": (38, [50, 57, 62, 65]), "Gm": (43, [50, 58, 62, 67]), "A7": (45, [52, 55, 61, 64]),
+          "C7": (48, [52, 58, 60, 67]), "F": (41, [53, 57, 60, 65]), "D7": (38, [54, 57, 60, 66]),
+          "Bb": (46, [53, 58, 62, 65])}
+    ARM = ["Dm", "Gm", "Dm", "A7", "Dm", "C7", "F", "A7", "Dm", "D7", "Gm", "C7", "F", "Gm", "A7", "Dm"]
+    A = [[(69, 0, 4), (65, 4, 2), (64, 6, 1), (65, 7, 3), (69, 10, 2)],
+         [(70, 0, 6), (67, 6, 4), (64, 10, 2)],
+         [(65, 0, 3), (67, 3, 1), (69, 4, 4), (72, 8, 4)],
+         [(73, 0, 4), (76, 4, 2), (69, 6, 4), (67, 10, 2)],
+         [(65, 0, 4), (64, 4, 2), (62, 6, 6)],
+         [(66, 6, 2), (69, 8, 2), (72, 10, 2)],
+         [(70, 0, 4), (69, 4, 2), (67, 6, 4), (74, 10, 2)],
+         [(76, 0, 2), (74, 2, 2), (72, 4, 4), (70, 8, 4)],
+         [(69, 0, 8), (72, 10, 2)],
+         [(70, 0, 3), (69, 3, 1), (67, 4, 2), (62, 6, 4), (65, 10, 2)],
+         [(64, 0, 4), (67, 4, 2), (61, 6, 6)],
+         [(62, 0, 8)],
+         [(74, 0, 6), (77, 6, 4), (74, 10, 2)],
+         [(76, 0, 4), (72, 4, 2), (70, 6, 4), (67, 10, 2)],
+         [(69, 0, 2), (72, 2, 4), (77, 6, 6)],
+         [(74, 0, 8)]]
+
+    def base(arm, t0, corte=False):
+        for i, ac in enumerate(arm):
+            t, (bajo, notas) = t0 + i * C, AC[ac]
+            nota(BAJO, bajo, t, 5 * S, 88)
+            nota(GUITARRA, notas[0], t + 2 * S, 2 * S, 54)
+            for j, n in enumerate(notas[1:]):
+                nota(GUITARRA, n, t + 4 * S + j * 8, 3 * S, 62)
+            nota(PERC, 36, t, S, 78)
+            nota(PERC, 37, t + 4 * S, S, 52)
+            nota(PERC, 36, t + 8 * S, S, 86)
+            if corte and i == len(arm) - 1:
+                break
+
+    metro(t0, "6/8", "Dm")
+    melodia(QUENA, A[:7] + [[(69, 0, 4), (67, 4, 2), (64, 6, 4), (61, 10, 2)]], t0, C, 78, legato=.92)
+    base(ARM[:7] + [pivote], t0)
+    return t0 + 8 * C
+
+
+# ---------------------------------------------------------------- chacarera
+def chacarera(ruta=None, t0=None, pivote=None):
+    C = 12 * S  # 6/8
+    AC = {"G": (43, [55, 59, 62]), "D7": (38, [54, 57, 60, 66]), "C": (36, [55, 60, 64]),
+          "Em": (40, [55, 59, 64]), "B7": (35, [54, 59, 63, 66]), "Am": (45, [57, 60, 64]),
+          "A7": (45, [55, 61, 64])}
+    ARM_A = ["G", "G", "D7", "D7", "C", "D7", "G", "G"]
+    ARM_B = ["Em", "B7", "Em", "D7", "C", "G", "D7", "G"]
+    A = [[(71, 0, 2), (74, 2, 2), (79, 4, 4), (78, 8, 2), (79, 10, 2)],
+         [(76, 0, 4), (74, 4, 2), (71, 6, 6)],
+         [(69, 0, 2), (73, 2, 2), (78, 4, 4), (76, 8, 2), (74, 10, 2)],
+         [(73, 0, 6), (69, 6, 4), (66, 10, 2)],
+         [(72, 0, 2), (76, 2, 2), (79, 4, 4), (76, 8, 4)],
+         [(74, 0, 2), (78, 2, 2), (81, 4, 2), (78, 6, 2), (74, 8, 4)],
+         [(71, 0, 4), (74, 4, 2), (79, 6, 6)],
+         [(79, 0, 8)]]
+    B = [[(76, 0, 4), (79, 4, 2), (83, 6, 6)],
+         [(81, 0, 2), (78, 2, 2), (75, 4, 4), (78, 8, 4)],
+         [(79, 0, 6), (76, 6, 4), (71, 10, 2)],
+         [(74, 0, 4), (78, 4, 2), (81, 6, 6)],
+         [(79, 0, 2), (76, 2, 2), (72, 4, 4), (76, 8, 4)],
+         [(74, 0, 4), (71, 4, 2), (67, 6, 6)],
+         [(69, 0, 2), (73, 2, 2), (78, 4, 4), (81, 8, 2), (78, 10, 2)],
+         [(79, 0, 6), (74, 6, 2), (71, 8, 4)]]
+
+    def zapateo(t, vel=70):
+        nota(PERC, 37, t + 2 * S, S, vel)
+        nota(PERC, 39, t + 6 * S, S, vel - 8)
+        nota(PERC, 37, t + 10 * S, S, vel + 6)
+
+    def base(arm, t0, bombo=True, guitarra=True):
+        for i, ac in enumerate(arm):
+            t, (raiz, notas) = t0 + i * C, AC[ac]
+            nota(BAJO, raiz, t, 4 * S, 92)
+            nota(BAJO, raiz + 7 if raiz < 42 else raiz - 5, t + 6 * S, 4 * S, 80)
+            if guitarra:
+                for g, v in ((2, 48), (4, 70), (8, 46), (10, 74)):
+                    for k, n in enumerate(notas):
+                        nota(GUITARRA, n, t + g * S + k * 7, S if v > 68 else 2 * S, v)
+            if bombo:
+                nota(PERC, 36, t, S, 84)
+                nota(PERC, 36, t + 6 * S, S, 72)
+                zapateo(t, 58 if i % 2 else 66)
+
+    if t0 is not None:
+        metro(t0, "6/8", "G")
+        melodia(VIOLIN, A, t0, C, 86, legato=.78)
+        base(ARM_A[:-1] + [pivote], t0)
+        return t0 + 8 * C
+    t = 0
+    metro(t, "6/8", "G")
+    base(["G", "D7", "G", "G"], t); t += 4 * C
+    melodia(VIOLIN, A, t, C, 84, legato=.78); base(ARM_A, t); t += 8 * C
+    melodia(VIOLIN, A, t, C, 80, legato=.8)
+    melodia(GUITARRA, [[], [(62, 8, 2), (66, 10, 2)], [], [(64, 6, 2), (62, 8, 4)],
+                       [], [(67, 8, 2), (71, 10, 2)], [], [(74, 4, 4)]], t, C, 70, legato=.7)
+    base(ARM_A, t); t += 8 * C
+    melodia(GUITARRA, B, t, C, 88, legato=.82)
+    melodia(VIOLIN, [[], [(71, 8, 4)], [], [(69, 8, 4)], [], [(67, 6, 4)], [], [(74, 0, 6)]], t, C, 60, legato=.9)
+    base(ARM_B, t, guitarra=False); t += 8 * C
+    melodia(VIOLIN, A[:7], t, C, 90, legato=.76)
+    melodia(GUITARRA, A[:7], t, C, 58, octava=-1, legato=.7)
+    base(ARM_A[:7], t); t += 7 * C
+    for canal, ns in ((VIOLIN, [79, 83]), (GUITARRA, AC["G"][1])):
+        for n in ns:
+            nota(canal, n, t, 8 * S, 100)
+    nota(BAJO, 31, t, 8 * S, 104); nota(PERC, 36, t, 2 * S, 108); zapateo(t, 80)
+    t += 2 * C
+    guardar(ruta, 168, t, hoja("Chacarera del escrutinio", "6/8", "G", 168, 12, ("A", A, ARM_A), ("B", B, ARM_B)))
 
 
 # ---------------------------------------------------------------- cierre de edición
@@ -346,6 +520,7 @@ def cierre(ruta):
 
     t = 0
     a_tempo(t, 116)
+    metro(t, "4/4", "Dm")
     # 1. la redacción a la hora del cierre: la máquina se acelera y el timbal crece
     maquina(t, 3, 0.15, 0.95)
     redoble(t + 2 * C, C, 38, 30, 96)
@@ -362,9 +537,14 @@ def cierre(ruta):
     pulsos.append((segundos(t), 3 * 60 / 176))
     t_ini = t; t = vals(t0=t, pivote="E7"); rampa(t - (t - t_ini) // 16, (t - t_ini) // 16, 176, 116)
     pulsos.append((segundos(t), 1.5 * 60 / 116))
-    t_ini = t; t = chamame(t0=t, pivote="A7"); rampa(t - (t - t_ini) // 16, (t - t_ini) // 16, 116, 92)
+    t_ini = t; t = chamame(t0=t, pivote="A7"); rampa(t - (t - t_ini) // 16, (t - t_ini) // 16, 116, 90)
+    pulsos.append((segundos(t), 2 * 60 / 90))
+    t_ini = t; t = zamba(t, "D7"); rampa(t - (t - t_ini) // 8, (t - t_ini) // 8, 90, 168)
+    pulsos.append((segundos(t), 1.5 * 60 / 168))
+    t_ini = t; t = chacarera(t0=t, pivote="A7"); rampa(t - (t - t_ini) // 8, (t - t_ini) // 8, 168, 92)
     pulsos.append((segundos(t), 2 * 60 / 92))
-    # 6. crecida: dominante de re con trémolo de cuerdas y redoble que sube
+    metro(t, "4/4", "Dm")
+    # 8. crecida: dominante de re con trémolo de cuerdas y redoble que sube
     for n in (45, 57, 61, 64, 67):
         for k in range(32):
             nota(CUERDAS, n, t + k * S, S, 40 + k * 2)
@@ -410,5 +590,93 @@ def cierre(ruta):
     print("pulsos:", ", ".join(f"[{a:.2f}, {b:.3f}]" for a, b in pulsos))
 
 
+# ---------------------------------------------------------------- fuga de redacción
+# Tres voces, una por pentagrama: violín (soprano), bandoneón (contralto) y piano (bajo).
+# Por compás de 4/4, (nota, inicio, duración) en semicorcheas; la duración puede pasar al compás siguiente.
+FUGA = {
+    BANDO: [
+        [(62, 0, 3), (65, 3, 1), (69, 4, 4), (67, 8, 2), (65, 10, 2), (64, 12, 2), (62, 14, 2)],  # sujeto
+        [(61, 0, 4), (62, 4, 2), (64, 6, 2), (65, 8, 2), (64, 10, 2), (62, 12, 4)],
+        [(60, 0, 4), (67, 4, 4), (65, 8, 2), (64, 10, 2), (62, 12, 2), (60, 14, 2)],  # contrasujeto
+        [(59, 0, 2), (64, 2, 2), (60, 4, 4), (64, 8, 2), (62, 10, 2), (60, 12, 4)],
+        [(65, 0, 4), (62, 4, 2), (65, 6, 2), (64, 8, 2), (73, 10, 6)],  # codetta
+        [(69, 0, 4), (65, 4, 4), (62, 8, 4), (61, 12, 2), (62, 14, 2)],
+        [(69, 0, 16)],
+        [(65, 0, 2), (69, 2, 2), (74, 4, 2), (77, 6, 2), (70, 8, 2), (74, 10, 2), (79, 12, 2), (74, 14, 2)],  # episodio: arpegios de vals
+        [(64, 0, 2), (67, 2, 2), (72, 4, 2), (67, 6, 2), (69, 8, 2), (72, 10, 2), (77, 12, 2), (72, 14, 2)],
+        [(69, 0, 4), (76, 4, 4), (74, 8, 2), (72, 10, 2), (70, 12, 2), (69, 14, 2)],  # contrasujeto en fa
+        [(67, 0, 2), (72, 2, 2), (69, 4, 4), (72, 8, 2), (70, 10, 2), (69, 12, 4)],
+        [(69, 0, 8), (74, 8, 8)],
+        [(72, 0, 8), (69, 8, 8)],
+        [(70, 0, 4), (77, 4, 4), (75, 8, 2), (74, 10, 2), (72, 12, 2), (70, 14, 2)],  # contrasujeto en sol menor
+        [(69, 0, 2), (74, 2, 2), (70, 4, 4), (74, 8, 2), (72, 10, 2), (70, 12, 4)],
+        [(67, 0, 8), (59, 8, 8)],
+        [(61, 0, 8), (64, 8, 8)],
+        [(65, 0, 4), (72, 4, 4), (70, 8, 2), (69, 10, 2), (67, 12, 2), (65, 14, 2)],  # contrasujeto en re
+        [(64, 0, 2), (69, 2, 2), (65, 4, 4), (69, 8, 2), (67, 10, 2), (65, 12, 4)],
+        [(67, 0, 8), (64, 8, 8)],
+        [(66, 0, 16), (69, 0, 16)],
+    ],
+    VIOLIN: [
+        [], [],
+        [(69, 0, 3), (72, 3, 1), (76, 4, 4), (74, 8, 2), (72, 10, 2), (71, 12, 2), (69, 14, 2)],  # respuesta
+        [(68, 0, 4), (69, 4, 2), (71, 6, 2), (72, 8, 2), (71, 10, 2), (69, 12, 4)],
+        [(74, 0, 2), (76, 2, 2), (77, 4, 2), (74, 6, 2), (73, 8, 2), (76, 10, 2), (81, 12, 2), (79, 14, 2)],
+        [(77, 0, 4), (84, 4, 4), (82, 8, 2), (81, 10, 2), (79, 12, 2), (77, 14, 2)],  # contrasujeto arriba
+        [(76, 0, 2), (81, 2, 2), (77, 4, 4), (81, 8, 2), (79, 10, 2), (77, 12, 4)],
+        [(81, 0, 8), (82, 8, 16)],  # retardos sobre las quintas
+        [(81, 8, 8)],
+        [(77, 0, 3), (81, 3, 1), (84, 4, 4), (82, 8, 2), (81, 10, 2), (79, 12, 2), (77, 14, 2)],  # sujeto en fa
+        [(76, 0, 4), (77, 4, 2), (79, 6, 2), (81, 8, 2), (79, 10, 2), (77, 12, 4)],
+        [(77, 0, 16)],
+        [(79, 0, 8), (78, 8, 8)],  # cadencia frigia hacia sol menor
+        [(79, 0, 3), (82, 3, 1), (86, 4, 4), (84, 8, 2), (82, 10, 2), (81, 12, 2), (79, 14, 2)],  # sujeto en sol menor
+        [(78, 0, 4), (79, 4, 2), (81, 6, 2), (82, 8, 2), (81, 10, 2), (79, 12, 4)],
+        [(74, 0, 2), (79, 2, 2), (82, 4, 2), (79, 6, 2), (77, 8, 2), (74, 10, 2), (71, 12, 2), (74, 14, 2)],
+        [(73, 0, 2), (76, 2, 2), (79, 4, 2), (76, 6, 2), (76, 8, 2), (74, 10, 2), (73, 12, 4)],
+        [(74, 0, 3), (77, 3, 1), (81, 4, 4), (79, 8, 2), (77, 10, 2), (76, 12, 2), (74, 14, 2)],  # sujeto en re
+        [(73, 0, 4), (74, 4, 2), (76, 6, 2), (77, 8, 2), (76, 10, 2), (74, 12, 4)],
+        [(74, 0, 8), (73, 8, 8)],
+        [(74, 0, 16)],
+    ],
+    PIANO: [
+        [], [], [], [], [],
+        [(50, 0, 3), (53, 3, 1), (57, 4, 4), (55, 8, 2), (53, 10, 2), (52, 12, 2), (50, 14, 2)],  # sujeto en el bajo
+        [(49, 0, 4), (50, 4, 2), (52, 6, 2), (53, 8, 2), (52, 10, 2), (50, 12, 4)],
+        [(50, 0, 8), (55, 8, 8)],
+        [(48, 0, 8), (53, 8, 8)],
+        [(53, 0, 4), (48, 4, 4), (43, 8, 4), (48, 12, 4)],
+        [(48, 0, 4), (53, 4, 8), (50, 12, 4)],
+        [(50, 0, 2), (52, 2, 2), (53, 4, 2), (50, 6, 2), (46, 8, 2), (48, 10, 2), (50, 12, 2), (46, 14, 2)],
+        [(51, 0, 2), (53, 2, 2), (55, 4, 2), (51, 6, 2), (50, 8, 2), (52, 10, 2), (54, 12, 2), (50, 14, 2)],
+        [(43, 0, 4), (46, 4, 4), (48, 8, 4), (50, 12, 4)],
+        [(50, 0, 4), (43, 4, 4), (50, 8, 4), (43, 12, 4)],
+        [(46, 0, 8), (47, 8, 8)],
+        [(45, 0, 16)],  # pedal de dominante
+        [(50, 0, 4), (53, 4, 4), (55, 8, 4), (57, 12, 4)],
+        [(45, 0, 4), (50, 4, 12)],
+        [(46, 0, 8), (45, 8, 8)],
+        [(38, 0, 16), (50, 0, 16)],
+    ],
+}
+ENTRADAS = {(BANDO, 0), (VIOLIN, 2), (PIANO, 5), (VIOLIN, 9), (VIOLIN, 13), (VIOLIN, 17)}  # (voz, compás) del sujeto
+
+
+def fuga(ruta):
+    """Fuga a tres voces en re menor, para después del cierre."""
+    C = 16 * S
+    for canal, compases in FUGA.items():
+        for i, compas in enumerate(compases):
+            sujeto = any((canal, k) in ENTRADAS for k in (i, i - 1))
+            for n, ini, dur in compas:
+                vel = (84 if sujeto else 66) + (6 if ini % 4 == 0 else 0)
+                nota(canal, n, i * C + ini * S + random.randint(-4, 4), int(dur * S * (1 if PARTITURA else .94)), vel + random.randint(-3, 3))
+    metro(0, "4/4", "Dm")
+    tempo(19 * C, 68); tempo(19 * C + C // 2, 60); tempo(20 * C, 52)  # se ensancha antes del acorde final
+    t = len(FUGA[BANDO]) * C
+    escribir(ruta, eventos, 76, t, programas={BANDO: 23, VIOLIN: 40, PIANO: 0}, controles=((VIOLIN, 91, 60), (BANDO, 91, 40)))
+
+
 if __name__ == "__main__":
-    {"milonga": milonga, "vals": vals, "chamame": chamame, "cierre": cierre}[sys.argv[1]](sys.argv[2])
+    {"milonga": milonga, "vals": vals, "chamame": chamame,
+     "chacarera": chacarera, "cierre": cierre, "fuga": fuga}[sys.argv[1]](sys.argv[2])

@@ -1,11 +1,13 @@
 """Zamba de los parajes. Composición y síntesis originales, sin muestras ni banco MIDI.
 
 Desde la raíz: uv run --no-project --with numpy==2.5.5 --with lameenc==1.9.0 musica/zamba.py
+Con --midi RUTA (y --with mido) no sintetiza: escribe las mismas notas como MIDI y la hoja para el cancionero.
 Re menor, 6/8 a 60 negras con puntillo. Introducción, dos coplas de doce compases
 y estribillo en el relativo mayor, con vuelta a re menor y remate. En la segunda
 copla el requinto le toma la voz a la quena, que contesta en los silencios.
 """
 
+import sys
 from pathlib import Path
 
 import lameenc
@@ -31,6 +33,8 @@ ESTRIBILLO = "Bb C7 F D7 Gm C7 F Bb Gm A7 A7 Dm".split()
 ARMONIA = INTRO + COPLA + COPLA + ESTRIBILLO + ["A7", "Dm"]
 DURACION = len(ARMONIA) * COMPAS + 1
 mezcla = np.zeros(HZ * DURACION)
+REGISTRO = [] if "--midi" in sys.argv else None  # (parte, nota, inicio, duración, volumen) en segundos
+parte = "guitarra"
 
 # (nota, corcheas); 0 deja respirar la frase. Cada renglón ocupa un compás.
 A = [
@@ -70,6 +74,8 @@ def sumar(inicio, sonido, volumen):
 
 def cuerda(inicio, nota, dur, volumen):
     """Punteo de nylon: posición del dedo, parciales algo inarmónicos y apagado."""
+    if REGISTRO is not None:
+        return REGISTRO.append((parte, nota, inicio, dur, volumen))
     t = np.arange(round((dur + .06) * HZ)) / HZ
     f = 440 * 2 ** ((nota - 69 + AZAR.uniform(-.025, .025)) / 12)
     fase = TAU * f * (t - .00016 * np.exp(-40 * t))
@@ -84,6 +90,8 @@ def cuerda(inicio, nota, dur, volumen):
 
 
 def quena(inicio, nota, dur, volumen):
+    if REGISTRO is not None:
+        return REGISTRO.append(("quena", nota, inicio, dur, volumen))
     t = np.arange(round((dur + .08) * HZ)) / HZ
     f = 440 * 2 ** ((nota - 69) / 12)
     vibrato = np.sin(TAU * AZAR.uniform(4.6, 5.2) * t) * np.minimum(t * 3, 1)
@@ -96,6 +104,8 @@ def quena(inicio, nota, dur, volumen):
 
 
 def bombo(inicio, volumen, aro=False):
+    if REGISTRO is not None:
+        return REGISTRO.append(("bombo", 37 if aro else 36, inicio, .15, volumen))
     t = np.arange(round(.65 * HZ)) / HZ
     f = (540 if aro else 88) * AZAR.uniform(.98, 1.02)
     fase = TAU * f * (t - .004 * np.exp(-40 * t))
@@ -106,6 +116,8 @@ def bombo(inicio, volumen, aro=False):
 
 
 def base():
+    global parte
+    parte = "guitarra"
     for i, acorde in enumerate(ARMONIA):
         t, (bajo, notas) = i * COMPAS, ACORDES[acorde]
         fuerza = .84 if i < 4 else 1.09 if 28 <= i < 40 else 1
@@ -131,6 +143,8 @@ def base():
 
 
 def canto(compas, frase, instrumento, volumen):
+    global parte
+    parte = "requinto"
     for i, notas in enumerate(frase):
         g = 0
         for nota, largo in notas:
@@ -142,7 +156,7 @@ def canto(compas, frase, instrumento, volumen):
 
 
 def grabar():
-    # Sala corta, gramófono mono y un poco de ruido de surco, como en render.sh.
+    # Sala corta, gramófono mono y un poco de ruido de surco; disco.py después la nivela con los demás.
     t = np.arange(HZ) / HZ
     sala = AZAR.normal(size=HZ) * np.exp(-7 * t) * .003
     sala[:900] = 0
@@ -164,6 +178,33 @@ def grabar():
     print(f"{salida}: {DURACION} s, compás {COMPAS} s, guiños {28 * COMPAS} y {41 * COMPAS} s")
 
 
+def midi(ruta):
+    """Las notas registradas, a 90 negras (un compás de 6/8 dura dos segundos)."""
+    import mido
+    from otros import escribir, hoja
+    canales = {"guitarra": 5, "requinto": 6, "quena": 11, "bombo": 9}
+    tick = lambda s: round(s * 1.5 * 480)
+    eventos = [(0, 0, mido.MetaMessage("time_signature", numerator=6, denominator=8)),
+               (0, 0, mido.MetaMessage("key_signature", key="Dm"))]
+    for p, n, ini, dur, vol in REGISTRO:
+        c, t = canales[p], tick(ini)
+        eventos.append((t, 1, mido.Message("note_on", channel=c, note=n, velocity=max(1, min(127, round(vol * 110))))))
+        eventos.append((t + max(1, tick(dur)), 0, mido.Message("note_off", channel=c, note=n)))
+    def renglones(frase):  # (nota, corcheas) por compás -> (nota, inicio, duración) en semicorcheas
+        salida = []
+        for compas in frase:
+            g, r = 0, []
+            for n, largo in compas:
+                if n:
+                    r.append((n, round(g * 2), round(largo * 2)))
+                g += largo
+            salida.append(r)
+        return salida
+    escribir(ruta, eventos, 90, tick(DURACION), programas={5: 24, 6: 24, 11: 75},
+             nombres={5: "Guitarra", 6: "Requinto", 11: "Quena", 9: "Bombo legüero"},
+             hoja=hoja("Zamba de los parajes", "6/8", "Dm", 90, 12, ("Copla", renglones(A), COPLA), ("Estribillo", renglones(B), ESTRIBILLO)))
+
+
 if __name__ == "__main__":
     base()
     canto(0, [[(69, 3), (74, 2), (72, 1)], [(70, 2), (67, 2), (62, 2)],
@@ -174,10 +215,16 @@ if __name__ == "__main__":
     segunda[8] = [(69, 2), (65, 1), (69, 1), (70, 1), (72, 1)]
     canto(16, segunda, cuerda, 1.02)
     canto(15, [[(0, 4), (65, 1), (69, 1)]], quena, .27)
+    canto(19, [[(0, 3), (72, 1), (74, 1), (72, 1)]], quena, .24)
     canto(21, [[(0, 1), (74, 1), (72, 1), (0, 3)]], quena, .27)
+    canto(25, [[(0, 4), (67, 1), (70, 1)]], quena, .23)
     canto(27, [[(0, 4), (69, 1), (72, 1)]], quena, .27)
-    canto(28, B, quena, .36)
-    canto(28, B, cuerda, .43)
+    canto(28, B, quena, .34)
+    canto(28, [[(n, d) if j % 2 == 0 else (0, d) for n, d in c] for j, c in enumerate(B)], cuerda, .38)
+    canto(32, B[4:8], cuerda, .46)
     canto(40, [[(69, 2), (67, 1), (64, 2), (61, 1)], [(62, 6)]], quena, .31)
     cuerda(41 * COMPAS, 74, 2, .78)
-    grabar()
+    if REGISTRO is None:
+        grabar()
+    else:
+        midi(sys.argv[sys.argv.index("--midi") + 1])

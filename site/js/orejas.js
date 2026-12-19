@@ -104,6 +104,14 @@
       <g stroke-width=".5">${trama(54.75, 47, 54.75, 81, 7, 2.75, 0)}</g>
       <g stroke-width=".8">${botones(78, 54, 2, 4, 4, 6, 1)}</g>
       <path d="M2 92q6-3 12 0t12 0 12 0 12 0 12 0 12 0 12 0 12 0M2 100q6-3 12 0t12 0 12 0 12 0 12 0 12 0 12 0 12 0M8 108q6-3 12 0t12 0 12 0 12 0 12 0 12 0 12 0" stroke-width=".8"/></g>`],
+    chacarera: ["Guitarra y bombo", `<g ${T}>
+      <ellipse cx="34" cy="70" rx="16" ry="20"/>
+      <path d="M34 50V18h8v32M42 22h18"/>
+      <circle cx="34" cy="72" r="4"/>
+      <ellipse cx="70" cy="78" rx="18" ry="8"/>
+      <path d="M52 78v16a18 8 0 0 0 36 0V78"/>
+      <path d="M62 70 86 52M78 72 58 50" stroke-width="2"/>
+      <path d="M8 108h84" stroke-width=".8"/></g>`],
     zamba: ["Bombo legüero", `<g ${T}>
       <ellipse cx="48" cy="42" rx="33" ry="12"/>
       <ellipse cx="48" cy="42" rx="29" ry="9" stroke-width=".7"/>
@@ -113,6 +121,12 @@
       <path d="M28 69h7m3 11h7m10-12h7m7 9h5M5 106h89M18 110h21" stroke-width=".8"/>
       <path d="M40 39 84 8m-25 36L27 7" stroke-width="3"/>
       <circle cx="39" cy="40" r="4" fill="var(--rojo)" stroke="var(--rojo)"/></g>`],
+    fuga: ["Tres voces, un tema", `<g ${T}>
+      <path d="M12 28h76M12 52h76M12 76h76"/>
+      <path d="M20 28v-10M36 52v12M52 76v-14M68 28v10"/>
+      <circle cx="20" cy="28" r="3" fill="var(--rojo)" stroke="var(--rojo)"/>
+      <circle cx="36" cy="52" r="3"/><circle cx="52" cy="76" r="3"/><circle cx="68" cy="28" r="3"/>
+      <path d="M8 100h84" stroke-width=".8"/></g>`],
     cierre: ["Redacción, 3 a. m.", `<g ${T}>
       <path d="M84 8a10 10 0 1 0 9 15a8 8 0 1 1-9-15z"/>
       <path d="M12 14h4M14 12v4M66 8h3M67.5 6.5v3" stroke-width=".7"/>
