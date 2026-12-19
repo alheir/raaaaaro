@@ -452,3 +452,10 @@ select, select option { background: var(--papel); color: var(--tinta); }
 .revelar.visto { opacity: 1; transform: none; }
 .cifra, .cifra-chica { font-variant-numeric: tabular-nums; }
 .dock .a-tapa { font: 400 1.7rem/1 "Caslon Display", var(--serif); color: var(--rojo); text-decoration: none; padding-bottom: .25rem; box-sizing: border-box; }
+/* elegir la música: solo una flechita pegada a la pastilla; los nombres aparecen al abrir la lista */
+.elegir-musica { width: 1.1rem; height: 1.6rem; margin-left: -.35rem; padding: 0; border: 0; background: transparent;
+  color: transparent; cursor: inherit; appearance: none; font: .7rem var(--mono);
+  background-image: linear-gradient(45deg, transparent 50%, var(--rojo) 50%), linear-gradient(135deg, var(--rojo) 50%, transparent 50%);
+  background-size: 4px 4px; background-position: 4px 52%, 8px 52%; background-repeat: no-repeat; }
+.elegir-musica:focus-visible { outline: 1px solid var(--rojo); border-radius: 2px; }
+.elegir-musica option { color: var(--tinta); background: var(--papel); }
