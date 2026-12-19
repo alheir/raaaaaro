@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dominios .ar · raaaaaro</title>
+<meta name="description" content="Los dominios .ar que se registran cada día, las palabras que de golpe aparecen en decenas de ellos y a qué hora se registran.">
+<meta property="og:title" content="Lo que se registra en internet argentina · raaaaaro">
+<meta property="og:description" content="Los dominios .ar que se registran cada día, las palabras que de golpe aparecen en decenas de ellos y a qué hora se registran.">
+<meta property="og:image" content="https://raaaaaro.aheir.com.ar/og/dominios.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#f2ece0">
+<link rel="stylesheet" href="/css/diario.css?v=29">
+<script>
+const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
+function cambiarTema() {
+  const noche = document.documentElement.dataset.tema ? document.documentElement.dataset.tema === "noche" : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.tema = noche ? "dia" : "noche";
+  localStorage.setItem("tema", document.documentElement.dataset.tema);
+}
+</script>
+</head>
+<body>
+<header class="cabezal">
+  <div class="fecha"><span><button class="tema" onclick="cambiarTema()" aria-label="Cambiar entre edición de día y de noche">◐</button> Internet</span><span>Dominios .ar</span><span><button class="pastilla" id="musica" aria-pressed="false" aria-label="Tango de redacción (apagado)" title="Música de fondo"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span> Tango</button> <a href="/">← Tapa</a></span></div>
+  <h1><a href="/" aria-label="raaaaaro">raaa<span class="rara">a</span>aro</a></h1>
+</header>
+
+<article class="nota">
+  <header>
+    <p class="volanta">Internet · Dominios .ar · <span class="vivo"><i aria-hidden="true"></i>Se actualiza cada noche</span></p>
+    <h2>Lo que se registra en internet argentina, día por día</h2>
+    <p class="bajada" id="dom-bajada">NIC Argentina publica cada día la lista de dominios .ar dados de alta. En ella aparecen rachas: decenas de dominios con la misma palabra registrados en pocos días.</p>
+  </header>
+
+  <aside>
+    <p><strong>Cómo se mide.</strong> Se toman las palabras separadas por guiones o números en los dominios de los últimos 120 días. Una palabra entra en la lista cuando en la semana aparece en al menos cuatro dominios nuevos y triplica su ritmo de las ocho semanas anteriores.</p>
+    <p><strong>Campañas.</strong> Cuando varias palabras comparten la mayoría de sus dominios, se muestran juntas: suele ser una misma persona o empresa que registra variantes de un nombre.</p>
+    <p><strong>Privacidad.</strong> La lista oficial incluye el nombre y el documento de quien registra cada dominio. Esos datos se descartan al descargarla: aquí solo figuran los dominios, que son públicos, y totales.</p>
+    <p>Fuente: <a href="https://rdlist.nic.ar/rd_list/">NIC Argentina, altas y transferencias diarias</a>. <a href="https://github.com/alheir/raaaaaro/blob/main/pipeline/dominios.py">Cómo se calculó</a>.</p>
+  </aside>
+
+  <section>
+    <h3 id="dom-titulo-semana">La racha de la semana</h3>
+    <div id="dom-semana"></div>
+  </section>
+
+  <section>
+    <h3>Las semanas anteriores</h3>
+    <ul class="arboles" id="dom-anteriores"></ul>
+  </section>
+
+  <section>
+    <h3>Dominios nuevos por día</h3>
+    <div id="dom-dias"></div>
+    <p class="chico" id="dom-dias-nota"></p>
+  </section>
+
+  <section>
+    <h3>A qué hora se registran</h3>
+    <div id="dom-horas"></div>
+    <p class="chico" id="dom-horas-nota"></p>
+  </section>
+</article>
+
+<footer class="pie">
+  <span class="firma" aria-hidden="true">a</span> Hecho por <a href="https://aheir.com.ar">Ale</a> con datos abiertos. Código en <a href="https://github.com/alheir/raaaaaro">GitHub</a>. <a href="/fuentes.html">Fuentes y licencias</a>.
+</footer>
+<script src="/js/dominios.js?v=29"></script>
+<script src="/js/musica.js?v=29"></script>
+<script src="/js/dock.js?v=29"></script>
+</body>
+</html>

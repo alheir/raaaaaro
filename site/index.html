@@ -13,7 +13,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#f2ece0">
-<link rel="stylesheet" href="css/diario.css?v=28">
+<link rel="stylesheet" href="css/diario.css?v=29">
 <script>
 const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
 function cambiarTema() {
@@ -25,7 +25,7 @@ function cambiarTema() {
 </head>
 <body>
 <header class="cabezal">
-  <div class="fecha"><span><button class="tema" onclick="cambiarTema()" aria-label="Cambiar entre edición de día y de noche">◐</button> <span class="ciudad">Buenos Aires,</span> <time id="hora"></time></span><span id="hoy">Año I · N° 7</span><span><button class="pastilla" id="musica" aria-pressed="false" aria-label="Tango de redacción (apagado)" title="Música de fondo"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span> Tango</button> <span class="precio">Precio: gratis</span></span></div>
+  <div class="fecha"><span><button class="tema" onclick="cambiarTema()" aria-label="Cambiar entre edición de día y de noche">◐</button> <span class="ciudad">Buenos Aires,</span> <time id="hora"></time></span><span id="hoy">Año I · N° 8</span><span><button class="pastilla" id="musica" aria-pressed="false" aria-label="Tango de redacción (apagado)" title="Música de fondo"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span> Tango</button> <span class="precio">Precio: gratis</span></span></div>
   <h1><a href="/" aria-label="raaaaaro">raaa<span class="rara">a</span>aro</a></h1>
   <p class="lema">Datos públicos argentinos, leídos con lupa</p>
 </header>
@@ -107,6 +107,13 @@ function cambiarTema() {
     <p>mesas de seis elecciones nacionales comparadas con sus vecinas de circuito. Buscá la tuya.</p>
     <p class="mas">Las notas y el buscador →</p>
   </a>
+  <a class="seccion" href="dominios/">
+    <p class="volanta">Internet · Cada noche</p>
+    <h3>Dominios .ar</h3>
+    <span class="cifra" id="cifra-dom">—</span>
+    <p id="titular-dom">dominios .ar nuevos se registraron el último día informado por NIC Argentina.</p>
+    <p class="mas">Las rachas de la semana →</p>
+  </a>
   <a class="seccion" href="arboles/">
     <p class="volanta">Ciudad · Nuevo</p>
     <h3>Árboles solitarios</h3>
@@ -130,10 +137,15 @@ function cambiarTema() {
 const reloj = () => document.getElementById("hora").textContent =
   new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false, timeZone: "America/Argentina/Buenos_Aires" }) + " h";
 reloj(); setInterval(reloj, 1000);
-document.getElementById("hoy").textContent = new Date().toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " · Año I · N° 7";
+document.getElementById("hoy").textContent = new Date().toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " · Año I · N° 8";
 </script>
-<script src="/js/graficos.js?v=28"></script>
+<script src="/js/graficos.js?v=29"></script>
 <script>
+fetch("/data/dominios.json").then(r => r.json()).then(d => {
+  document.getElementById("cifra-dom").textContent = d.ultimo.altas.toLocaleString("es-AR");
+  const p = d.semanas[0]?.palabras[0];
+  if (p) document.getElementById("titular-dom").textContent = `dominios .ar nuevos en un día. La palabra de la semana: «${p.palabra}», en ${p.semana} dominios recién registrados.`;
+}).catch(() => {});
 fetch("/data/rios.json").then(r => r.json()).then(d => {
   document.getElementById("cifra-rios").textContent = d.en_alerta.length;
   document.getElementById("titular-rios").textContent = `estaciones de río superaban su nivel de alerta al ${new Date(d.generado).toLocaleDateString("es-AR", { day: "numeric", month: "long" })}, según el INA.`;
@@ -155,9 +167,9 @@ fetch("/data/bancos.json").then(r => r.json()).then(d => {
   document.getElementById("titular-bancos").textContent = `es el costo financiero total anual más alto informado al BCRA para un préstamo personal. La mediana es ${Math.round(d.resumen.cft.mediana)}%.`;
 });
 </script>
-<script src="/js/buscador.js?v=28"></script>
-<script src="/js/orejas.js?v=28"></script>
-<script src="/js/musica.js?v=28"></script>
-<script src="/js/dock.js?v=28"></script>
+<script src="/js/buscador.js?v=29"></script>
+<script src="/js/orejas.js?v=29"></script>
+<script src="/js/musica.js?v=29"></script>
+<script src="/js/dock.js?v=29"></script>
 </body>
 </html>
