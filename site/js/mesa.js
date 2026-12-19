@@ -36,7 +36,7 @@
     const a = anios.find(x => x.anio == anio), d = await shard(anio, did);
     const ms = d.mesas.filter(x => +x[0] === +n && (!secc || x[1] == secc));
     ficha.hidden = false;
-    if (!ms.length) { ficha.innerHTML = `<p class="meta">No hay una mesa ${n} en ${d.distrito} en ${anio}.</p>`; return; }
+    if (!ms.length) { ficha.innerHTML = `<p class="meta">No encontramos la mesa ${n} de ${d.distrito} en los datos provisorios de ${anio}.</p>`; return; }
     if (ms.length > 1) {  // en PBA la numeración se repite entre partidos
       ficha.innerHTML = `<p class="volanta">Tu mesa · ${anio}</p><p>Hay ${ms.length} mesas ${n} en ${d.distrito}. ¿En qué ${did == 2 ? "partido" : "sección"} votás?</p>
         <p>${ms.sort((x, y) => d.secciones[x[1]].localeCompare(d.secciones[y[1]])).map(x => `<a class="boton-chico" href="#mesa=${anio}-${did}-${n}-${x[1]}">${d.secciones[x[1]]}</a>`).join(" ")}</p>`;
@@ -47,22 +47,24 @@
     const c = d.circuitos[`${sec}|${circ}`] || [];
     const dos = a.vueltas.length === 2, F = a[a.f];
     const fu = div(a.f === "a" ? a1 : b1, p1), fd = dos ? div(a.f === "a" ? a2 : b2, p2) : fu;
-    const vuelta = (nom, t, p, va, vb) => `En ${dos ? ART[nom] : "la elección"} votaron ${nro(t)} personas`
+    const vuelta = (nom, t, p, va, vb) => t == null ? `Sin datos para ${ART[nom]}.` : `En ${dos ? ART[nom] : "la elección"} votaron ${nro(t)} personas`
       + `${nom === a.vueltas[0] ? ` (${pct(div(t, el))} del padrón)` : ""}: ${a.a} ${pct(div(va, p))}, ${a.b} ${pct(div(vb, p))}.`;
-    const zmax = Math.max(...[zp, zf, zs].filter(z => z != null).map(Math.abs), 0);
+    const desvios = [zp, zf, zs].filter(z => z != null).map(Math.abs);
+    const zmax = Math.max(...desvios);
     ficha.innerHTML = `<p class="volanta">Tu mesa · ${anio}, ${a.cargo.toLowerCase()}</p>
       <h3>Mesa ${mesa} · ${d.secciones[sec]}, ${d.distrito}</h3>
-      <p class="meta">Circuito ${circ} · ${nro(el)} electores · ${c[3] ? `${c[3]} mesas comparables en el circuito` : "circuito demasiado chico para comparar"}</p>
+      <p class="meta">Circuito ${circ} · ${nro(el)} electores${c[3] ? ` · ${c[3]} mesas comparables en el circuito` : ""}</p>
       <p>${vuelta(a.vueltas[0], t1, p1, a1, b1)}${dos ? " " + vuelta(a.vueltas[1], t2, p2, a2, b2) : ""}</p>
       <table><thead><tr><th></th><th class="num">Esta mesa</th><th class="num">Su circuito</th><th class="num">Veces lo habitual</th></tr></thead><tbody>
         ${linea(`Participación${dos ? ` en ${ART[a.vueltas[0]]}` : ""}`, div(t1, el), c[0], zp)}
         ${linea(`${F}${dos ? ` en ${ART[a.vueltas[1]]}` : ""}`, fd, c[1], zf)}
         ${dos ? linea(`Cambio de ${F}, ${a.vueltas[0] === "PASO" ? "PASO" : a.vueltas[0].toLowerCase()} → ${a.vueltas[1].toLowerCase()}`, fd != null && fu != null ? fd - fu : null, c[2], zs, pts) : ""}
       </tbody></table>
-      <p>${zmax >= 5 ? `<b class="rojo">Se aparta de las mesas de su circuito ${zmax.toLocaleString("es-AR")} veces más de lo habitual.</b> Raro no es trucho: un error de carga del telegrama alcanza.`
-                     : "Votó parecido a las mesas de su circuito. Nada raro."}</p>
+      <p>${!desvios.length ? "No hay datos suficientes para comparar esta mesa. Se necesitan al menos 50 votos positivos por mesa y 8 mesas comparables en el circuito."
+           : zmax >= 5 ? `<b class="rojo">Se aparta de las mesas de su circuito ${zmax.toLocaleString("es-AR")} veces más de lo habitual.</b> Raro no es trucho: un error de carga del telegrama alcanza.`
+           : "En los indicadores que se pudieron comparar, la mesa se parece a sus vecinas."}</p>
       <p class="meta"><a href="#mesa=${anio}-${did}-${mesa}-${sec}">Link a esta mesa</a> · Se compara siempre la fuerza que ganó esa elección en el país (${F}).</p>`;
-    ficha.scrollIntoView({ behavior: "smooth", block: "center" });
+    ficha.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
   }
 
   form.addEventListener("submit", e => {
