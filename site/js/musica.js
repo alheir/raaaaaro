@@ -9,7 +9,7 @@
     tango: { nombre: "Tango", titulo: "Tango de redacción", guinos: [29.5, 85.6] },  // la pifia y el sello: la "a" salta
     milonga: { nombre: "Milonga", titulo: "Milonga del padrón", guinos: [] },
     vals: { nombre: "Vals", titulo: "Vals de la imprenta", guinos: [] },
-    chamame: { nombre: "Chamamé", titulo: "Chamamé del litoral", guinos: [] },
+    chamame: { nombre: "Chamamé", titulo: "Chamamé de la crecida", guinos: [] },
   };
   const ORDEN = Object.keys(TEMAS);
   let modo = localStorage.getItem("musica-modo") || "todas";

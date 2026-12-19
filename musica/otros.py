@@ -6,10 +6,11 @@
 Después, igual que el tango: FluidSynth con GeneralUser GS y el gramófono de musica/render.sh.
 
 Milonga del padrón: milonga ciudadana en la menor, 3-3-2 en el bajo y la guitarra, bandoneón al frente,
-puente en do mayor con la guitarra cantando y sellos de oficina marcando el ritmo.
+a 138, más rápida que el tango; puente en do mayor con la guitarra cantando, sellos de votación en el ritmo.
 Vals de la imprenta: vals criollo en sol mayor, bajo en el uno y guitarra en el dos y el tres, bandoneón y
-violín alternándose, parte B en mi menor y la campanita de la máquina de escribir al cierre de cada frase.
-Chamamé del litoral: en la mayor, acordeón en terceras paralelas, bajo en el uno y el cuatro del 6/8,
+violín alternándose, bordoneo de guitarra al cierre de cada frase, rotativa de imprenta en la segunda vuelta,
+parte B en mi menor y la campanita de la máquina de escribir cada ocho compases.
+Chamamé de la crecida: en la mayor, acordeón en terceras con mordentes, sesquiáltera (6/8 y 3/4 alternados),
 guitarra rasgueando en el medio y parte B en re; sin percusión, salvo la campanita del final.
 """
 
@@ -114,6 +115,7 @@ def milonga(ruta):
         for n in AC[ac][1]:
             nota(BANDO, n, t + i * C, 15 * S, 40)
     base(ARM_B, t, guitarra=False, piano=True); ding(t + 8 * C); t += 8 * C
+    melodia(BANDO, B, t, C, 84, legato=0.75); base(ARM_B, t, piano=True, sellos=True); t += 8 * C
     melodia(BANDO, A, t, C, 90, legato=0.75); melodia(VIOLIN, A, t, C, 70, octava=-1, legato=0.8)
     base(ARM_A[:7], t, piano=True, sellos=True); t += 7 * C
     # chan-chán
@@ -126,7 +128,7 @@ def milonga(ruta):
             nota(canal, n, t + 6 * S, S, 100)
     nota(BAJO, 45, t + 6 * S, S, 110); sello(t + 6 * S, 100)
     t += C
-    guardar(ruta, 104, t)
+    guardar(ruta, 138, t)
 
 
 # ---------------------------------------------------------------- vals
@@ -147,23 +149,36 @@ def vals(ruta):
          [(79, 0, 4), (76, 4, 4), (71, 8, 4)], [(67, 0, 12)], [(71, 0, 4), (75, 4, 4), (78, 8, 4)],
          [(81, 0, 4), (78, 4, 4), (75, 8, 4)], [(76, 0, 12)], [(74, 0, 4), (78, 4, 4), (81, 8, 4)]]
 
-    def base(arm, t0, piano=False):
+    SOL = sorted(n + 12 * o for n in (43, 45, 47, 48, 50, 52, 54) for o in (-1, 0, 1))  # sol mayor
+
+    def base(arm, t0, piano=False, rotativa=False):
         for i, ac in enumerate(arm):
             t, (raiz, notas) = t0 + i * C, AC[ac]
             nota(BAJO, raiz if i % 2 == 0 else raiz + 7 if raiz < 40 else raiz - 5, t, 3 * S, 94)
-            for g in (4, 8):
-                for n in notas:
-                    nota(GUITARRA, n - 12, t + g * S + random.randint(0, 10), 2 * S, 62)
-                if piano:
+            if i % 4 == 3 and i + 1 < len(arm):  # bordoneo: la guitarra camina por la escala hasta la próxima tónica
+                sig = AC[arm[i + 1]][0]
+                sig += 12 * ((52 - sig) // 12)
+                for k, n in enumerate([n for n in SOL if n < sig][-4:]):
+                    nota(GUITARRA, n, t + (4 + 2 * k) * S, 2 * S, 66 + 5 * k)
+            else:
+                for g in (4, 8):
+                    for n in notas:
+                        nota(GUITARRA, n - 12, t + g * S + random.randint(0, 10), 2 * S, 62)
+            if piano:
+                for g in (4, 8):
                     for n in notas:
                         nota(PIANO, n, t + g * S, S, 52)
+            if rotativa:  # la imprenta: un golpe sordo en el uno y el papel que pasa en el dos y el tres
+                nota(PERC, 77, t, S, 40)
+                for g in (4, 8):
+                    nota(PERC, 70, t + g * S, S, 30)
             if i % 8 == 7:
                 ding(t + C)
 
     t = 0
     base(["G", "G", "D7", "D7"], t); t += 4 * C
     melodia(BANDO, A, t, C, 82, legato=0.8); base(ARM_A, t); t += 16 * C
-    melodia(VIOLIN, A, t, C, 78, legato=0.97); base(ARM_A, t, piano=True); t += 16 * C
+    melodia(VIOLIN, A, t, C, 78, legato=0.97); base(ARM_A, t, piano=True, rotativa=True); t += 16 * C
     melodia(VIOLIN, B, t, C, 80, legato=0.97)
     for i, ac in enumerate(ARM_B):
         for n in AC[ac][1]:
@@ -209,20 +224,30 @@ def chamame(ruta):
     def base(arm, t0, guitarra=True):
         for i, ac in enumerate(arm):
             t, (raiz, notas) = t0 + i * C, AC[ac]
+            seis = i % 2 == 0  # sesquiáltera: 6/8 (dos pulsos de tres) y 3/4 (tres de dos), alternados
             nota(BAJO, raiz, t, 4 * S, 96)
-            nota(BAJO, raiz + 7 if raiz < 43 else raiz - 5, t + 6 * S, 4 * S, 84)
+            nota(BAJO, raiz + 7 if raiz < 43 else raiz - 5, t + (6 if seis else 8) * S, 4 * S, 84)
             if guitarra:
-                for g, v in ((2, 50), (4, 68), (8, 50), (10, 68)):  # rasgueo entre los bajos, acento en el 3 y el 6
+                golpes = ((2, 50), (4, 68), (8, 50), (10, 68)) if seis else ((4, 70), (6, 46), (8, 70), (10, 46))
+                for g, v in golpes:
                     for k, n in enumerate(notas):
                         nota(GUITARRA, n - 12, t + g * S + k * 6, int(1.6 * S), v)
 
+    def mordentes(compases, t0, vel):
+        """El acordeón chamamecero adorna las notas largas con la vecina de arriba, al pasar."""
+        for i, c in enumerate(compases):
+            for n, ini, d in c:
+                if d >= 6:
+                    arriba = next(m for m in ESCALA if m > n)
+                    nota(ACORDEON, arriba, t0 + i * C + ini * S - 50, 40, vel)
+
     t = 0
     base(["A", "A", "E7", "A"], t); t += 4 * C
-    melodia(ACORDEON, A, t, C, 84, legato=0.9); melodia(ACORDEON, terceras(A), t, C, 70, legato=0.9)
+    melodia(ACORDEON, A, t, C, 84, legato=0.9); melodia(ACORDEON, terceras(A), t, C, 70, legato=0.9); mordentes(A, t, 64)
     base(ARM_A, t); t += 16 * C
     melodia(ACORDEON, B, t, C, 82, legato=0.92); melodia(GUITARRA, B, t, C, 58, octava=-1, legato=0.7)
     base(ARM_B, t, guitarra=False); t += 16 * C
-    melodia(ACORDEON, A[:15], t, C, 90, legato=0.9); melodia(ACORDEON, terceras(A[:15]), t, C, 76, legato=0.9)
+    melodia(ACORDEON, A[:15], t, C, 90, legato=0.9); melodia(ACORDEON, terceras(A[:15]), t, C, 76, legato=0.9); mordentes(A[:15], t, 70)
     melodia(VIOLIN, A[:15], t, C, 54, octava=-1, legato=0.97)
     base(ARM_A[:15], t); t += 15 * C
     for canal, ns in ((ACORDEON, [n + 12 for n in AC["A"][1]]), (GUITARRA, AC["A"][1])):
