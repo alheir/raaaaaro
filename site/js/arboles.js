@@ -8,6 +8,8 @@
   document.addEventListener("raaaaaro:indices", async ({ detail: { arboles } }) => {
     const intro = document.getElementById("arboles-intro");
     let d;
+    // las fotos son un agregado: si no cargan, la nota sigue igual
+    const fotos = fetch("/data/arboles_fotos.json").then(r => r.ok ? r.json() : {}).catch(() => ({}));
     try { d = await arboles(); }
     catch {
       intro.textContent = "No se pudo cargar el censo. Probá recargar la página.";
@@ -22,9 +24,14 @@
       <label for="arbol-q" class="meta">Filtrar por especie, nombre común o dirección</label>
       <input id="arbol-q" type="search" placeholder="Ej.: cajú o Gaona" autocomplete="off">
       <span class="chico" role="status" id="arbol-total"></span></div>`);
+    const f = await fotos;
+    // dentro de un <details> cerrado, la imagen no se baja hasta que se abre
+    const foto = e => f[e] ? `<details class="foto"><summary>Foto</summary><figure>
+      <img src="${esc(f[e].foto)}" alt="${esc(e)}" loading="lazy" width="420" height="315">
+      <figcaption class="chico">Foto: ${esc(f[e].autor)} · <a href="${esc(f[e].licencia_url || f[e].fuente)}" target="_blank" rel="noopener">${esc(f[e].licencia)}</a> · <a href="${esc(f[e].fuente)}" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure></details>` : "";
     const lista = document.getElementById("arboles"), input = document.getElementById("arbol-q");
     lista.innerHTML = d.ejemplares.map(e =>
-      `<li id="${e.ancla}" tabindex="-1">${nombre(e.especie)}<br><span class="meta">${esc(e.direccion)}, comuna ${esc(e.comuna)} · ${mapa(e)} · <a href="#${e.ancla}">enlace a este árbol</a></span></li>`).join("");
+      `<li id="${e.ancla}" tabindex="-1">${nombre(e.especie)}<br><span class="meta">${esc(e.direccion)}, comuna ${esc(e.comuna)} · ${mapa(e)} · <a href="#${e.ancla}">enlace a este árbol</a></span>${foto(e.especie)}</li>`).join("");
     function filtrar() {
       const palabras = d.clave(input.value).split(" ").filter(Boolean);
       let total = 0;
