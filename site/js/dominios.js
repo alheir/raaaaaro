@@ -29,7 +29,7 @@
     e.preventDefault();
     const q = plano(document.getElementById("dom-q").value), caja = document.getElementById("dom-res");
     if (q.length < 3) return;
-    caja.hidden = false; caja.innerHTML = "<p class='meta'>Buscando…</p>";
+    caja.hidden = false; caja.innerHTML = "<p class='meta'>Cebando un mate mientras busca…</p>";
     base ??= await fetch("/data/dominios_lista.json").then(r => r.json());
     const hits = base.d.filter(([dom]) => plano(dom.split(".")[0]).includes(q));
     const sem = Math.ceil(base.fechas.length / 7), porSem = Array(sem).fill(0);

@@ -26,3 +26,11 @@
   }).observe(musica, { attributes: true });
   new IntersectionObserver(([e]) => dock.classList.toggle("visible", !e.isIntersecting)).observe(cab);
 })();
+
+// mensajes de los formularios en castellano (el navegador los muestra en su idioma)
+document.addEventListener("invalid", e => {
+  const c = e.target, v = c.validity;
+  c.setCustomValidity(v.valueMissing ? "Completá este campo." : v.tooShort ? `Escribí al menos ${c.minLength} letras.`
+    : v.rangeUnderflow || v.badInput ? "Poné un número válido." : "Revisá este dato.");
+}, true);
+document.addEventListener("input", e => e.target.setCustomValidity?.(""), true);
