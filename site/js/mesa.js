@@ -1,59 +1,80 @@
-// "Buscá tu mesa": provincia + número -> ficha de la mesa contra las de su circuito. /elecciones/#mesa=<distrito>-<mesa>
+// "Buscá tu mesa": año + provincia + número -> ficha de la mesa contra las de su circuito.
+// /elecciones/#mesa=<año>-<distrito>-<mesa>  (también acepta el viejo #mesa=<distrito>-<mesa>, que es 2023)
 (() => {
   const form = document.getElementById("tu-mesa"), ficha = document.getElementById("ficha-mesa");
   if (!form) return;
-  const sel = form.querySelector("select"), num = form.querySelector("input");
+  const [selAnio, selProv] = form.querySelectorAll("select"), num = form.querySelector("input");
   const pct = x => x == null ? "–" : (x * 100).toLocaleString("es-AR", { maximumFractionDigits: 1 }) + "%";
+  const pts = x => x == null ? "–" : (x > 0 ? "+" : "") + (x * 100).toLocaleString("es-AR", { maximumFractionDigits: 1 }) + " pts";
   const nro = x => x == null ? "–" : x.toLocaleString("es-AR");
+  const div = (a, b) => a == null || !b ? null : a / b;
   const cache = {};
-  const shard = id => cache[id] ??= fetch(`/data/mesas/${id}.json`).then(r => r.json());
+  const shard = (anio, id) => cache[`${anio}/${id}`] ??= fetch(`/data/mesas/${anio}/${id}.json`).then(r => r.json());
+  let anios = [];
 
+  const provincias = () => {
+    const prev = selProv.value, a = anios.find(x => x.anio == selAnio.value);
+    selProv.innerHTML = Object.entries(a.distritos).map(([id, n]) => `<option value="${id}">${n}</option>`).join("");
+    if (prev) selProv.value = prev;
+  };
   fetch("/data/mesas/indice.json").then(r => r.json()).then(ix => {
-    sel.innerHTML = ix.map(d => `<option value="${d.id}">${d.distrito}</option>`).join("");
+    anios = ix.sort((a, b) => b.anio - a.anio);
+    selAnio.innerHTML = anios.map(a => `<option value="${a.anio}"${a.anio === 2023 ? " selected" : ""}>${a.anio} · ${a.cargo}</option>`).join("");
+    provincias();
     desdeHash();
   });
+  selAnio.addEventListener("change", provincias);
 
-  const pts = x => x == null ? "–" : (x > 0 ? "+" : "") + (x * 100).toLocaleString("es-AR", { maximumFractionDigits: 1 }) + " pts";
   function linea(nombre, v, med, z, f = pct) {
     const raro = z != null && Math.abs(z) >= 5;
     return `<tr${raro ? ' class="rojo"' : ""}><td>${nombre}</td><td class="num">${f(v)}</td><td class="num">${f(med)}</td>
       <td class="num">${z == null ? "–" : (raro ? "<b>" : "") + Math.abs(z).toLocaleString("es-AR") + (raro ? "</b>" : "")}</td></tr>`;
   }
 
-  async function mostrar(did, n) {
-    const d = await shard(did);
-    const m = d.mesas.find(x => +x[0] === +n);
+  const ART = { General: "la general", Balotaje: "el balotaje", PASO: "las PASO" };
+  async function mostrar(anio, did, n, secc) {
+    const a = anios.find(x => x.anio == anio), d = await shard(anio, did);
+    const ms = d.mesas.filter(x => +x[0] === +n && (!secc || x[1] == secc));
     ficha.hidden = false;
-    if (!m) { ficha.innerHTML = `<p class="meta">No hay una mesa ${n} en ${d.distrito}.</p>`; return; }
-    const [mesa, sec, circ, el, gt, gp, gu, gl, bt, bp, bu, bl, zp, zl, zs] = m;
+    if (!ms.length) { ficha.innerHTML = `<p class="meta">No hay una mesa ${n} en ${d.distrito} en ${anio}.</p>`; return; }
+    if (ms.length > 1) {  // en PBA la numeración se repite entre partidos
+      ficha.innerHTML = `<p class="volanta">Tu mesa · ${anio}</p><p>Hay ${ms.length} mesas ${n} en ${d.distrito}. ¿En qué ${did == 2 ? "partido" : "sección"} votás?</p>
+        <p>${ms.sort((x, y) => d.secciones[x[1]].localeCompare(d.secciones[y[1]])).map(x => `<a class="boton-chico" href="#mesa=${anio}-${did}-${n}-${x[1]}">${d.secciones[x[1]]}</a>`).join(" ")}</p>`;
+      return;
+    }
+    const m = ms[0];
+    const [mesa, sec, circ, el, t1, p1, a1, b1, t2, p2, a2, b2, zp, zf, zs] = m;
     const c = d.circuitos[`${sec}|${circ}`] || [];
-    const lb = bp ? bl / bp : null, lg = gp ? gl / gp : null;
-    const zmax = Math.max(...[zp, zl, zs].filter(z => z != null).map(Math.abs), 0);
-    ficha.innerHTML = `<p class="volanta">Tu mesa</p>
+    const dos = a.vueltas.length === 2, F = a[a.f];
+    const fu = div(a.f === "a" ? a1 : b1, p1), fd = dos ? div(a.f === "a" ? a2 : b2, p2) : fu;
+    const vuelta = (nom, t, p, va, vb) => `En ${dos ? ART[nom] : "la elección"} votaron ${nro(t)} personas`
+      + `${nom === a.vueltas[0] ? ` (${pct(div(t, el))} del padrón)` : ""}: ${a.a} ${pct(div(va, p))}, ${a.b} ${pct(div(vb, p))}.`;
+    const zmax = Math.max(...[zp, zf, zs].filter(z => z != null).map(Math.abs), 0);
+    ficha.innerHTML = `<p class="volanta">Tu mesa · ${anio}, ${a.cargo.toLowerCase()}</p>
       <h3>Mesa ${mesa} · ${d.secciones[sec]}, ${d.distrito}</h3>
       <p class="meta">Circuito ${circ} · ${nro(el)} electores · ${c[3] ? `${c[3]} mesas comparables en el circuito` : "circuito demasiado chico para comparar"}</p>
-      <p>En la general votaron ${nro(gt)} personas (${pct(el ? gt / el : null)}): UxP ${pct(gp ? gu / gp : null)}, LLA ${pct(lg)}.
-         En el balotaje votaron ${nro(bt)}: UxP ${pct(bp ? bu / bp : null)}, LLA ${pct(lb)}.</p>
+      <p>${vuelta(a.vueltas[0], t1, p1, a1, b1)}${dos ? " " + vuelta(a.vueltas[1], t2, p2, a2, b2) : ""}</p>
       <table><thead><tr><th></th><th class="num">Esta mesa</th><th class="num">Su circuito</th><th class="num">Veces lo habitual</th></tr></thead><tbody>
-        ${linea("Participación en la general", el ? gt / el : null, c[0], zp)}
-        ${linea("LLA en el balotaje", lb, c[1], zl)}
-        ${linea("Cambio de LLA, general → balotaje", lb != null && lg != null ? lb - lg : null, c[2], zs, pts)}
+        ${linea(`Participación${dos ? ` en ${ART[a.vueltas[0]]}` : ""}`, div(t1, el), c[0], zp)}
+        ${linea(`${F}${dos ? ` en ${ART[a.vueltas[1]]}` : ""}`, fd, c[1], zf)}
+        ${dos ? linea(`Cambio de ${F}, ${a.vueltas[0] === "PASO" ? "PASO" : a.vueltas[0].toLowerCase()} → ${a.vueltas[1].toLowerCase()}`, fd != null && fu != null ? fd - fu : null, c[2], zs, pts) : ""}
       </tbody></table>
       <p>${zmax >= 5 ? `<b class="rojo">Se aparta de las mesas de su circuito ${zmax.toLocaleString("es-AR")} veces más de lo habitual.</b> Raro no es trucho: un error de carga del telegrama alcanza.`
                      : "Votó parecido a las mesas de su circuito. Nada raro."}</p>
-      <p class="meta"><a href="#mesa=${did}-${mesa}">Link a esta mesa</a></p>`;
+      <p class="meta"><a href="#mesa=${anio}-${did}-${mesa}-${sec}">Link a esta mesa</a> · Se compara siempre la fuerza que ganó esa elección en el país (${F}).</p>`;
     ficha.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
   form.addEventListener("submit", e => {
     e.preventDefault();
-    if (num.value) location.hash = `mesa=${sel.value}-${+num.value}`;
+    if (num.value) location.hash = `mesa=${selAnio.value}-${selProv.value}-${+num.value}`;
   });
   function desdeHash() {
-    const h = location.hash.match(/^#mesa=(\d+)-(\d+)$/);
-    if (!h) return;
-    sel.value = h[1]; num.value = h[2];
-    mostrar(h[1], h[2]);
+    const h = location.hash.match(/^#mesa=(?:(\d{4})-)?(\d+)-(\d+)(?:-(\d+))?$/);
+    if (!h || !anios.length) return;
+    const anio = h[1] || "2023";
+    selAnio.value = anio; provincias(); selProv.value = h[2]; num.value = h[3];
+    mostrar(anio, h[2], h[3], h[4]);
   }
   addEventListener("hashchange", desdeHash);
 })();

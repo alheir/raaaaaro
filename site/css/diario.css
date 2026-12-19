@@ -425,3 +425,5 @@ h2 a:hover, h3 a:hover { text-decoration: underline; text-decoration-thickness: 
 .tu-mesa button { font: .8rem var(--mono); letter-spacing: .08em; text-transform: uppercase; background: var(--tinta); color: var(--papel); border: 0; padding: .5rem 1rem; cursor: pointer; box-shadow: 3px 3px 0 var(--rojo); }
 .ficha table { width: 100%; }
 .ficha tr.rojo td { color: var(--rojo); }
+.boton-chico { display: inline-block; margin: .2rem .3rem .2rem 0; padding: .2rem .6rem; border: 1px solid var(--tinta); font: .8rem var(--mono); text-decoration: none; }
+.boton-chico:hover { border-color: var(--rojo); color: var(--rojo); }

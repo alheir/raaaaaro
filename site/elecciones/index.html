@@ -13,7 +13,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#f2ece0">
-<link rel="stylesheet" href="../css/diario.css?v=17">
+<link rel="stylesheet" href="../css/diario.css?v=18">
 <script>
 const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
 function cambiarTema() {
@@ -47,11 +47,12 @@ function cambiarTema() {
   <section>
     <h3>Buscá tu mesa</h3>
     <form id="tu-mesa" class="tu-mesa">
+      <label>Elección <select aria-label="Elección"></select></label>
       <label>Provincia <select aria-label="Provincia"></select></label>
       <label>Número de mesa <input type="number" inputmode="numeric" min="1" required placeholder="1249"></label>
       <button type="submit">Ver</button>
     </form>
-    <p class="chico">El número está en tu constancia de voto o en el <a href="https://padron.gob.ar/" target="_blank" rel="noopener">padrón</a>.</p>
+    <p class="chico">Presidenciales 2019 y 2023, legislativas 2025. El número de mesa cambia en cada elección: está en tu constancia de voto o en el <a href="https://padron.gob.ar/" target="_blank" rel="noopener">padrón</a>.</p>
     <div id="ficha-mesa" class="ficha" hidden></div>
   </section>
 
@@ -89,9 +90,9 @@ function cambiarTema() {
 <footer class="pie">
   <span class="firma" aria-hidden="true">a</span> Hecho por <a href="https://aheir.com.ar">Ale</a> con datos abiertos. Código en <a href="https://github.com/alheir/raaaaaro">GitHub</a>. <a href="../fuentes.html">Fuentes y licencias</a>.
 </footer>
-<script src="/js/graficos.js?v=17"></script>
-<script src="/js/mesa.js?v=17"></script>
-<script src="/js/musica.js?v=17"></script>
-<script src="/js/dock.js?v=17"></script>
+<script src="/js/graficos.js?v=18"></script>
+<script src="/js/mesa.js?v=18"></script>
+<script src="/js/musica.js?v=18"></script>
+<script src="/js/dock.js?v=18"></script>
 </body>
 </html>

@@ -1,7 +1,8 @@
-"""Mesas raras, elecciones presidenciales 2023 (generales y balotaje).
+"""Mesas raras: elecciones nacionales 2019, 2023 y 2025.
 
 Fuente: DINE, resultados provisorios por mesa (datos.gob.ar, CC-BY 4.0).
-Uso: uv run pipeline/elecciones.py  ->  site/data/elecciones.json
+Uso: uv run pipeline/elecciones.py  ->  site/data/elecciones.json (notas de 2023)
+                                       site/data/mesas/<año>/<distrito>.json (buscador de mesas)
 """
 
 import json
@@ -26,8 +27,21 @@ FUENTES = {
         "https://www.argentina.gob.ar/sites/default/files/2023_segundavuelta.zip",
         "2023_segundavuelta/ResultadosElectorales_2023_SegundaVuelta.csv",
     ),
+    "paso19": ("https://www.argentina.gob.ar/sites/default/files/2019-provisorios_paso.zip", "2019_PASO/ResultadosElectorales.csv"),
+    "gen19": ("https://www.argentina.gob.ar/sites/default/files/2019-provisorios_generales.zip", "2019_Generales/ResultadosElectorales.csv"),
+    "gen25": ("https://datos.mininterior.gob.ar/dataset/947e871a-650e-4b63-8939-ecb29acb717c/resource/"
+              "a24110fb-bfcf-47a6-8aa7-2e53dab9caf5/download/elecciones_legislativas_2025.zip", "resultados2025.csv"),
 }
-UXP, LLA = 134, 135
+# Cada año: hasta dos vueltas (tabla, nombre, cargo) y dos fuerzas (nombre, filtro SQL).
+# "f" es la fuerza ganadora del año: sobre ella se mide el desvío y el salto, para que la vara sea la misma.
+ANIOS = {
+    2023: {"vueltas": [("gen", "General", 1), ("bal", "Balotaje", 1)], "cargo": "Presidente",
+           "a": ("UxP", "agrupacion_id = 134"), "b": ("LLA", "agrupacion_id = 135"), "f": "b"},
+    2019: {"vueltas": [("paso19", "PASO", 1), ("gen19", "General", 1)], "cargo": "Presidente",
+           "a": ("Frente de Todos", "agrupacion_id = '136'"), "b": ("Juntos por el Cambio", "agrupacion_id = '135'"), "f": "a"},
+    2025: {"vueltas": [("gen25", "General", 3)], "cargo": "Diputados nacionales",
+           "a": ("LLA", "agrupacion_nombre ilike '%LIBERTAD AVANZA%'"), "b": ("Fuerza Patria", "agrupacion_nombre ilike '%FUERZA PATRIA%'"), "f": "a"},
+}
 TOP = 20
 MIN_VOTOS = 50  # mesas con menos votos son puro ruido
 MIN_MESAS_CIRCUITO = 8
@@ -36,10 +50,10 @@ KEY = "distrito_id, seccion_id, circuito_id, mesa_id"
 
 def csv_de(nombre: str) -> Path:
     url, miembro = FUENTES[nombre]
-    destino = RAW / Path(miembro).name
+    destino = RAW / nombre / Path(miembro).name
     if destino.exists():
         return destino
-    RAW.mkdir(parents=True, exist_ok=True)
+    destino.parent.mkdir(parents=True, exist_ok=True)
     zpath = RAW / Path(url).name
     if not zpath.exists():
         print("bajando", url)
@@ -50,22 +64,24 @@ def csv_de(nombre: str) -> Path:
 
 
 def cargar(c: duckdb.DuckDBPyConnection) -> None:
-    for nombre in FUENTES:
-        c.sql(f"""
-        create table {nombre} as
-        select distrito_id, any_value(distrito_nombre) distrito,
-               seccion_id, any_value(seccion_nombre) seccion,
-               circuito_id, mesa_id, any_value(mesa_electores) electores,
-               sum(votos_cantidad) total,
-               sum(votos_cantidad) filter (votos_tipo = 'POSITIVO') positivos,
-               sum(votos_cantidad) filter (agrupacion_id = {UXP}) uxp,
-               sum(votos_cantidad) filter (agrupacion_id = {LLA}) lla,
-               list(votos_cantidad) filter (votos_tipo = 'POSITIVO' and votos_cantidad >= 10) conteos
-        from read_csv('{csv_de(nombre).as_posix()}')
-        where cargo_id = 1
-        group by {KEY}
-        having sum(votos_cantidad) > 0
-        """)
+    for cfg in ANIOS.values():
+        for nombre, _, cargo in cfg["vueltas"]:
+            # ids como enteros en todos los años (2019 los trae como texto con ceros)
+            c.sql(f"""
+            create table {nombre} as
+            select distrito_id::int distrito_id, any_value(distrito_nombre) distrito,
+                   seccion_id::int seccion_id, any_value(seccion_nombre) seccion,
+                   circuito_id::varchar circuito_id, mesa_id::int mesa_id, any_value(mesa_electores) electores,
+                   sum(votos_cantidad) total,
+                   sum(votos_cantidad) filter (votos_tipo = 'POSITIVO') positivos,
+                   sum(votos_cantidad) filter ({cfg['a'][1]}) a,
+                   sum(votos_cantidad) filter ({cfg['b'][1]}) b,
+                   list(votos_cantidad) filter (votos_tipo = 'POSITIVO' and votos_cantidad >= 10) conteos
+            from read_csv('{csv_de(nombre).as_posix()}', all_varchar = true, types = {{'votos_cantidad': 'BIGINT', 'mesa_electores': 'BIGINT'}})
+            where cargo_id::int = {cargo} and coalesce(mesa_tipo, 'NATIVOS') = 'NATIVOS'
+            group by all_except_votos
+            having sum(votos_cantidad) > 0
+            """.replace("all_except_votos", "distrito_id::int, seccion_id::int, circuito_id::varchar, mesa_id::int"))
 
 
 def filas(rel) -> list[dict]:
@@ -73,11 +89,11 @@ def filas(rel) -> list[dict]:
     return [dict(zip(cols, r)) for r in rel.fetchall()]
 
 
-def vecinas(c, tabla: str, expr: str) -> None:
-    """Agrega a `tabla` la columna z: desvío robusto de `expr` contra el resto de su circuito."""
+def vecinas(c, tabla: str, expr: str, base: str | None = None) -> None:
+    """Crea `tabla`_z con la columna z: desvío robusto de `expr` contra el resto de su circuito."""
     c.sql(f"""
     create or replace table {tabla}_z as
-    with b as (select *, {expr} x from {tabla} where positivos >= {MIN_VOTOS}),
+    with b as (select *, {expr} x from {base or tabla} where positivos >= {MIN_VOTOS}),
     circ as (
         select distrito_id, seccion_id, circuito_id, median(x) med, count(*) n,
                list(round(x, 3) order by x) xs
@@ -108,7 +124,7 @@ def mesa(r: dict) -> dict:
 def benford2(c) -> dict:
     """Segundo dígito de los conteos por fuerza (>= 10 votos), todas las mesas, balotaje y generales."""
     obs = [0] * 10
-    for t in FUENTES:
+    for t in ("gen", "bal"):
         for (d, n) in c.sql(f"""
             select substr(v::varchar, 2, 1)::int d, count(*) n
             from (select unnest(conteos) v from {t}) group by d
@@ -119,41 +135,68 @@ def benford2(c) -> dict:
     return {"observado": [o / tot for o in obs], "esperado": esp, "n": tot}
 
 
-def fichas(c) -> None:
-    """Un archivo por distrito con todas sus mesas, para el buscador "Buscá tu mesa".
+MENORES = {"De", "Del", "La", "Las", "Los", "Y", "El"}
 
-    Cada mesa: [mesa, seccion, circuito, electores, votos_gen, pos_gen, uxp_gen, lla_gen,
-                votos_bal, pos_bal, uxp_bal, lla_bal, z_part, z_lla, z_salto]
-    Cada circuito: [mediana participación, mediana LLA balotaje, mediana salto, mesas].
+
+def nombre(x: str) -> str:
+    """'CIUDAD AUTÓNOMA DE BUENOS AIRES' -> 'Ciudad Autónoma de Buenos Aires'; deja como está lo que ya viene bien."""
+    if not x.isupper():
+        return x
+    return " ".join(w.lower() if i and w in MENORES else w for i, w in enumerate(x.title().split()))
+
+
+def fichas(c) -> None:
+    """Por año, un archivo por distrito con todas sus mesas, para el buscador "Buscá tu mesa".
+
+    Cada mesa: [mesa, seccion, circuito, electores, votos1, pos1, a1, b1, votos2, pos2, a2, b2, z_part, z_fuerza, z_salto]
+    (1 y 2 son las vueltas del año; si hay una sola, los campos de la 2 van vacíos).
+    Cada circuito: [mediana participación, mediana fuerza, mediana salto, mesas].
     """
-    destino = OUT.parent / "mesas"
-    destino.mkdir(parents=True, exist_ok=True)
-    rel = c.sql(f"""
-    select g.distrito_id, g.distrito, g.seccion_id, g.seccion, g.circuito_id, g.mesa_id, g.electores,
-           g.total gt, g.positivos gp, g.uxp gu, g.lla gl, b.total bt, b.positivos bp, b.uxp bu, b.lla bl,
-           gz.z zp, bz.z zl, sz.z zs, gz.med mp, bz.med ml, sz.med ms, gz.n n
-    from gen g left join bal b using ({KEY})
-    left join gen_z gz using ({KEY}) left join bal_z bz using ({KEY}) left join salto_z sz using ({KEY})
-    order by g.distrito_id, g.mesa_id
-    """)
-    r1 = lambda x: None if x is None else round(x, 1)
-    r3 = lambda x: None if x is None else round(x, 3)
-    n = lambda x: None if x is None else int(x)
-    por = {}
-    for f in filas(rel):
-        d = por.setdefault(f["distrito_id"], {"distrito": f["distrito"], "secciones": {}, "circuitos": {}, "mesas": []})
-        d["secciones"][f["seccion_id"]] = f["seccion"]
-        if f["mp"] is not None:
-            d["circuitos"][f"{f['seccion_id']}|{f['circuito_id']}"] = [r3(f["mp"]), r3(f["ml"]), r3(f["ms"]), f["n"]]
-        d["mesas"].append([f["mesa_id"], f["seccion_id"], f["circuito_id"], n(f["electores"]),
-                           n(f["gt"]), n(f["gp"]), n(f["gu"]), n(f["gl"]), n(f["bt"]), n(f["bp"]), n(f["bu"]), n(f["bl"]),
-                           r1(f["zp"]), r1(f["zl"]), r1(f["zs"])])
     indice = []
-    for did, d in por.items():
-        (destino / f"{did}.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-        indice.append({"id": did, "distrito": d["distrito"], "mesas": len(d["mesas"])})
-    (destino / "indice.json").write_text(json.dumps(indice, ensure_ascii=False), encoding="utf-8")
-    print(f"{destino}: {len(indice)} distritos, {sum(i['mesas'] for i in indice)} mesas")
+    for anio, cfg in ANIOS.items():
+        v = [t for t, _, _ in cfg["vueltas"]]
+        uno, ult = v[0], v[-1]
+        f = cfg["f"]
+        vecinas(c, f"p{anio}", "total / electores", base=uno)
+        vecinas(c, f"f{anio}", f"{f} / positivos", base=ult)
+        if len(v) == 2:
+            c.sql(f"""create or replace table s{anio} as select d.*, u.{f} u_f, u.positivos u_pos
+                      from {ult} d join {uno} u using ({KEY}) where u.positivos >= {MIN_VOTOS}""")
+            vecinas(c, f"s{anio}", f"{f} / positivos - u_f / u_pos", base=f"s{anio}")
+        dos = f"left join {ult} d using ({KEY})" if len(v) == 2 else ""
+        dsel = "d.total dt, d.positivos dp, d.a da, d.b db" if len(v) == 2 else "null dt, null dp, null da, null db"
+        sal = f"left join s{anio}_z sz using ({KEY})" if len(v) == 2 else ""
+        ssel = "sz.z zs, sz.med ms" if len(v) == 2 else "null zs, null ms"
+        rel = c.sql(f"""
+        select u.distrito_id, u.distrito, u.seccion_id, u.seccion, u.circuito_id, u.mesa_id, u.electores,
+               u.total ut, u.positivos up, u.a ua, u.b ub, {dsel},
+               pz.z zp, fz.z zf, {ssel}, pz.med mp, fz.med mf, pz.n n
+        from {uno} u {dos}
+        left join p{anio}_z pz using ({KEY}) left join f{anio}_z fz using ({KEY}) {sal}
+        order by u.distrito_id, u.mesa_id
+        """)
+        r1 = lambda x: None if x is None else round(x, 1)
+        r3 = lambda x: None if x is None else round(x, 3)
+        n = lambda x: None if x is None else int(x)
+        por = {}
+        for m in filas(rel):
+            d = por.setdefault(m["distrito_id"], {"distrito": nombre(m["distrito"]),
+                                                  "secciones": {}, "circuitos": {}, "mesas": []})
+            d["secciones"][m["seccion_id"]] = nombre(m["seccion"])
+            if m["mp"] is not None:
+                d["circuitos"][f"{m['seccion_id']}|{m['circuito_id']}"] = [r3(m["mp"]), r3(m["mf"]), r3(m["ms"]), m["n"]]
+            d["mesas"].append([m["mesa_id"], m["seccion_id"], m["circuito_id"], n(m["electores"]),
+                               n(m["ut"]), n(m["up"]), n(m["ua"]), n(m["ub"]), n(m["dt"]), n(m["dp"]), n(m["da"]), n(m["db"]),
+                               r1(m["zp"]), r1(m["zf"]), r1(m["zs"])])
+        destino = OUT.parent / "mesas" / str(anio)
+        destino.mkdir(parents=True, exist_ok=True)
+        for did, d in por.items():
+            (destino / f"{did}.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        indice.append({"anio": anio, "cargo": cfg["cargo"], "vueltas": [nom for _, nom, _ in cfg["vueltas"]],
+                       "a": cfg["a"][0], "b": cfg["b"][0], "f": cfg["f"],
+                       "distritos": {did: d["distrito"] for did, d in sorted(por.items())}})
+        print(f"{destino}: {len(por)} distritos, {sum(len(d['mesas']) for d in por.values())} mesas")
+    (OUT.parent / "mesas" / "indice.json").write_text(json.dumps(indice, ensure_ascii=False), encoding="utf-8")
 
 
 def main() -> None:
@@ -170,23 +213,23 @@ def main() -> None:
     vecinas(c, "gen", "total / electores")
     participacion = filas(c.sql(f"select * from gen_z order by abs(z) desc limit {TOP}"))
 
-    vecinas(c, "bal", "lla / positivos")
+    vecinas(c, "bal", "b / positivos")
     desvio = filas(c.sql(f"select * from bal_z order by abs(z) desc limit {TOP}"))
 
     c.sql(f"""
     create table salto as
-    select b.*, g.total g_total, g.lla g_lla, g.positivos g_pos
+    select b.*, g.total g_total, g.b g_lla, g.positivos g_pos
     from bal b join gen g using ({KEY})
     where g.positivos >= {MIN_VOTOS}
     """)
-    vecinas(c, "salto", "lla / positivos - g_lla / g_pos")
+    vecinas(c, "salto", "b / positivos - g_lla / g_pos")
     saltos = filas(c.sql(f"select * from salto_z order by abs(z) desc limit {TOP}"))
 
     fichas(c)
 
     out = {
         "fuente": "DINE, resultados provisorios por mesa 2023 (datos.gob.ar, CC-BY 4.0)",
-        "mesas": {t: c.sql(f"select count(*) from {t}").fetchall()[0][0] for t in FUENTES},
+        "mesas": {t: c.sql(f"select count(*) from {t}").fetchall()[0][0] for t in ("gen", "bal")},
         "imposibles": [
             mesa(r) | {"eleccion": r["eleccion"], "participacion": round(r["part"], 3)}
             for r in imposibles[:TOP]
@@ -201,7 +244,7 @@ def main() -> None:
             for r in desvio
         ],
         "saltos": [
-            mesa(r) | {"votos_gen": int(r["g_total"]), "lla_gen": round(r["g_lla"] / r["g_pos"], 3), "lla_bal": round(r["lla"] / r["positivos"], 3),
+            mesa(r) | {"votos_gen": int(r["g_total"]), "lla_gen": round(r["g_lla"] / r["g_pos"], 3), "lla_bal": round(r["b"] / r["positivos"], 3),
                        "salto": round(r["x"], 3), "mediana": round(r["med"], 3), "z": round(r["z"], 1), "vecinas": r["xs"]}
             for r in saltos
         ],
