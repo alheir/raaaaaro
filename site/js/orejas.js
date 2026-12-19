@@ -104,6 +104,15 @@
       <g stroke-width=".5">${trama(54.75, 47, 54.75, 81, 7, 2.75, 0)}</g>
       <g stroke-width=".8">${botones(78, 54, 2, 4, 4, 6, 1)}</g>
       <path d="M2 92q6-3 12 0t12 0 12 0 12 0 12 0 12 0 12 0 12 0M2 100q6-3 12 0t12 0 12 0 12 0 12 0 12 0 12 0 12 0M8 108q6-3 12 0t12 0 12 0 12 0 12 0 12 0 12 0" stroke-width=".8"/></g>`],
+    zamba: ["Bombo legüero", `<g ${T}>
+      <ellipse cx="48" cy="42" rx="33" ry="12"/>
+      <ellipse cx="48" cy="42" rx="29" ry="9" stroke-width=".7"/>
+      <path d="M15 42v48a33 12 0 0 0 66 0V42M15 47a33 12 0 0 0 66 0M15 84a33 12 0 0 0 66 0"/>
+      <path d="M15 48l6 43 10-34 13 39 13-37 11 35 9-42 4 32" stroke-width="1.6"/>
+      <g stroke-width=".45">${trama(18, 57, 18, 86, 4, 2, 1)}${trama(65, 61, 65, 89, 6, 2, -1)}</g>
+      <path d="M28 69h7m3 11h7m10-12h7m7 9h5M5 106h89M18 110h21" stroke-width=".8"/>
+      <path d="M40 39 84 8m-25 36L27 7" stroke-width="3"/>
+      <circle cx="39" cy="40" r="4" fill="var(--rojo)" stroke="var(--rojo)"/></g>`],
     cierre: ["Redacción, 3 a. m.", `<g ${T}>
       <path d="M84 8a10 10 0 1 0 9 15a8 8 0 1 1-9-15z"/>
       <path d="M12 14h4M14 12v4M66 8h3M67.5 6.5v3" stroke-width=".7"/>

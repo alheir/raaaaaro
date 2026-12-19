@@ -1,4 +1,4 @@
-// Música de fondo (musica/tango.py y musica/otros.py). Apagada hasta que se toca la pastilla.
+// Música de fondo (musica/*.py). Apagada hasta que se toca la pastilla.
 // Al cambiar de sección sigue desde donde iba: el estado queda en sessionStorage y la página
 // nueva retoma. Si el navegador no deja arrancar solo, la pastilla late para un click.
 // Un desplegable al lado elige el tema, o todos en orden; la elección se recuerda.
@@ -10,16 +10,23 @@
     milonga: { nombre: "Milonga", titulo: "Milonga del padrón", guinos: [31.3, 72.0], pulsos: [[0, 0.870, "milonga"]] },
     vals: { nombre: "Vals", titulo: "Vals de la imprenta", guinos: [36.8, 68.5], pulsos: [[0, 1.023, "vals"]] },
     chamame: { nombre: "Chamamé", titulo: "Chamamé de la crecida", guinos: [31.0, 79.1], pulsos: [[0, 1.552, "chamame"]] },
+    zamba: { nombre: "Zamba", titulo: "Zamba de los parajes", guinos: [56, 82], pulsos: [[0, 2, "zamba"], [82, 0]] },
     cierre: { nombre: "Cierre", titulo: "Cierre de edición", guinos: [83.1, 106.2],
       pulsos: [[0, 2.069, "tango"], [22.56, 0.870, "milonga"], [36.25, 1.023, "vals"], [52.88, 1.552, "chamame"],
         [77.92, 2.609, "grande"], [98.78, 2.857, "grande"], [101.64, 3.333, "grande"], [104.98, 0]] },  // entra el tango grandioso; el chan-chán
   };
   const ORDEN = Object.keys(TEMAS);
-  let modo = localStorage.getItem("musica-modo") || "todas";
-  if (modo !== "todas" && !TEMAS[modo]) modo = "todas";
-  let audio, id = modo === "todas" ? "tango" : modo, ultimo = 0;
+  let modo, previo;
+  try {
+    modo = localStorage.getItem("musica-modo");
+    previo = JSON.parse(sessionStorage.getItem("musica"));
+  } catch { /* Sin almacenamiento también se puede escuchar. */ }
+  if (!ORDEN.includes(modo)) modo = "todas";
+  if (!ORDEN.includes(previo?.id) || (modo !== "todas" && previo.id !== modo)) previo = null;
+  let audio, id = previo?.id || (modo === "todas" ? "tango" : modo);
+  let ultimo = Number.isFinite(previo?.t) && previo.t > 0 ? previo.t : 0;
 
-  // pulsos: [segundo, duración del compás, estilo], de musica/otros.py (el cierre cambia de tempo por sección).
+  // pulsos: [segundo, duración del compás, estilo] (el cierre cambia de tempo por sección).
   // Cada estilo late como su género: golpes = [fracción del compás, fuerte]; fuerte/suave = [alto em, giro °, escala, duración s];
   // los que se hamacan alternan el lado del giro.
   const ESTILOS = {
@@ -27,12 +34,13 @@
     milonga: { golpes: [[0, 1], [.375, 0], [.75, 0]], fuerte: [.06, -3, 1.03, .16], suave: [.04, -2, 1, .13] },  // 3-3-2
     vals: { golpes: [[0, 1]], fuerte: [.03, 7, 1, .95], hamaca: true },  // balanceo, un compás para cada lado
     chamame: { golpes: [[0, 1], [1 / 3, 0], [.5, 1], [5 / 6, 0]], fuerte: [.06, 5, 1.02, .22], suave: [.02, 2, 1, .14], hamaca: true },  // galope
+    zamba: { golpes: [[0, 1], [1 / 3, 0], [2 / 3, 1]], fuerte: [.045, 6, 1.02, .59], suave: [.015, 2, 1, .25], hamaca: true },  // parche, aro, parche
     grande: { golpes: [[0, 1], [.5, 0]], fuerte: [.12, -4, 1.12, 1.1], suave: [.05, -2, 1.05, .7] },  // respira
   };
   const quieto = matchMedia("(prefers-reduced-motion: reduce)");
   const guino = () => {
     const a = document.querySelector(".cabezal .rara");
-    if (!a) return;
+    if (!a || quieto.matches) return;
     a.classList.remove("late"); a.classList.add("suena"); setTimeout(() => a.classList.remove("suena"), 600);
   };
   const late = ([h, giro, escala, dur], lado) => {  // el latido, más chico que el guiño
@@ -43,40 +51,78 @@
     a.style.animationDuration = `${dur}s`;
     a.classList.add("late");
   };
-  const rotular = () => {
+  let espera = null, aguja, intento = 0;
+  const sonando = () => !!audio && (!audio.paused || espera !== null);
+  const guardar = () => {
+    if (!audio) return;
+    try {
+      sessionStorage.setItem("musica", JSON.stringify({ id, t: audio.currentTime, sonando: sonando() }));
+    } catch { /* Sesión no disponible. */ }
+  };
+  const actualizar = () => {
+    const activo = sonando();
+    boton.setAttribute("aria-pressed", activo);
     boton.lastChild.textContent = " " + TEMAS[id].nombre;
-    boton.setAttribute("aria-label", `${TEMAS[id].titulo} (${sonando() ? "sonando" : "apagado"})`);
-    document.dispatchEvent(new CustomEvent("musica", { detail: { id, sonando: sonando() } }));  // orejas.js cambia el grabado
+    boton.setAttribute("aria-label", `${TEMAS[id].titulo} (${activo ? "sonando" : "apagado"})`);
+    document.dispatchEvent(new CustomEvent("musica", { detail: { id, sonando: activo } }));  // orejas.js cambia el grabado
+    guardar();
   };
-  const marcar = sonando => {
-    boton.setAttribute("aria-pressed", sonando);
-    if (sonando) boton.classList.remove("seguir");
-    rotular();
+  const callar = () => {
+    intento++;  // ignorar rechazos tardíos de play() tras pausar o cambiar
+    clearTimeout(espera); espera = null;
+    aguja?.pause(); aguja = null;
+    if (audio && !audio.paused) audio.pause();
   };
-  // la aguja cae solo cuando un tema empieza desde el principio, no en cada vuelta del loop,
-  // y la música entra medio segundo después, cuando la púa ya está en el surco
-  let espera = null;
-  const callar = () => { clearTimeout(espera); espera = null; audio?.pause(); };
-  const sonar = () => {
-    if (audio.currentTime >= 0.3) return audio.play();
-    const a = new Audio("/musica/aguja.mp3"); a.volume = 0.6; a.play().catch(() => {});
-    return new Promise((ok, mal) => { espera = setTimeout(() => { espera = null; audio.play().then(ok, mal); }, 550); });
+  const fallo = () => {
+    callar();
+    boton.classList.add("seguir");
+    boton.title = "Tocá para reintentar la música";
+    actualizar();
   };
-  const sonando = () => !!audio && (!audio.paused || !!espera);
-  const guardar = () => audio && sessionStorage.setItem("musica", JSON.stringify({ id, t: audio.currentTime, sonando: sonando() }));
+  const limpiarAviso = () => {
+    boton.classList.remove("seguir");
+    boton.title = "Música de fondo";
+  };
+  const sonar = (retomar = false) => {
+    limpiarAviso();
+    const turno = ++intento;
+    const arrancar = () => {
+      espera = null;
+      audio.play().catch(() => { if (turno === intento) fallo(); });
+    };
+    // La aguja cae al empezar, no al retomar una sección ni en cada vuelta del loop.
+    if (retomar || audio.currentTime >= .3) arrancar();
+    else {
+      aguja = new Audio("/musica/aguja.mp3");
+      aguja.volume = .6; aguja.play().catch(() => {});
+      espera = setTimeout(arrancar, 550);
+    }
+    actualizar();
+  };
 
   function crear(cual, desde = 0) {
     callar();
+    limpiarAviso();
     id = cual; ultimo = desde;
     audio = new Audio(`/musica/${id}.mp3`);
     audio.loop = modo !== "todas"; audio.volume = 0.6; audio.currentTime = desde;
+    const este = audio;
+    audio.addEventListener("error", () => { if (este === audio) fallo(); });
+    // Los controles multimedia del sistema también pueden pausar o reanudar.
+    const sincronizar = () => {
+      if (este !== audio || este.ended || espera !== null) return;
+      if (este.paused) aguja?.pause();
+      else limpiarAviso();
+      actualizar();
+    };
+    audio.addEventListener("pause", sincronizar);
     audio.addEventListener("timeupdate", () => {
+      if (este !== audio) return;
       const t = audio.currentTime;
       if (TEMAS[id].guinos.some(g => ultimo < g && t >= g)) guino();
       ultimo = t;
     });
-    const este = audio;
-    let previo = null;
+    let pulsoPrevio = null, reloj;
     const latido = () => {
       if (este !== audio || este.paused) return;
       const t = este.currentTime, ps = TEMAS[id].pulsos;
@@ -84,31 +130,29 @@
       if (per) {
         const e = ESTILOS[estilo], x = (t - ini) / per, n = Math.floor(x), fase = x - n;
         const j = e.golpes.findLastIndex(g => g[0] <= fase), clave = `${k}:${n}:${j}`;
-        if (clave !== previo) {
+        if (clave !== pulsoPrevio) {
           const fuerte = e.golpes[j][1], mitad = e.golpes[j][0] >= .5 ? 1 : 0;
-          // vals: un compás para cada lado; chamamé: medio compás (un pulso del 6/8) para cada lado
+          // Vals y zamba: un compás para cada lado; chamamé: medio compás.
           const lado = estilo === "chamame" ? mitad : n % 2;
           late(fuerte ? e.fuerte : e.suave, e.hamaca && !lado ? -1 : 1);
         }
-        previo = clave;
+        pulsoPrevio = clave;
       }
-      setTimeout(latido, 40);
+      reloj = setTimeout(latido, 40);
     };
-    audio.addEventListener("play", latido);
+    audio.addEventListener("play", () => { sincronizar(); clearTimeout(reloj); latido(); });
     audio.addEventListener("ended", () => {  // con "todas", pasa a la siguiente
+      if (este !== audio || modo !== "todas") return;
       crear(ORDEN[(ORDEN.indexOf(id) + 1) % ORDEN.length]);
-      sonar().then(() => marcar(true));
+      sonar();
     });
-    rotular();
   }
   addEventListener("pagehide", guardar);
 
   boton.addEventListener("click", () => {
-    if (!audio) crear(id);
-    const prender = !sonando();
-    prender ? sonar() : callar();
-    marcar(prender);
-    guardar();
+    if (!audio || audio.error) crear(id, ultimo);
+    if (sonando()) { callar(); actualizar(); }
+    else sonar();
   });
 
   // desplegable: todas en orden, o una sola en repetición
@@ -120,19 +164,17 @@
   boton.after(elegir);
   elegir.addEventListener("change", () => {
     modo = elegir.value;
-    localStorage.setItem("musica-modo", modo);
+    try { localStorage.setItem("musica-modo", modo); } catch { /* Solo en esta página. */ }
     const sonaba = sonando();
-    if (modo !== "todas" && modo !== id) crear(modo);
-    else if (audio) audio.loop = modo !== "todas";
-    if (sonaba) sonar().then(() => marcar(true));
-    rotular(); guardar();
+    if (modo !== "todas" && modo !== id) {
+      crear(modo);
+      if (sonaba) return sonar();
+    } else if (audio) audio.loop = modo !== "todas";
+    actualizar();
   });
 
-  const previo = JSON.parse(sessionStorage.getItem("musica") || "null");
-  if (previo && TEMAS[previo.id]) id = previo.id;
-  rotular();
-  if (previo?.sonando && TEMAS[previo.id]) {
-    crear(previo.id, previo.t);
-    audio.play().then(() => marcar(true), () => { boton.classList.add("seguir"); boton.title = "Tocá para seguir la música"; });
-  }
+  if (previo?.sonando === true) {
+    crear(id, ultimo);
+    sonar(true);
+  } else actualizar();
 })();
