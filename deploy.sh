@@ -4,7 +4,8 @@
 set -e
 : "${RAAAAARO_HOST:?definí RAAAAARO_HOST con el alias ssh del servidor}"
 cd "$(dirname "$0")"
-(cd pipeline && uv run python test_pipelines.py && uv run python test_indicadores.py)
+(cd pipeline && uv run python test_pipelines.py && uv run python test_sube.py && uv run python test_indicadores.py)
+test -s site/data/lugares.json || python pipeline/geografia.py
 python pipeline/test_sitio.py
 python pipeline/sitemap.py
 for f in site/js/*.js; do node --check "$f"; done

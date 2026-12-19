@@ -1,0 +1,41 @@
+/* La misma caja de la tapa, plegada al entrar a una nota. */
+.buscador-notas { border-bottom: 1px solid var(--filete); }
+.buscador-notas summary { padding: .5rem 0; cursor: pointer; }
+.buscador-notas summary:hover, .buscador-notas[open] summary { color: var(--rojo); }
+.buscador-notas kbd { font: inherit; padding: 0 .3rem; border: 1px solid var(--filete); }
+.buscador-notas .buscador-tapa { margin-top: 0; }
+.buscador-tapa input, #buscar-lugar input { min-width: 0; }
+.buscador-tapa .resultados {
+  max-height: min(55dvh, 28rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  z-index: 1100; /* sobre los controles del mapa */
+}
+.resultados a[aria-selected="true"] {
+  color: var(--rojo);
+  background: color-mix(in srgb, var(--rojo) 8%, var(--papel));
+  box-shadow: inset 3px 0 var(--rojo);
+}
+.estado-busqueda { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+#buscar-lugar button {
+  background: var(--tinta);
+  color: var(--papel);
+  padding: .55rem .9rem;
+  border: none;
+  cursor: pointer;
+  font: .75rem var(--mono);
+  text-transform: uppercase;
+}
+#buscar-lugar button:hover { background: var(--rojo); }
+#ficha-lugar { overflow-wrap: anywhere; }
+#ficha-lugar h4 { margin: 1rem 0 .4rem; scroll-margin-top: 1rem; }
+#ficha-lugar .lugares { list-style: none; margin: .5rem 0; padding: 0; }
+.lugares li { border-bottom: 1px solid var(--filete); padding: .55rem 0; }
+.lugares .lugar-elegido, .arboles li:target {
+  box-shadow: inset 3px 0 var(--rojo);
+  padding-left: .75rem;
+  background: color-mix(in srgb, var(--rojo) 7%, transparent);
+  scroll-margin-top: 5rem;
+}

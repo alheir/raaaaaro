@@ -1,7 +1,7 @@
 """Geografía rara: nombres y distancias de los asentamientos argentinos (BAHRA).
 
 Fuente: Base de Asentamientos Humanos de la República Argentina (BAHRA), vía datos.gob.ar.
-Uso: uv run pipeline/geografia.py  ->  site/data/geografia.json
+Uso: uv run pipeline/geografia.py  ->  site/data/geografia.json y site/data/lugares.json
 Solo biblioteca estándar.
 """
 
@@ -62,15 +62,58 @@ def vecino(puntos):
     return res
 
 
+def leer(archivo):
+    filas = []
+    for x in csv.DictReader(archivo):
+        lon, lat = json.loads(x["geojson"])["coordinates"]
+        prov = titulo(x["nom_prov"])
+        filas.append({"nombre": x["nombre"], "provincia": TILDES.get(prov, prov), "depto": titulo(x["nom_depto"]),
+                      "tipo": x["tipo"].capitalize(), "fuente": x["fuente"], "lat": round(lat, 5), "lon": round(lon, 5)})
+    return filas
+
+
+def indice_lugares(filas):
+    """Una fila por registro original. Solo se codifican los campos repetidos."""
+    zonas, tipos, fuentes, variantes = {}, {}, {}, {}
+    lugares, por_base = [], defaultdict(list)
+    for i, f in enumerate(filas):
+        nombre = f["nombre"]
+        base = nombre.partition("(")[0].strip() or nombre
+        if base != nombre:
+            variantes[nombre] = base
+        por_base[base].append(i)
+        zona = zonas.setdefault((f["provincia"], f["depto"]), len(zonas))
+        tipo = tipos.setdefault(f["tipo"], len(tipos))
+        fuente = fuentes.setdefault(f["fuente"], len(fuentes))
+        lugares.append([nombre, zona, tipo, fuente, f["lat"], f["lon"]])
+
+    # En la ficha se muestran TODOS los pares a menos de 1 km, aun dentro
+    # de una misma provincia. Una cercanía no implica que sean el mismo lugar.
+    cercanos = defaultdict(list)
+    for grupo in por_base.values():
+        for pos, i in enumerate(grupo):
+            for j in grupo[:pos]:
+                d = km(lugares[i][-2:], lugares[j][-2:])
+                if d < 1:
+                    cercanos[i].append([j, round(d * 1000)])
+                    cercanos[j].append([i, round(d * 1000)])
+    return {"zonas": [list(z) for z in zonas], "tipos": list(tipos), "fuentes": list(fuentes),
+            "variantes": variantes, "cercanos": cercanos, "lugares": lugares}
+
+
 def main() -> None:
     if not RAW.exists():
         RAW.parent.mkdir(parents=True, exist_ok=True)
         urllib.request.urlretrieve(URL, RAW)
-    filas = []
-    for x in csv.DictReader(open(RAW, encoding="utf-8")):
-        lon, lat = json.loads(x["geojson"])["coordinates"]
-        filas.append({"nombre": titulo(x["nombre"]), "provincia": TILDES.get(titulo(x["nom_prov"]), titulo(x["nom_prov"])), "depto": titulo(x["nom_depto"]),
-                      "tipo": x["tipo"].capitalize(), "fuente": x["fuente"], "lat": round(lat, 5), "lon": round(lon, 5)})
+    with RAW.open(encoding="utf-8") as archivo:
+        filas = leer(archivo)
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.with_name("lugares.json").write_text(
+        json.dumps(indice_lugares(filas), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+    # El resumen histórico sigue usando el nombre completo, sin quitar paréntesis.
+    for f in filas:
+        f["nombre"] = titulo(f["nombre"])
 
     # el mismo nombre en más provincias
     provs = defaultdict(set)
