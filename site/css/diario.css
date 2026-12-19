@@ -446,3 +446,4 @@ select, select option { background: var(--papel); color: var(--tinta); }
 }
 .arboles { list-style: none; padding: 0; columns: 2 18rem; column-gap: 2rem; }
 .arboles li { break-inside: avoid; padding: .35rem 0; border-bottom: 1px solid var(--filete); }
+#hora { font-variant-numeric: tabular-nums; }
