@@ -13,7 +13,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#f2ece0">
-<link rel="stylesheet" href="css/diario.css?v=36">
+<link rel="stylesheet" href="css/diario.css?v=37">
 <script>
 const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
 function cambiarTema() {
@@ -139,7 +139,7 @@ const reloj = () => document.getElementById("hora").textContent =
 reloj(); setInterval(reloj, 1000);
 document.getElementById("hoy").textContent = new Date().toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " · Año I · N° 8";
 </script>
-<script src="/js/graficos.js?v=36"></script>
+<script src="/js/graficos.js?v=37"></script>
 <script>
 fetch("/data/dominios.json").then(r => r.json()).then(d => {
   document.getElementById("cifra-dom").textContent = d.ultimo.altas.toLocaleString("es-AR");
@@ -164,12 +164,16 @@ fetch("/data/sube.json").then(r => r.json()).then(d => {
 fetch("/data/bancos.json").then(r => r.json()).then(d => {
   const top = d.prestamos.reduce((a, b) => b.cft > a.cft ? b : a);
   document.getElementById("cifra-bancos").textContent = top.cft.toLocaleString("es-AR", { maximumFractionDigits: 0 }) + "%";
-  document.getElementById("titular-bancos").textContent = `es el costo financiero total anual más alto informado al BCRA para un préstamo personal. La mediana es ${Math.round(d.resumen.cft.mediana)}%.`;
+  const med = Math.round(d.resumen.cft.mediana).toLocaleString("es-AR");
+  // muy por encima del resto del mercado: casi seguro un error de carga (raro no es trucho)
+  document.getElementById("titular-bancos").textContent = top.cft > 10 * d.resumen.cft.p95
+    ? `es el costo financiero total anual que ${top.e} informó al BCRA para un préstamo personal a ${top.plazo} meses. Es tan alto que probablemente sea un error de carga: la mediana del mercado es ${med}%.`
+    : `es el costo financiero total anual más alto informado al BCRA para un préstamo personal. La mediana es ${med}%.`;
 });
 </script>
-<script src="/js/buscador.js?v=36"></script>
-<script src="/js/orejas.js?v=36"></script>
-<script src="/js/musica.js?v=36"></script>
-<script src="/js/dock.js?v=36"></script>
+<script src="/js/buscador.js?v=37"></script>
+<script src="/js/orejas.js?v=37"></script>
+<script src="/js/musica.js?v=37"></script>
+<script src="/js/dock.js?v=37"></script>
 </body>
 </html>
