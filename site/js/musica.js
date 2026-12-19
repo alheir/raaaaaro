@@ -41,6 +41,6 @@
   const previo = JSON.parse(sessionStorage.getItem("tango") || "null");
   if (previo?.sonando) {
     crear(previo.t);
-    audio.play().then(() => marcar(true), () => boton.classList.add("seguir"));
+    audio.play().then(() => marcar(true), () => { boton.classList.add("seguir"); boton.title = "Tocá para seguir el tango"; });
   }
 })();

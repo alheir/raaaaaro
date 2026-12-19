@@ -362,7 +362,7 @@ h2 a:hover, h3 a:hover { text-decoration: underline; text-decoration-thickness: 
 .oreja svg { transition: opacity .35s; }
 .oreja.cambia svg, .oreja.cambia figcaption { opacity: 0; }
 .pastilla.seguir { animation: llamar 1.2s ease-in-out infinite; }
-.pastilla.seguir::after { content: "· seguir"; }
+
 /* orejas apoyadas sobre el filete doble, con epígrafe de una línea */
 .oreja { top: auto; bottom: .55rem; width: 7.5rem; }
 .oreja svg { height: 6.2rem; }
@@ -381,3 +381,6 @@ h2 a:hover, h3 a:hover { text-decoration: underline; text-decoration-thickness: 
 .resultados a:hover, .resultados a:focus { background: color-mix(in srgb, var(--rojo) 7%, transparent); }
 .resultados .tipo { grid-row: span 2; font: .65rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--rojo); padding-top: .25rem; }
 @media (max-width: 600px) { .buscador-tapa { grid-template-columns: 1fr; } .resultados { grid-column: 1; } .resultados a { grid-template-columns: 1fr; } .resultados .tipo { grid-row: auto; } }
+.cabezal .fecha { gap: 2rem; }
+.cabezal .fecha > span:first-child { gap: .6rem; }
+.pastilla { margin-right: .4rem; }
