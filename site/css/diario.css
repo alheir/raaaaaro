@@ -483,8 +483,8 @@ select, select option { background: var(--papel); color: var(--tinta); }
 
 /* cursor de redacción: lápiz rojo de corrector; lupa sobre lo que se puede tocar */
 @media (pointer: fine) {
-  html { cursor: url(/cursor-lapiz.svg) 6 26, auto; }
-  a, button, select, label, summary, .seccion, .oreja, .leaflet-interactive { cursor: url(/cursor-lupa.svg) 12 12, pointer; }
+  html { cursor: url(/cursor-lapiz.svg?v=2) 6 26, auto; }
+  a, button, select, label, summary, .seccion, .oreja, .leaflet-interactive { cursor: url(/cursor-lupa.svg?v=2) 12 12, pointer; }
   input, textarea { cursor: text; }
 }
 .arboles { list-style: none; padding: 0; columns: 2 18rem; column-gap: 2rem; }
