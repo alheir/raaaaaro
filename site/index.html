@@ -13,7 +13,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#f2ece0">
-<link rel="stylesheet" href="css/diario.css?v=27">
+<link rel="stylesheet" href="css/diario.css?v=28">
 <script>
 const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
 function cambiarTema() {
@@ -30,8 +30,8 @@ function cambiarTema() {
   <p class="lema">Datos públicos argentinos, leídos con lupa</p>
 </header>
 <div class="cintillo" aria-hidden="true"><div>
-  <span>307.512 mesas revisadas en tres elecciones</span><span>2023: 0 con más votos que electores</span><span>2019: 20</span><span>2025: 0</span><span>2 mesas espejo en el balotaje</span><span>fuente: DINE, escrutinio provisorio</span>
-  <span>307.512 mesas revisadas en tres elecciones</span><span>2023: 0 con más votos que electores</span><span>2019: 20</span><span>2025: 0</span><span>2 mesas espejo en el balotaje</span><span>fuente: DINE, escrutinio provisorio</span>
+  <span>595.331 mesas revisadas en seis elecciones</span><span>2023: 0 con más votos que electores</span><span>2019: 20</span><span>PASO 2017: 626</span><span>2015, 2021 y 2025: 0</span><span>2 mesas espejo en el balotaje</span><span>fuente: DINE, escrutinio provisorio</span>
+  <span>595.331 mesas revisadas en seis elecciones</span><span>2023: 0 con más votos que electores</span><span>2019: 20</span><span>PASO 2017: 626</span><span>2015, 2021 y 2025: 0</span><span>2 mesas espejo en el balotaje</span><span>fuente: DINE, escrutinio provisorio</span>
 </div></div>
 
 <form class="buscador-tapa" role="search">
@@ -54,7 +54,7 @@ function cambiarTema() {
       <p>Ambas mesas tienen alrededor de 330 electores, pero en el balotaje figuran con menos de 85 votos emitidos. El patrón es compatible con telegramas cargados de forma incompleta la noche de la elección, un tipo de error que el escrutinio definitivo, a cargo de la Justicia Electoral, suele corregir.</p>
       <p>Los dos casos surgen de comparar cada mesa con las demás de su circuito electoral, que por cercanía suelen votar de manera parecida.</p>
       <p><a href="elecciones/2023/">El ranking completo, mesa por mesa →</a></p>
-      <p class="meta">También: <a href="elecciones/2019/">las mesas raras de 2019</a> · <a href="elecciones/2025/">las de 2025</a> · <a href="elecciones/">buscá tu mesa</a></p>
+      <p class="meta">También: las mesas raras de <a href="elecciones/2015/">2015</a> · <a href="elecciones/2017/">2017</a> · <a href="elecciones/2019/">2019</a> · <a href="elecciones/2021/">2021</a> · <a href="elecciones/2025/">2025</a> · <a href="elecciones/">buscá tu mesa</a></p>
     </div>
   </article>
 
@@ -62,7 +62,7 @@ function cambiarTema() {
     <div class="proxima sello-wrap">
       <span class="sello">Visto en<br>el CSV</span>
       <span class="cifra">0</span>
-      <p>mesas con más votos que electores habilitados en 2023, en la general y en el balotaje. En 2019 hubo <a href="elecciones/2019/">20</a>; en 2025, ninguna.</p>
+      <p>mesas con más votos que electores habilitados en 2023, en la general y en el balotaje. En 2019 hubo <a href="elecciones/2019/">20</a>, y en las PASO de 2017, <a href="elecciones/2017/">626</a>, la mayoría por errores de carga.</p>
     </div>
     <div class="proxima">
       <p class="volanta">Nuevo · Transporte</p>
@@ -101,10 +101,10 @@ function cambiarTema() {
     <p class="mas">El ranking semanal →</p>
   </a>
   <a class="seccion" href="elecciones/">
-    <p class="volanta">Elecciones 2019 · 2023 · 2025</p>
+    <p class="volanta">Elecciones 2015 a 2025</p>
     <h3>Mesa por mesa</h3>
-    <span class="cifra">307.512</span>
-    <p>mesas de tres elecciones comparadas con sus vecinas de circuito. Buscá la tuya.</p>
+    <span class="cifra">595.331</span>
+    <p>mesas de seis elecciones nacionales comparadas con sus vecinas de circuito. Buscá la tuya.</p>
     <p class="mas">Las notas y el buscador →</p>
   </a>
   <a class="seccion" href="arboles/">
@@ -132,7 +132,7 @@ const reloj = () => document.getElementById("hora").textContent =
 reloj(); setInterval(reloj, 1000);
 document.getElementById("hoy").textContent = new Date().toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " · Año I · N° 7";
 </script>
-<script src="/js/graficos.js?v=27"></script>
+<script src="/js/graficos.js?v=28"></script>
 <script>
 fetch("/data/rios.json").then(r => r.json()).then(d => {
   document.getElementById("cifra-rios").textContent = d.en_alerta.length;
@@ -155,9 +155,9 @@ fetch("/data/bancos.json").then(r => r.json()).then(d => {
   document.getElementById("titular-bancos").textContent = `es el costo financiero total anual más alto informado al BCRA para un préstamo personal. La mediana es ${Math.round(d.resumen.cft.mediana)}%.`;
 });
 </script>
-<script src="/js/buscador.js?v=27"></script>
-<script src="/js/orejas.js?v=27"></script>
-<script src="/js/musica.js?v=27"></script>
-<script src="/js/dock.js?v=27"></script>
+<script src="/js/buscador.js?v=28"></script>
+<script src="/js/orejas.js?v=28"></script>
+<script src="/js/musica.js?v=28"></script>
+<script src="/js/dock.js?v=28"></script>
 </body>
 </html>

@@ -87,7 +87,7 @@ const corto = v => ({ General: "gen.", Balotaje: "bal.", PASO: "PASO" })[v] || v
 fetch(`/data/elecciones${ANIO === "2023" ? "" : "_" + ANIO}.json`).then(r => r.json()).then(d => {
   if (document.getElementById("portada")) return portada(d.saltos[0]);
   // "Frente de Todos" -> "FdT" en los encabezados, para que la tabla entre
-  const F = d.fuerza.length > 6 ? d.fuerza.split(" ").map(w => w.length > 3 ? w[0].toUpperCase() : w[0]).join("") : d.fuerza;
+  const F = d.fuerza.length > 6 && d.fuerza.includes(" ") ? d.fuerza.split(" ").map(w => w.length > 3 ? w[0].toUpperCase() : w[0]).join("") : d.fuerza.length > 6 ? d.fuerza.slice(0, 4) + "." : d.fuerza;
   const [v1, v2] = d.vueltas;
   if (d.saltos.length) tabla("saltos", d.saltos, [
     [`Votos ${corto(v1)}/${corto(v2)}`, r => `${nro(r.votos_uno)} / ${nro(r.votos)}`, true],

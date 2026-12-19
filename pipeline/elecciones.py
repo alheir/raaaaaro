@@ -1,4 +1,4 @@
-"""Mesas raras: elecciones nacionales 2019, 2023 y 2025.
+"""Mesas raras: elecciones nacionales 2015, 2017, 2019, 2021, 2023 y 2025.
 
 Fuente: DINE, resultados provisorios por mesa (datos.gob.ar, CC-BY 4.0).
 Uso: uv run pipeline/elecciones.py  ->  site/data/elecciones.json (notas de 2023)
@@ -29,16 +29,33 @@ FUENTES = {
     ),
     "paso19": ("https://www.argentina.gob.ar/sites/default/files/2019-provisorios_paso.zip", "2019_PASO/ResultadosElectorales.csv"),
     "gen19": ("https://www.argentina.gob.ar/sites/default/files/2019-provisorios_generales.zip", "2019_Generales/ResultadosElectorales.csv"),
+    "gen15": ("https://www.argentina.gob.ar/sites/default/files/2015-provisorios_generales.zip", "2015_Generales/ResultadosElectorales.csv"),
+    "bal15": ("https://www.argentina.gob.ar/sites/default/files/2015-provisorios_ballotage.zip", "2015_Ballotage/ResultadosElectorales.csv"),
+    "paso17": ("https://www.argentina.gob.ar/sites/default/files/2017-provisorios_paso.zip", "2017_PASO/ResultadosElectorales.csv"),
+    "gen17": ("https://www.argentina.gob.ar/sites/default/files/2017-provisorios_generales.zip", "2017_Generales/ResultadosElectorales.csv"),
+    "paso21": ("https://www.argentina.gob.ar/sites/default/files/2021-provisorios_paso.zip", "2021_PASO/ResultadosElectorales.csv"),
+    "gen21": ("https://www.argentina.gob.ar/sites/default/files/2021-provisorios_generales.zip", "2021_Generales/ResultadosElectorales.csv"),
     "gen25": ("https://datos.mininterior.gob.ar/dataset/947e871a-650e-4b63-8939-ecb29acb717c/resource/"
               "a24110fb-bfcf-47a6-8aa7-2e53dab9caf5/download/elecciones_legislativas_2025.zip", "resultados2025.csv"),
 }
 # Cada año: hasta dos vueltas (tabla, nombre, cargo) y dos fuerzas (nombre, filtro SQL).
 # "f" es la fuerza ganadora del año: sobre ella se mide el desvío y el salto, para que la vara sea la misma.
+# En las legislativas cada coalición se presenta con nombres provinciales: se agrupan por nombre.
+# Juntos por el Cambio 2021: "Juntos", "Juntos por …", "Cambia …" y ECO + Vamos Corrientes; no "Juntos Somos Río Negro".
+JXC21 = ("(trim(agrupacion_nombre) = 'JUNTOS' or (agrupacion_nombre ilike '%JUNTOS POR%')"
+         " or agrupacion_nombre ilike 'CAMBIA %' or agrupacion_nombre ilike 'ECO + VAMOS%')")
 ANIOS = {
     2023: {"vueltas": [("gen", "General", 1), ("bal", "Balotaje", 1)], "cargo": "Presidente",
            "a": ("UxP", "agrupacion_id = 134"), "b": ("LLA", "agrupacion_id = 135"), "f": "b"},
     2019: {"vueltas": [("paso19", "PASO", 1), ("gen19", "General", 1)], "cargo": "Presidente",
            "a": ("Frente de Todos", "agrupacion_id = '136'"), "b": ("Juntos por el Cambio", "agrupacion_id = '135'"), "f": "a"},
+    2015: {"vueltas": [("gen15", "General", 1), ("bal15", "Balotaje", 1)], "cargo": "Presidente",
+           "a": ("FpV", "trim(agrupacion_id) = '0131'"), "b": ("Cambiemos", "trim(agrupacion_id) = '0135'"), "f": "b"},
+    2017: {"vueltas": [("paso17", "PASO", 3), ("gen17", "General", 3)], "cargo": "Diputados nacionales",
+           "a": ("Cambiemos", "(agrupacion_nombre ilike '%CAMBIEMOS%' or trim(agrupacion_nombre) = 'VAMOS JUNTOS')"),
+           "b": ("Unidad Ciudadana", "agrupacion_nombre ilike '%UNIDAD CIUDADANA%'"), "f": "a"},
+    2021: {"vueltas": [("paso21", "PASO", 3), ("gen21", "General", 3)], "cargo": "Diputados nacionales",
+           "a": ("Juntos", JXC21), "b": ("Frente de Todos", "agrupacion_nombre ilike '%FRENTE DE TODOS%'"), "f": "a"},
     2025: {"vueltas": [("gen25", "General", 3)], "cargo": "Diputados nacionales",
            "a": ("LLA", "agrupacion_nombre ilike '%LIBERTAD AVANZA%'"), "b": ("Fuerza Patria", "agrupacion_nombre ilike '%FUERZA PATRIA%'"), "f": "a"},
 }
@@ -71,17 +88,17 @@ def cargar(c: duckdb.DuckDBPyConnection) -> None:
             create table {nombre} as
             select distrito_id::int distrito_id, any_value(distrito_nombre) distrito,
                    seccion_id::int seccion_id, any_value(seccion_nombre) seccion,
-                   circuito_id::varchar circuito_id, mesa_id::int mesa_id, any_value(mesa_electores) electores,
+                   trim(circuito_id) circuito_id, mesa_id::int mesa_id, any_value(mesa_electores) electores,
                    sum(votos_cantidad) total,
                    sum(votos_cantidad) filter (votos_tipo = 'POSITIVO') positivos,
                    sum(votos_cantidad) filter ({cfg['a'][1]}) a,
                    sum(votos_cantidad) filter ({cfg['b'][1]}) b,
                    list(votos_cantidad) filter (votos_tipo = 'POSITIVO' and votos_cantidad >= 10) conteos
-            from read_csv('{csv_de(nombre).as_posix()}', all_varchar = true, types = {{'votos_cantidad': 'BIGINT', 'mesa_electores': 'BIGINT'}})
-            where cargo_id::int = {cargo} and coalesce(mesa_tipo, 'NATIVOS') = 'NATIVOS'
+            from read_csv('{csv_de(nombre).as_posix()}', all_varchar = true, ignore_errors = true, types = {{'votos_cantidad': 'BIGINT', 'mesa_electores': 'BIGINT'}})
+            where cargo_id::int = {cargo} and coalesce(mesa_tipo, 'NATIVOS') like 'NATIVO%'  -- 2017 dice NATIVO
             group by all_except_votos
             having sum(votos_cantidad) > 0
-            """.replace("all_except_votos", "distrito_id::int, seccion_id::int, circuito_id::varchar, mesa_id::int"))
+            """.replace("all_except_votos", "distrito_id::int, seccion_id::int, trim(circuito_id), mesa_id::int"))
 
 
 def filas(rel) -> list[dict]:

@@ -13,7 +13,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#f2ece0">
-<link rel="stylesheet" href="/css/diario.css?v=27">
+<link rel="stylesheet" href="/css/diario.css?v=28">
 <script>
 const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
 function cambiarTema() {
@@ -37,7 +37,7 @@ function cambiarTema() {
   </header>
 
   <aside>
-    <p><strong>Otras elecciones.</strong> <a href="/elecciones/">Todas</a> · <b>2019</b> · <a href="/elecciones/2023/">2023</a> · <a href="/elecciones/2025/">2025</a></p>
+    <p><strong>Otras elecciones.</strong> <a href="/elecciones/">Todas</a> · <a href="/elecciones/2015/">2015</a> · <a href="/elecciones/2017/">2017</a> · <b>2019</b> · <a href="/elecciones/2021/">2021</a> · <a href="/elecciones/2023/">2023</a> · <a href="/elecciones/2025/">2025</a></p>
     <p><strong>Cómo leer los gráficos.</strong> Cada línea corresponde a un circuito. Los puntos grises son sus mesas; la raya negra, la mediana; el punto rojo, la mesa analizada.</p>
     <p><strong>Metodología.</strong> El indicador z mide la distancia entre la mesa y la mediana de su circuito, en unidades de la dispersión habitual del circuito (desvío absoluto mediano). Un valor superior a 5 indica un caso atípico.</p>
     <p>Se consideraron mesas con al menos 50 votos positivos, en circuitos de 8 mesas o más.</p>
@@ -53,7 +53,7 @@ function cambiarTema() {
       <label>Número de mesa <input type="number" inputmode="numeric" min="1" required placeholder="1249"></label>
       <button type="submit">Ver</button>
     </form>
-    <p class="chico">Presidenciales 2019 y 2023, legislativas 2025. El número de mesa cambia en cada elección: está en tu constancia de voto o en el <a href="https://padron.gob.ar/" target="_blank" rel="noopener">padrón</a>.</p>
+    <p class="chico">Presidenciales 2015, 2019 y 2023; legislativas 2017, 2021 y 2025. El número de mesa cambia en cada elección: está en tu constancia de voto o en el <a href="https://padron.gob.ar/" target="_blank" rel="noopener">padrón</a>.</p>
     <div id="ficha-mesa" class="ficha" hidden></div>
   </section>
 
@@ -92,9 +92,9 @@ function cambiarTema() {
 <footer class="pie">
   <span class="firma" aria-hidden="true">a</span> Hecho por <a href="https://aheir.com.ar">Ale</a> con datos abiertos. Código en <a href="https://github.com/alheir/raaaaaro">GitHub</a>. <a href="/fuentes.html">Fuentes y licencias</a>.
 </footer>
-<script src="/js/graficos.js?v=27"></script>
-<script src="/js/mesa.js?v=27"></script>
-<script src="/js/musica.js?v=27"></script>
-<script src="/js/dock.js?v=27"></script>
+<script src="/js/graficos.js?v=28"></script>
+<script src="/js/mesa.js?v=28"></script>
+<script src="/js/musica.js?v=28"></script>
+<script src="/js/dock.js?v=28"></script>
 </body>
 </html>
