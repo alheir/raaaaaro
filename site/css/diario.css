@@ -349,3 +349,17 @@ h2 a:hover, h3 a:hover { text-decoration: underline; text-decoration-thickness: 
 @keyframes eq { from { height: 20%; } to { height: 100%; } }
 @keyframes llamar { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--rojo) 18%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .pastilla, .pastilla .eq i { animation: none !important; } }
+
+/* fila de la fecha: todo sobre la misma línea */
+.cabezal .fecha { align-items: center; }
+.cabezal .fecha > span { display: flex; align-items: center; gap: .5rem; min-height: 1.9rem; }
+.cabezal .fecha > span:nth-child(2) { justify-content: center; }
+.cabezal .fecha > span:last-child { justify-content: flex-end; }
+.tema { font-size: 1.25rem; line-height: 1; min-width: 1.9rem; min-height: 1.9rem; padding: 0; display: inline-grid; place-items: center; border: 1px solid transparent; border-radius: 50%; }
+.tema:hover { border-color: var(--filete); }
+.pastilla { margin-left: 0; height: 1.6rem; line-height: 1; }
+.oreja { cursor: pointer; }
+.oreja svg { transition: opacity .35s; }
+.oreja.cambia svg, .oreja.cambia figcaption { opacity: 0; }
+.pastilla.seguir { animation: llamar 1.2s ease-in-out infinite; }
+.pastilla.seguir::after { content: "· seguir"; }

@@ -45,10 +45,20 @@
       <path d="M2 96q10-6 20 0t20 0 20 0 20 0 18 0M10 104q10-5 20 0t20 0 20 0 20 0" stroke-width=".8"/>
       <path d="M6 36l4-14 4 14M10 30v6M80 34l5-16 5 16M85 26v8M60 36q3-10 6 0" stroke-width=".8"/></g>`],
   ];
-  const dia = Math.floor(Date.now() / 864e5);
-  const a = GRABADOS[dia % GRABADOS.length], b = GRABADOS[(dia + 3) % GRABADOS.length];
-  const oreja = ([pie, svg], lado) => `<figure class="oreja oreja-${lado}" aria-hidden="true">
-    <svg viewBox="0 0 100 120">${svg}</svg><figcaption>${pie}</figcaption></figure>`;
-  cab.insertAdjacentHTML("beforebegin", oreja(a, "izq"));
-  cab.insertAdjacentHTML("afterend", oreja(b, "der"));
+  // cambian solas cada día, como una edición; con un click se ve el siguiente
+  let i = Math.floor(Date.now() / 864e5) % GRABADOS.length;
+  const oreja = lado => `<figure class="oreja oreja-${lado}" title="Ver otro grabado"><svg viewBox="0 0 100 120"></svg><figcaption></figcaption></figure>`;
+  cab.insertAdjacentHTML("beforebegin", oreja("izq"));
+  cab.insertAdjacentHTML("afterend", oreja("der"));
+  const figs = [...document.querySelectorAll(".oreja")];
+  const pintar = () => figs.forEach((f, k) => {
+    const [pie, svg] = GRABADOS[(i + 3 * k) % GRABADOS.length];
+    f.querySelector("svg").innerHTML = svg;
+    f.querySelector("figcaption").textContent = pie;
+  });
+  pintar();
+  figs.forEach(f => f.addEventListener("click", () => {
+    figs.forEach(g => g.classList.add("cambia"));
+    setTimeout(() => { i = (i + 1) % GRABADOS.length; pintar(); figs.forEach(g => g.classList.remove("cambia")); }, 350);
+  }));
 })();
