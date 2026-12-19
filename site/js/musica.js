@@ -6,10 +6,10 @@
   const boton = document.getElementById("musica");
   if (!boton) return;
   const TEMAS = {
-    tango: { nombre: "Tango", titulo: "Tango de redacción", guinos: [29.5, 85.6] },  // la pifia y el sello: la "a" salta
-    milonga: { nombre: "Milonga", titulo: "Milonga del padrón", guinos: [] },
-    vals: { nombre: "Vals", titulo: "Vals de la imprenta", guinos: [] },
-    chamame: { nombre: "Chamamé", titulo: "Chamamé de la crecida", guinos: [] },
+    tango: { nombre: "Tango", titulo: "Tango de redacción", guinos: [29.5, 85.6] },  // la "a" salta: en el tango, la pifia y el sello; en los demás, la entrada de la parte B y el golpe final
+    milonga: { nombre: "Milonga", titulo: "Milonga del padrón", guinos: [31.3, 72.0] },
+    vals: { nombre: "Vals", titulo: "Vals de la imprenta", guinos: [36.8, 68.5] },
+    chamame: { nombre: "Chamamé", titulo: "Chamamé de la crecida", guinos: [31.0, 79.1] },
     cierre: { nombre: "Cierre", titulo: "Cierre de edición", guinos: [83.1, 106.2] },  // entra el tango grandioso; el chan-chán
   };
   const ORDEN = Object.keys(TEMAS);
