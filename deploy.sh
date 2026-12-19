@@ -9,6 +9,7 @@ test -s site/data/lugares.json || python pipeline/geografia.py
 python pipeline/test_sitio.py
 python pipeline/test_recortes.py
 python pipeline/sitemap.py
+python pipeline/seo.py
 for f in site/js/*.js; do node --check "$f"; done
 tar -C site \
   --exclude=./data/rios.json --exclude=./data/bancos.json --exclude=./data/sube.json --exclude=./data/sube_lineas.json \
