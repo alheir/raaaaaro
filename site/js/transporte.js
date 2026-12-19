@@ -3,14 +3,8 @@ const nro = (x, d = 0) => x.toLocaleString("es-AR", { maximumFractionDigits: d }
 const dia = (f, o = { weekday: "long", day: "numeric", month: "long" }) => new Date(f + "T12:00").toLocaleDateString("es-AR", o);
 const titulo = s => s.toLowerCase().replace(/(^|\s|\()(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
 
-// "BSAS_LINEA_388" -> "388", "LINEA_104_CAT" -> "104", "FFCC ROCA" -> "Tren Roca"
-function nombre(r) {
-  let n = r.linea.replace(/^FFCC[_ ]?/i, "Tren ");
-  if (n.startsWith("Tren ")) return titulo(n.replace(/_/g, " ")).replace("Sanm", "San Martín").replace("Sar", "Sarmiento");
-  n = n.replace(/^(BSAS_)?(LINEA|L[ÍI]NEA)[_ ]*/i, "").replace(/_[A-Z]+$/, "").replace(/_/g, " ").replace(/^0+(?=\d)/, "");
-  return (r.tipo === "SUBTE" ? "Subte " : "Línea ") + n;
-}
-const lugar = r => r.municipio && r.municipio !== "SN" ? `${titulo(r.municipio)}, ${titulo(r.provincia)}` : titulo(r.provincia);
+const nombre = r => r.nombre;
+const lugar = r => r.lugar;
 
 function serie(puntos, raros) {
   const W = 760, H = 220, P = 34;
@@ -40,7 +34,8 @@ function barras(r) {
 }
 
 function linea(r) {
-  const cambio = r.real === 0 ? "sin registros en la semana" : `${r.rel > 1 ? "+" : ""}${nro((r.rel - 1) * 100)}% respecto de lo esperado`;
+  const cambio = r.real === 0 ? "sin registros en la semana" : r.rel == null ? "línea nueva o sin historia"
+    : `${r.rel > 1 ? "+" : ""}${nro((r.rel - 1) * 100)}% respecto de lo esperado`;
   return `<li><div><strong>${esc(nombre(r))}</strong> <span class="meta">${esc(lugar(r))}</span>
     <span class="empresa">${esc(titulo(r.empresa))}</span></div>
     ${barras(r)}
@@ -62,3 +57,20 @@ fetch("/data/sube.json").then(r => r.json()).then(d => {
   document.getElementById("generado").textContent =
     `Datos del Ministerio de Transporte al ${dia(d.semana[6], { day: "numeric", month: "long", year: "numeric" })}${d.preliminar.length ? "; los de la última semana son preliminares" : ""}. Se actualiza todas las noches.`;
 });
+
+// ficha de una línea: /transporte/#linea=<id>
+function ficha() {
+  const id = decodeURIComponent((location.hash.match(/^#linea=(.+)$/) || [])[1] || "");
+  const caja = document.getElementById("ficha");
+  if (!id) { caja.hidden = true; return; }
+  fetch("/data/sube_lineas.json").then(r => r.json()).then(d => {
+    const r = d.lineas.find(x => x.id === id);
+    if (!r) { caja.hidden = true; return; }
+    caja.innerHTML = `<p class="volanta">Tu línea</p><ol class="lineas">${linea(r)}</ol>
+      <p class="chico">Por día, del ${dia(d.semana[0], { day: "numeric", month: "short" })} al ${dia(d.semana[6], { day: "numeric", month: "short" })}: ${r.dias.map(v => nro(v)).join(" · ")}.</p>`;
+    caja.hidden = false;
+    caja.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+}
+addEventListener("hashchange", ficha);
+ficha();

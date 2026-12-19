@@ -170,6 +170,16 @@ def main() -> None:
         if len(top) == TOP:
             break
 
+    # índice de todas las series candidatas, para el buscador y las fichas de /indicadores/#serie=<id>
+    z = {r["id"]: r["z"] for r in resultados}
+    indice = [[m["serie_id"], m["serie_descripcion"] or m["serie_titulo"], m["dataset_titulo"],
+               m["dataset_fuente"] or m["dataset_responsable"], FRECUENCIAS[m["indice_tiempo_frecuencia"]]["nombre"],
+               m["serie_unidades"], z.get(m["serie_id"])] for m in metas]
+    ruta = OUT.with_name("series.json")
+    ruta.write_text(json.dumps({"campos": ["id", "titulo", "dataset", "fuente", "frecuencia", "unidades", "z"], "series": indice},
+                               ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    ruta.chmod(0o644)
+
     out = {
         "fuente": "Series de Tiempo de la Administración Pública Nacional (apis.datos.gob.ar/series)",
         "generado": datetime.now().astimezone().isoformat(timespec="minutes"),

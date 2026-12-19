@@ -363,3 +363,21 @@ h2 a:hover, h3 a:hover { text-decoration: underline; text-decoration-thickness: 
 .oreja.cambia svg, .oreja.cambia figcaption { opacity: 0; }
 .pastilla.seguir { animation: llamar 1.2s ease-in-out infinite; }
 .pastilla.seguir::after { content: "· seguir"; }
+/* orejas apoyadas sobre el filete doble, con epígrafe de una línea */
+.oreja { top: auto; bottom: .55rem; width: 7.5rem; }
+.oreja svg { height: 6.2rem; }
+.oreja figcaption { white-space: nowrap; }
+.ficha { border: 2px solid var(--rojo); padding: .6rem 1rem 1rem; margin: 1rem 0; box-shadow: 4px 4px 0 var(--rojo); }
+
+/* buscador de la tapa */
+.buscador-tapa { position: relative; margin: 1rem 0 .4rem; display: grid; grid-template-columns: auto 1fr; gap: .2rem 1rem; align-items: baseline; }
+.buscador-tapa input { font: 1.25rem var(--serif); color: var(--tinta); background: transparent; border: 0; border-bottom: 2px solid var(--tinta); padding: .3rem 0; outline: none; width: 100%; }
+.buscador-tapa input:focus { border-color: var(--rojo); }
+.resultados { grid-column: 2; list-style: none; margin: 0; padding: 0; position: absolute; top: 100%; left: 0; right: 0; z-index: 5; background: var(--papel); box-shadow: 0 6px 18px rgb(0 0 0 / .12); }
+.resultados:empty { display: none; }
+.resultados li { border-bottom: 1px solid var(--filete); }
+.resultados li.chico { padding: .6rem .8rem; }
+.resultados a { display: grid; grid-template-columns: 7.5rem 1fr; gap: 0 .8rem; padding: .45rem .8rem; text-decoration: none; }
+.resultados a:hover, .resultados a:focus { background: color-mix(in srgb, var(--rojo) 7%, transparent); }
+.resultados .tipo { grid-row: span 2; font: .65rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--rojo); padding-top: .25rem; }
+@media (max-width: 600px) { .buscador-tapa { grid-template-columns: 1fr; } .resultados { grid-column: 1; } .resultados a { grid-template-columns: 1fr; } .resultados .tipo { grid-row: auto; } }

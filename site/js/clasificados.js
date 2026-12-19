@@ -108,7 +108,10 @@ fetch("/data/bancos.json").then(r => r.json()).then(d => {
     sec.querySelector(".rubro-intro").textContent = cfg.intro(r, d[id].length);
     distribucion(sec.querySelector(".dist"), d[id], cfg, r);
   }
-  pintar();
+  // /clasificados/#q=<entidad>: llega desde el buscador de la tapa
+  const q = decodeURIComponent((location.hash.match(/^#q=(.+)$/) || [])[1] || "");
+  if (q) { document.getElementById("buscar").value = q; pintar(q); document.getElementById("buscar").scrollIntoView({ block: "start" }); }
+  else pintar();
   let t;
   document.getElementById("buscar").addEventListener("input", e => { clearTimeout(t); t = setTimeout(() => pintar(e.target.value), 150); });
   document.getElementById("generado").textContent =

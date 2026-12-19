@@ -6,7 +6,7 @@
   const trama = (x1, y1, x2, y2, n, dx, dy) => Array.from({ length: n }, (_, i) =>
     `<path d="M${x1 + i * dx} ${y1 + i * dy}L${x2 + i * dx} ${y2 + i * dy}"/>`).join("");
   const GRABADOS = [
-    ["Obelisco, Buenos Aires", `<g ${T}>
+    ["Obelisco, CABA", `<g ${T}>
       <path d="M4 112H96M14 112l-10 6M86 112l10 6"/>
       <path d="M43 100h14v12H43zM45 100l2-76h6l2 76M47 24l3-12 3 12"/>
       <path d="M49 34h2v4h-2z"/>
@@ -20,7 +20,7 @@
       <g clip-path="url(#cerro)" stroke-width=".7">${trama(56, 20, 40, 100, 12, 4.5, 0)}</g>
       <path d="M2 100h96M10 106h20M60 106h30" stroke-width=".8"/>
       <path d="M14 30q4-3 8 0q4-3 8 0M70 18q3-2 6 0q3-2 6 0" stroke-width=".8"/></g>`],
-    ["Faro Les Éclaireurs, Ushuaia", `<g ${T}>
+    ["Faro, Ushuaia", `<g ${T}>
       <path d="M38 104l4-54h16l4 54zM40 50h20M44 50v-7h12v7M42 43h16l-8-7z"/>
       <path d="M41 62h18l-.6 8H40.6zM39.8 80h20.4l.6 8H39z" fill="var(--rojo)" stroke="var(--rojo)"/>
       <path d="M20 104q30-14 60 0z"/>
@@ -33,12 +33,12 @@
       <path d="M2 112h96M8 116h18M64 116h28" stroke-width=".8"/>
       <circle cx="80" cy="22" r="9"/>
       <path d="M80 8v-4M92 22h4M89 12l3-3M71 12l-3-3" stroke-width=".8"/></g>`],
-    ["Ballena franca, Península Valdés", `<g ${T}>
+    ["Ballena, Chubut", `<g ${T}>
       <path d="M50 92c-2-14-10-28-30-36c10 0 22 4 28 10c-2-10 4-20 10-24c-2 10-2 22 2 30c6-6 18-10 28-8c-18 8-26 18-28 30"/>
       <path d="M48 92h12"/>
       <path d="M2 98q8-5 16 0t16 0 16 0 16 0 16 0 16 0M2 106q8-5 16 0t16 0 16 0 16 0 16 0 16 0M10 114q8-5 16 0t16 0 16 0 16 0" stroke-width=".8"/>
       <path d="M44 86l2 6M66 86l-2 6M40 80l-6-4M70 80l6-4" stroke-width=".6" stroke-dasharray="1 3"/></g>`],
-    ["Cataratas del Iguazú, Misiones", `<g ${T}>
+    ["Iguazú, Misiones", `<g ${T}>
       <path d="M2 40q24-8 48 0t48 0M2 66q20-6 40 0t40 0 16-2"/>
       ${trama(8, 42, 8, 64, 23, 4, 0)}
       ${trama(6, 68, 6, 92, 22, 4, 0)}

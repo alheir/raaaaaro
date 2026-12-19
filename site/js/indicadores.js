@@ -35,3 +35,31 @@ fetch("/data/indicadores.json").then(r => r.json()).then(d => {
   document.getElementById("generado").textContent =
     `Calculado el ${new Date(d.generado).toLocaleDateString("es-AR", { dateStyle: "long" })}. Se actualiza una vez por semana.`;
 });
+
+// ficha de una serie: /indicadores/#serie=<id>, con los datos en vivo de la API
+function ficha() {
+  const id = decodeURIComponent((location.hash.match(/^#serie=(.+)$/) || [])[1] || "");
+  const caja = document.getElementById("ficha");
+  if (!id) { caja.hidden = true; return; }
+  caja.hidden = false;
+  caja.innerHTML = `<p class="volanta">La serie que buscaste</p><p class="meta">Consultando la API de Series de Tiempo…</p>`;
+  caja.scrollIntoView({ behavior: "smooth", block: "center" });
+  Promise.all([
+    fetch(`https://apis.datos.gob.ar/series/api/series/?ids=${encodeURIComponent(id)}&limit=5000&metadata=full`).then(r => r.json()),
+    fetch("/data/series.json").then(r => r.json()).catch(() => null),
+  ]).then(([d, idx]) => {
+    const m = d.meta[1], datos = d.data.filter(x => x[1] != null), serie = datos.slice(-60).map(x => x[1]);
+    const fila = idx?.series.find(x => x[0] === id);
+    const ult = datos[datos.length - 1];
+    const z = fila?.[6];
+    caja.innerHTML = `<p class="volanta">${esc(m.dataset.source || m.dataset.publisher?.name || "")} · ${esc(fila?.[4] || "")}</p>
+      <h3>${esc(m.field.description || m.field.title)}</h3>
+      <p class="dataset">${esc(m.dataset.title)}</p>
+      ${linea(serie)}
+      <p>Último dato (${fecha(ult[0], fila?.[4])}): <b>${nro(ult[1])}</b> ${esc(m.field.units || "")}.
+        ${z == null ? "" : Math.abs(z) >= 3 ? `<b class="rojo">Su último movimiento fue ${nro(Math.abs(z), 0)} veces más grande que lo habitual.</b>` : "Su último movimiento está dentro de lo habitual."}</p>
+      <p class="meta"><a href="https://apis.datos.gob.ar/series/api/series/?ids=${encodeURIComponent(id)}&format=csv&limit=5000">Datos crudos (CSV)</a></p>`;
+  }).catch(() => { caja.innerHTML = `<p class="meta">La API de Series de Tiempo no respondió. Probá de nuevo en un rato.</p>`; });
+}
+addEventListener("hashchange", ficha);
+ficha();
