@@ -10,6 +10,7 @@
     milonga: { nombre: "Milonga", titulo: "Milonga del padrón", guinos: [] },
     vals: { nombre: "Vals", titulo: "Vals de la imprenta", guinos: [] },
     chamame: { nombre: "Chamamé", titulo: "Chamamé de la crecida", guinos: [] },
+    cierre: { nombre: "Cierre", titulo: "Cierre de edición", guinos: [83.1, 106.2] },  // entra el tango grandioso; el chan-chán
   };
   const ORDEN = Object.keys(TEMAS);
   let modo = localStorage.getItem("musica-modo") || "todas";
