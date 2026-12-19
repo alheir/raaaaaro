@@ -395,7 +395,7 @@ def zamba(t0, pivote):
                 break
 
     metro(t0, "6/8", "Dm")
-    melodia(QUENA, A[:7] + [[(69, 0, 4), (67, 4, 2), (64, 6, 4), (61, 10, 2)]], t0, C, 78, legato=.92)
+    melodia(QUENA, A[:7] + [[(69, 0, 4), (66, 4, 2), (62, 6, 6)]], t0, C, 78, legato=.92)
     base(ARM[:7] + [pivote], t0)
     return t0 + 8 * C
 
@@ -486,7 +486,8 @@ def cierre(ruta):
             [(73, 0, 3), (76, 3, 1), (79, 4, 4), (77, 10, 1), (76, 11, 1), (74, 12, 2), (73, 14, 2)],
             [(74, 0, 2), (69, 2, 2), (74, 4, 2), (77, 6, 2), (81, 8, 4), (86, 12, 4)],
             [(85, 0, 16)]]
-    TEMA_PASE = TEMA[:7] + [[(83, 0, 8), (80, 8, 8)]]  # la primera vuelta termina en mi 7, hacia la milonga
+    # la primera vuelta termina en mi 7 y el bandoneón sube por si-do-re al mi con que arranca la milonga
+    TEMA_PASE = TEMA[:7] + [[(83, 0, 8), (80, 8, 2), (71, 10, 2), (72, 12, 2), (74, 14, 2)]]
     tempos = []  # (tick, bpm), para ubicar en segundos los guiños de la "a"
 
     def a_tempo(t, bpm):
@@ -514,6 +515,10 @@ def cierre(ruta):
                 for n in notas:
                     nota(PIANO, n, t + g * S + random.randint(-4, 4), S, vel - (0 if g in (0, 8) else 16))
 
+    def anacrusa(canal, notas, t):  # el tema que entra se anuncia con tres corcheas antes del compás de unión
+        for k, n in enumerate(notas):
+            nota(canal, n, t - (len(notas) - k) * 2 * S, 2 * S - 20, 66 + 6 * k)
+
     def rampa(t0, largo, desde, hasta, pasos=8):  # accelerando o ritardando a lo largo del compás de pase
         for k in range(pasos):
             a_tempo(t0 + largo * k // pasos, round(desde + (hasta - desde) * (k + 1) / pasos))
@@ -533,13 +538,13 @@ def cierre(ruta):
     # 3. milonga en la menor -> re 7; 4. vals en sol -> mi 7; 5. chamamé en la -> la 7, cada pase con su rampa
     pulsos = [(0, 2 * 60 / 116)]  # (segundo, período): el latido de la "a", un pulso por tiempo fuerte
     pulsos.append((segundos(t), 2 * 60 / 138))
-    t_ini = t; t = milonga(t0=t, pivote="D7"); rampa(t - (t - t_ini) // 8, (t - t_ini) // 8, 138, 176)
+    t_ini = t; t = milonga(t0=t, pivote="D7"); anacrusa(VIOLIN, (66, 67, 69), t); rampa(t - (t - t_ini) // 8, (t - t_ini) // 8, 138, 176)
     pulsos.append((segundos(t), 3 * 60 / 176))
-    t_ini = t; t = vals(t0=t, pivote="E7"); rampa(t - (t - t_ini) // 16, (t - t_ini) // 16, 176, 116)
+    t_ini = t; t = vals(t0=t, pivote="E7"); anacrusa(ACORDEON, (71, 73, 74), t); rampa(t - (t - t_ini) // 16, (t - t_ini) // 16, 176, 116)
     pulsos.append((segundos(t), 1.5 * 60 / 116))
-    t_ini = t; t = chamame(t0=t, pivote="A7"); rampa(t - (t - t_ini) // 16, (t - t_ini) // 16, 116, 90)
+    t_ini = t; t = chamame(t0=t, pivote="A7"); anacrusa(QUENA, (64, 65, 67), t); rampa(t - (t - t_ini) // 16, (t - t_ini) // 16, 116, 90)
     pulsos.append((segundos(t), 2 * 60 / 90))
-    t_ini = t; t = zamba(t, "D7"); rampa(t - (t - t_ini) // 8, (t - t_ini) // 8, 90, 168)
+    t_ini = t; t = zamba(t, "D7"); anacrusa(VIOLIN, (66, 67, 69), t); rampa(t - (t - t_ini) // 8, (t - t_ini) // 8, 90, 168)
     pulsos.append((segundos(t), 1.5 * 60 / 168))
     t_ini = t; t = chacarera(t0=t, pivote="A7"); rampa(t - (t - t_ini) // 8, (t - t_ini) // 8, 168, 92)
     pulsos.append((segundos(t), 2 * 60 / 92))
