@@ -470,3 +470,19 @@ select, select option { background: var(--papel); color: var(--tinta); }
   background-size: 4px 4px; background-position: 4px 52%, 8px 52%; background-repeat: no-repeat; }
 .elegir-musica:focus-visible { outline: 1px solid var(--rojo); border-radius: 2px; }
 .elegir-musica option { color: var(--tinta); background: var(--papel); }
+
+/* celulares: campos a todo el ancho, gráficos chicos con desplazamiento lateral, tablas anchas apiladas */
+.tu-mesa .campo, .campo { width: min(26rem, 100%); }
+@media (max-width: 600px) {
+  .buscador-tapa input, .buscador input, .tu-mesa .campo { font-size: 1.05rem; width: 100%; flex-basis: 100%; }
+  .tapa > * { min-width: 0; }  /* que el gráfico ancho no estire la columna */
+  #portada { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .portada svg { min-width: 560px; }
+  .tu-mesa label:has(.campo) { width: 100%; }
+  .tu-mesa select { width: 100%; }
+  #homonimos thead { display: none; }
+  #homonimos tr { display: grid; grid-template-columns: 1fr 1fr; gap: .2rem 1rem; padding: .6rem 0; border-bottom: 1px solid var(--filete); }
+  #homonimos td { border: 0; padding: 0; }
+  #homonimos td:first-child, #homonimos td.num { grid-column: 1 / -1; text-align: left; }
+  #homonimos td.num::before { content: "Separación: "; color: var(--gris); font-size: .85rem; }
+}

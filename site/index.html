@@ -15,7 +15,7 @@
 <link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#f2ece0">
-<link rel="stylesheet" href="css/diario.css?v=50">
+<link rel="stylesheet" href="css/diario.css?v=51">
 <script>
 const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
 function cambiarTema() {
@@ -37,7 +37,7 @@ function cambiarTema() {
 
 <form class="buscador-tapa" role="search">
   <label for="busqueda" class="meta">Buscá lo tuyo</label>
-  <input id="busqueda" type="search" autocomplete="off" placeholder="Tu mesa, tu línea de colectivo, tu río, tu banco…">
+  <input id="busqueda" type="search" autocomplete="off" placeholder="Mesa, colectivo, río, banco…">
   <ul id="resultados" class="resultados"></ul>
 </form>
 
@@ -140,7 +140,7 @@ const reloj = () => document.getElementById("hora").textContent =
 reloj(); setInterval(reloj, 1000);
 document.getElementById("hoy").textContent = new Date().toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " · Año I · N° 9";
 </script>
-<script src="/js/graficos.js?v=50"></script>
+<script src="/js/graficos.js?v=51"></script>
 <script>
 // cintillo: lo fijo (elecciones, árboles) más un renglón por sección con datos del día
 const cintillo = document.getElementById("cintillo"), fijos = cintillo.innerHTML.trim(), vivos = {};
@@ -186,9 +186,9 @@ fetch("/data/bancos.json").then(r => r.json()).then(d => {
   cinta("bancos", `Préstamo personal: costo financiero total mediano de ${med}% anual (BCRA)`);
 });
 </script>
-<script src="/js/buscador.js?v=50"></script>
-<script src="/js/orejas.js?v=50"></script>
-<script src="/js/musica.js?v=50"></script>
-<script src="/js/dock.js?v=50"></script>
+<script src="/js/buscador.js?v=51"></script>
+<script src="/js/orejas.js?v=51"></script>
+<script src="/js/musica.js?v=51"></script>
+<script src="/js/dock.js?v=51"></script>
 </body>
 </html>
