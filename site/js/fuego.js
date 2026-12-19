@@ -26,9 +26,20 @@ function linea(serie, W = 220, H = 36) {
 }
 
 const mapa = L.map("mapa", { zoomControl: true, attributionControl: true }).setView([-38.5, -64], 4);
-L.tileLayer("https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/mapabase_gris@EPSG%3A3857@png/{z}/{x}/{y}.png", {
+// fondo del IGN; si no responde (pasa seguido), Esri gris sin rótulos para que el mapa no quede vacío
+const ign = L.tileLayer("https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/mapabase_gris@EPSG%3A3857@png/{z}/{x}/{y}.png", {
   tms: true, maxZoom: 15, attribution: '<a href="https://www.ign.gob.ar">IGN</a> · CONAE · INA',
 }).addTo(mapa);
+let suplente = null;
+const usarSuplente = () => {
+  if (suplente) return;
+  mapa.removeLayer(ign);
+  suplente = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+    maxZoom: 15, attribution: "Esri, HERE, Garmin · CONAE · INA",
+  }).addTo(mapa);
+};
+ign.on("tileerror", usarSuplente);
+setTimeout(() => { if (!suplente && !Object.values(ign._tiles || {}).some(t => t.loaded)) usarSuplente(); }, 6000);
 mapa.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
 
 let focos = [], estaciones = [], marca = null;

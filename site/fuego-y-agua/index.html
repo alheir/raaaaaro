@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#f2ece0">
 <link rel="stylesheet" href="/vendor/leaflet.css">
-<link rel="stylesheet" href="/css/diario.css?v=13">
+<link rel="stylesheet" href="/css/diario.css?v=14">
 <script>
 const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
 function cambiarTema() {
@@ -40,7 +40,7 @@ function cambiarTema() {
     <p><strong>Cómo leer el mapa.</strong> Los puntos rojos son focos de calor de las últimas 24 horas. Los círculos son estaciones hidrométricas: cuanto más relleno, más alto está el río en relación con su último año.</p>
     <p><strong>Aclaración.</strong> Un foco de calor no equivale a un incendio confirmado. Es un píxel con temperatura superior a la de su entorno, que puede corresponder a un incendio forestal, una quema de pastizales o una fuente industrial. Cada píxel del GOES cubre unos 2 kilómetros.</p>
     <p><strong>Metodología.</strong> El <a href="https://es.wikipedia.org/wiki/Percentil" target="_blank" rel="noopener">percentil</a> compara la última altura registrada con los promedios diarios de los últimos doce meses en la misma estación. Un 100% indica el valor más alto del período.</p>
-    <p>Fuentes: focos de calor de la <a href="https://focosdecalor.conae.gov.ar">CONAE</a> (GOES-19), alturas del <a href="https://alerta.ina.gob.ar">INA</a>, mapa base del <a href="https://www.ign.gob.ar">IGN</a>. Los focos y las series de cada estación se consultan en tiempo real; los rankings se actualizan una vez por día.</p>
+    <p>Fuentes: focos de calor de la <a href="https://focosdecalor.conae.gov.ar">CONAE</a> (GOES-19), alturas del <a href="https://alerta.ina.gob.ar">INA</a>, mapa base del <a href="https://www.ign.gob.ar">IGN</a> (o de Esri cuando el IGN no responde). Los focos y las series de cada estación se consultan en tiempo real; los rankings se actualizan una vez por día.</p>
   </aside>
 
   <section class="mapa-wrap">
@@ -95,7 +95,8 @@ function cambiarTema() {
   <span class="firma" aria-hidden="true">a</span> Hecho por <a href="https://aheir.com.ar">Ale</a> con datos abiertos. Código en <a href="https://github.com/alheir/raaaaaro">GitHub</a>. <a href="/fuentes.html">Fuentes y licencias</a>.
 </footer>
 <script src="/vendor/leaflet.js"></script>
-<script src="/js/fuego.js?v=13"></script>
-<script src="/js/musica.js?v=13"></script>
+<script src="/js/fuego.js?v=14"></script>
+<script src="/js/musica.js?v=14"></script>
+<script src="/js/dock.js?v=14"></script>
 </body>
 </html>
