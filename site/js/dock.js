@@ -1,11 +1,13 @@
-// Botonera flotante: arriba, abajo, día/noche y tango. Aparece cuando el cabezal ya no se ve.
+// Botonera flotante: tapa, arriba, abajo, día/noche y tango. Aparece cuando el cabezal ya no se ve.
 (() => {
   const cab = document.querySelector(".cabezal"), musica = document.getElementById("musica");
   if (!cab) return;
   const dock = document.createElement("nav");
   dock.className = "dock";
   dock.setAttribute("aria-label", "Atajos");
+  const enTapa = location.pathname === "/" || location.pathname === "/index.html";
   dock.innerHTML = `
+    ${enTapa ? "" : '<a href="/" class="a-tapa" aria-label="Volver a la tapa" title="Tapa">a</a>'}
     <button data-a="arriba" aria-label="Ir arriba" title="Arriba">↑</button>
     <button data-a="abajo" aria-label="Ir abajo" title="Abajo">↓</button>
     <button data-a="tema" aria-label="Cambiar entre edición de día y de noche" title="Día / noche">◐</button>

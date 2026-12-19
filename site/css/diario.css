@@ -391,10 +391,10 @@ h2 a:hover, h3 a:hover { text-decoration: underline; text-decoration-thickness: 
 .dock { position: fixed; right: 1rem; bottom: 1rem; z-index: 1000; display: flex; flex-direction: column; gap: .35rem;
   opacity: 0; transform: translateY(.5rem); pointer-events: none; transition: opacity .25s, transform .25s; }
 .dock.visible { opacity: 1; transform: none; pointer-events: auto; }
-.dock button { width: 2.4rem; height: 2.4rem; display: grid; place-items: center;
+.dock button, .dock .a-tapa { width: 2.4rem; height: 2.4rem; display: grid; place-items: center;
   font: 1.05rem var(--mono); color: var(--tinta); background: var(--papel); border: 1px solid var(--tinta); border-radius: 50%;
   box-shadow: 2px 2px 0 var(--filete); }
-.dock button:hover { color: var(--rojo); border-color: var(--rojo); }
+.dock button:hover, .dock .a-tapa:hover { color: var(--rojo); border-color: var(--rojo); }
 .dock [data-a="tango"] { color: var(--rojo); border-color: var(--rojo); }
 .dock [data-a="tango"][aria-pressed="true"] { background: var(--rojo); color: var(--papel); }
 .dock [data-a="tango"][aria-pressed="true"] .eq i { animation: eq .9s ease-in-out infinite alternate; }
@@ -451,3 +451,4 @@ select, select option { background: var(--papel); color: var(--tinta); }
 .revelar { opacity: 0; transform: translateY(10px); transition: opacity .6s ease-out, transform .6s ease-out; }
 .revelar.visto { opacity: 1; transform: none; }
 .cifra, .cifra-chica { font-variant-numeric: tabular-nums; }
+.dock .a-tapa { font: 400 1.7rem/1 "Caslon Display", var(--serif); color: var(--rojo); text-decoration: none; padding-bottom: .25rem; box-sizing: border-box; }
