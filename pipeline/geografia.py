@@ -111,7 +111,11 @@ def main() -> None:
                 if a["provincia"] != b["provincia"]:
                     pares.append((km((a["lat"], a["lon"]), (b["lat"], b["lon"])), a, b))
     pares.sort(key=lambda p: p[0])
-    cercanos = [{"nombre": a["nombre"], "km": round(d, 1), "a": a, "b": b} for d, a, b in pares[:10]]
+    vistos, cercanos = set(), []  # un solo par por nombre: el más cercano
+    for d, a, b in pares:
+        if a["nombre"] not in vistos and len(cercanos) < 10:
+            vistos.add(a["nombre"])
+            cercanos.append({"nombre": a["nombre"], "km": round(d, 1), "a": a, "b": b})
 
     out = {
         "fuente": "BAHRA, Base de Asentamientos Humanos de la República Argentina (datos.gob.ar)",

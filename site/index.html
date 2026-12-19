@@ -13,7 +13,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#f2ece0">
-<link rel="stylesheet" href="css/diario.css?v=20">
+<link rel="stylesheet" href="css/diario.css?v=21">
 <script>
 const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
 function cambiarTema() {
@@ -25,7 +25,7 @@ function cambiarTema() {
 </head>
 <body>
 <header class="cabezal">
-  <div class="fecha"><span><button class="tema" onclick="cambiarTema()" aria-label="Cambiar entre edición de día y de noche">◐</button> <span class="ciudad">Buenos Aires,</span> <time id="hora"></time></span><span id="hoy">Año I · N° 5</span><span><button class="pastilla" id="musica" aria-pressed="false" aria-label="Tango de redacción (apagado)" title="Música de fondo"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span> Tango</button> <span class="precio">Precio: gratis</span></span></div>
+  <div class="fecha"><span><button class="tema" onclick="cambiarTema()" aria-label="Cambiar entre edición de día y de noche">◐</button> <span class="ciudad">Buenos Aires,</span> <time id="hora"></time></span><span id="hoy">Año I · N° 6</span><span><button class="pastilla" id="musica" aria-pressed="false" aria-label="Tango de redacción (apagado)" title="Música de fondo"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span> Tango</button> <span class="precio">Precio: gratis</span></span></div>
   <h1><a href="/" aria-label="raaaaaro">raaa<span class="rara">a</span>aro</a></h1>
   <p class="lema">Datos públicos argentinos, leídos con lupa</p>
 </header>
@@ -101,11 +101,18 @@ function cambiarTema() {
     <p class="mas">El ranking semanal →</p>
   </a>
   <a class="seccion" href="elecciones/">
-    <p class="volanta">Elecciones 2023</p>
-    <h3>El ranking de mesas</h3>
-    <span class="cifra">104.520</span>
-    <p>mesas comparadas con sus vecinas de circuito. Las que más se apartan, una por una.</p>
-    <p class="mas">Ver el ranking →</p>
+    <p class="volanta">Elecciones 2019 · 2023 · 2025</p>
+    <h3>Mesa por mesa</h3>
+    <span class="cifra">307.512</span>
+    <p>mesas de tres elecciones comparadas con sus vecinas de circuito. Buscá la tuya.</p>
+    <p class="mas">Las notas y el buscador →</p>
+  </a>
+  <a class="seccion" href="geografia/">
+    <p class="volanta">Geografía · Nuevo</p>
+    <h3>Nombres y distancias</h3>
+    <span class="cifra">400 m</span>
+    <p>separan a Las Palmitas de Catamarca de Las Palmitas de Santiago del Estero.</p>
+    <p class="mas">Homónimos, pueblos solos y mojones →</p>
   </a>
 </section>
 
@@ -116,9 +123,9 @@ function cambiarTema() {
 const reloj = () => document.getElementById("hora").textContent =
   new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "America/Argentina/Buenos_Aires" }) + " h";
 reloj(); setInterval(reloj, 15000);
-document.getElementById("hoy").textContent = new Date().toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " · Año I · N° 5";
+document.getElementById("hoy").textContent = new Date().toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " · Año I · N° 6";
 </script>
-<script src="/js/graficos.js?v=20"></script>
+<script src="/js/graficos.js?v=21"></script>
 <script>
 fetch("/data/rios.json").then(r => r.json()).then(d => {
   document.getElementById("cifra-rios").textContent = d.en_alerta.length;
@@ -141,9 +148,9 @@ fetch("/data/bancos.json").then(r => r.json()).then(d => {
   document.getElementById("titular-bancos").textContent = `es el costo financiero total anual más alto informado al BCRA para un préstamo personal. La mediana es ${Math.round(d.resumen.cft.mediana)}%.`;
 });
 </script>
-<script src="/js/buscador.js?v=20"></script>
-<script src="/js/orejas.js?v=20"></script>
-<script src="/js/musica.js?v=20"></script>
-<script src="/js/dock.js?v=20"></script>
+<script src="/js/buscador.js?v=21"></script>
+<script src="/js/orejas.js?v=21"></script>
+<script src="/js/musica.js?v=21"></script>
+<script src="/js/dock.js?v=21"></script>
 </body>
 </html>

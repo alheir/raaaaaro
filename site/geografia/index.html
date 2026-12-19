@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geografía rara · raaaaaro</title>
+<meta name="description" content="Pueblos homónimos a metros de distancia, el más aislado del país y otros datos de los 13.522 asentamientos del registro oficial.">
+<meta property="og:title" content="Dos Las Palmitas a 400 metros · raaaaaro">
+<meta property="og:description" content="Pueblos homónimos a metros de distancia, el más aislado del país y otros datos de los 13.522 asentamientos del registro oficial.">
+<meta property="og:image" content="https://raaaaaro.aheir.com.ar/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#f2ece0">
+<link rel="stylesheet" href="/css/diario.css?v=21">
+<script>
+const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
+function cambiarTema() {
+  const noche = document.documentElement.dataset.tema ? document.documentElement.dataset.tema === "noche" : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.tema = noche ? "dia" : "noche";
+  localStorage.setItem("tema", document.documentElement.dataset.tema);
+}
+</script>
+</head>
+<body>
+<header class="cabezal">
+  <div class="fecha"><span><button class="tema" onclick="cambiarTema()" aria-label="Cambiar entre edición de día y de noche">◐</button> Geografía</span><span>Nombres y distancias</span><span><button class="pastilla" id="musica" aria-pressed="false" aria-label="Tango de redacción (apagado)" title="Música de fondo"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span> Tango</button> <a href="/">← Tapa</a></span></div>
+  <h1><a href="/" aria-label="raaaaaro">raaa<span class="rara">a</span>aro</a></h1>
+</header>
+
+<article class="nota">
+  <header>
+    <p class="volanta">Geografía · Nombres y distancias</p>
+    <h2>Dos Las Palmitas a 400 metros, una en cada provincia</h2>
+    <p class="bajada">El registro oficial de asentamientos humanos tiene 13.522 pueblos, parajes, escuelas rurales y bases. Entre ellos hay homónimos separados por un límite provincial, nombres de tres letras y un pueblo cuyo vecino más cercano está a 81 kilómetros.</p>
+  </header>
+
+  <aside>
+    <p><strong>Qué se cuenta.</strong> La base incluye localidades, entidades y "sitios edificados", que en su mayoría son escuelas rurales. Todos cuentan como vecinos.</p>
+    <p><strong>Distancias.</strong> En línea recta sobre la esfera terrestre, de punto a punto. No es la distancia por ruta.</p>
+    <p><strong>Tildes.</strong> La base registra los nombres sin tildes; se repusieron solo en los nombres de provincia.</p>
+    <p>Fuente: <a href="https://datos.gob.ar/dataset/localidades-bahra">Base de Asentamientos Humanos de la República Argentina (BAHRA)</a>, IGN, INDEC y Ministerio de Educación. <a href="https://github.com/alheir/raaaaaro/blob/main/pipeline/geografia.py">Cómo se calculó</a>.</p>
+  </aside>
+
+  <section>
+    <h3>Mismo nombre, otra provincia, a un paso</h3>
+    <p>Pares de asentamientos que se llaman igual, quedan en provincias distintas y están a menos de un kilómetro.</p>
+    <table id="homonimos"></table>
+  </section>
+
+  <section>
+    <h3>Los más solos</h3>
+    <p>Asentamientos cuyo vecino más próximo, de cualquier tipo, está más lejos.</p>
+    <table id="aislados"></table>
+    <p class="chico" id="antartida"></p>
+  </section>
+
+  <section>
+    <h3>Los nombres que más se repiten</h3>
+    <table id="repetidos"></table>
+  </section>
+
+  <section>
+    <h3>Pueblos con nombre de mojón</h3>
+    <p id="km-intro"></p>
+    <table id="kilometros"></table>
+  </section>
+
+  <section>
+    <h3>Los nombres más cortos</h3>
+    <p id="cortos"></p>
+  </section>
+</article>
+
+<footer class="pie">
+  <span class="firma" aria-hidden="true">a</span> Hecho por <a href="https://aheir.com.ar">Ale</a> con datos abiertos. Código en <a href="https://github.com/alheir/raaaaaro">GitHub</a>. <a href="/fuentes.html">Fuentes y licencias</a>.
+</footer>
+<script src="/js/geografia.js?v=21"></script>
+<script src="/js/musica.js?v=21"></script>
+<script src="/js/dock.js?v=21"></script>
+</body>
+</html>
