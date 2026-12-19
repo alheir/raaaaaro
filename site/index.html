@@ -3,19 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>raaaaaro · Datos públicos argentinos, leídos con lupa</title>
+<title>La Argentina entre paréntesis · raaaaaro</title>
 <link rel="canonical" href="https://raaaaaro.aheir.com.ar/">
-<meta name="description" content="Rarezas en datos públicos argentinos: mesas electorales, colectivos, ríos e incendios.">
-<link rel="preload" href="fonts/libre-caslon-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<meta property="og:title" content="raaaaaro">
-<meta property="og:description" content="Datos públicos argentinos, leídos hasta que algo no cierra.">
+<meta name="description" content="Las Palmitas figura en Santiago del Estero. Entre paréntesis dice que la censaron en Catamarca.">
+<link rel="preload" href="/fonts/libre-caslon-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:url" content="https://raaaaaro.aheir.com.ar/">
+<meta property="og:title" content="La Argentina entre paréntesis">
+<meta property="og:description" content="Las Palmitas figura en Santiago del Estero. Entre paréntesis dice que la censaron en Catamarca.">
 <meta property="og:image" content="https://raaaaaro.aheir.com.ar/og/tapa.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#f2ece0">
-<link rel="stylesheet" href="css/diario.css?v=51">
+<link rel="stylesheet" href="/css/diario.css?v=53">
+<link rel="stylesheet" href="/css/buscador.css?v=53">
 <script>
 const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
 function cambiarTema() {
@@ -27,168 +29,74 @@ function cambiarTema() {
 </head>
 <body>
 <header class="cabezal">
-  <div class="fecha"><span><button class="tema" onclick="cambiarTema()" aria-label="Cambiar entre edición de día y de noche">◐</button> <span class="ciudad">Buenos Aires,</span> <time id="hora"></time></span><span id="hoy">Año I · N° 9</span><span><button class="pastilla" id="musica" aria-pressed="false" aria-label="Tango de redacción (apagado)" title="Música de fondo"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span> Tango</button> <span class="precio">Precio: gratis</span></span></div>
+  <div class="fecha"><span><button class="tema" onclick="cambiarTema()" aria-label="Cambiar entre edición de día y de noche">◐</button> <span class="ciudad">Buenos Aires,</span> <time id="hora"></time></span><span id="hoy"></span><span><button class="pastilla" id="musica" aria-pressed="false" aria-label="Tango de redacción (apagado)" title="Música de fondo"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span> Tango</button> <span class="precio">Precio: gratis</span></span></div>
   <h1><a href="/" aria-label="raaaaaro">raaa<span class="rara">a</span>aro</a></h1>
-  <p class="lema">Datos públicos argentinos, leídos con lupa</p>
+  <p class="lema">Rarezas de los datos públicos argentinos, bajo la lupa</p>
 </header>
-<div class="cintillo" aria-hidden="true"><div id="cintillo">
-  <span>595.331 mesas revisadas en seis elecciones</span><span>PASO 2017: 626 mesas con más votos que electores, casi todas por error de carga</span><span>61 especies de árbol con un solo ejemplar en la Ciudad</span>
-</div></div>
 
+<nav class="indice meta" aria-label="Secciones">
+  <a href="/geografia/">Geografía</a><a href="/arboles/">Árboles</a>
+  <a href="/transporte/">Transporte</a><a href="/fuego-y-agua/">Fuego y agua</a>
+  <a href="/elecciones/">Elecciones</a><a href="/dominios/">Dominios .ar</a>
+  <a href="/clasificados/">Bancos</a><a href="/indicadores/">Indicadores</a>
+</nav>
 <form class="buscador-tapa" role="search">
   <label for="busqueda" class="meta">Buscá lo tuyo</label>
-  <input id="busqueda" type="search" autocomplete="off" placeholder="Mesa, colectivo, río, banco…">
+  <input id="busqueda" type="search" autocomplete="off" placeholder="Bella Vista, línea 60, Gaona…">
   <ul id="resultados" class="resultados"></ul>
 </form>
 
-<main class="tapa">
+<div class="cierre meta"><span>La Argentina entre paréntesis · <time datetime="2026-12-19">19 de diciembre de 2026</time></span><a href="/archivo/">Tapas anteriores</a></div>
+<main class="tapa edicion">
   <article>
-    <p class="volanta">Elecciones 2023 · El cruce de datos</p>
-    <h2><a href="elecciones/2023/">Dos mesas, dos provincias y el mismo cero: en una le tocó a LLA, en la otra a UxP</a></h2>
-    <p class="bajada">En San Luis y Formosa, dos mesas se apartaron de sus vecinas en el balotaje. Los resultados provisorios apuntan a una posible carga incompleta de los telegramas.</p>
-    <figure class="portada">
-      <div id="portada"></div>
-      <figcaption>Circuito 1022E, San Luis. Entre la general y el balotaje, LLA subió entre 18 y 27 puntos porcentuales en nueve mesas. En la 459 (en rojo) bajó 49. Fuente: DINE.</figcaption>
+    <p class="volanta">Geografía · Departamento de Choya</p>
+    <h2><a href="/recortes/las-palmitas/">Las Palmitas figura en Santiago del Estero. Entre paréntesis dice que la censaron en Catamarca.</a></h2>
+    <p class="bajada">Buscamos el mismo nombre en dos provincias vecinas. La mejor pista estaba en el renglón que habíamos dejado afuera.</p>
+    <figure class="croquis">
+      <img src="/las-palmitas.svg" width="520" height="245" alt="Dos puntos del INDEC a 278 metros, uno en La Paz y otro en Choya. Al norte, un tercer registro de Educación en Choya.">
+      <figcaption>Las Palmitas, según BAHRA. Las líneas unen registros; no son caminos ni límites provinciales.</figcaption>
     </figure>
-    <div class="columnas">
-      <p>En la <a href="elecciones/#mesa=2023-19-459">mesa 459 de San Luis</a>, en el departamento Juan Martín de Pueyrredón, La Libertad Avanza obtuvo 121 votos en la general del 22 de octubre y ninguno en el balotaje del 19 de noviembre, según el escrutinio provisorio de la Dirección Nacional Electoral (DINE). En la <a href="elecciones/#mesa=2023-9-1249">mesa 1249 de Formosa</a>, en Patiño, Unión por la Patria pasó de 186 votos a cero.</p>
-      <p>Ambas mesas tienen alrededor de 330 electores, pero en el balotaje figuran con menos de 85 votos emitidos. El patrón es compatible con telegramas cargados de forma incompleta la noche de la elección, un tipo de error que el escrutinio definitivo, a cargo de la Justicia Electoral, suele corregir.</p>
-      <p>Los dos casos surgen de comparar cada mesa con las demás de su circuito electoral, que por cercanía suelen votar de manera parecida.</p>
-      <p><a href="elecciones/2023/">El ranking completo, mesa por mesa →</a></p>
-      <p class="meta">También: las mesas raras de <a href="elecciones/2015/">2015</a> · <a href="elecciones/2017/">2017</a> · <a href="elecciones/2019/">2019</a> · <a href="elecciones/2021/">2021</a> · <a href="elecciones/2025/">2025</a> · <a href="elecciones/">buscá tu mesa</a></p>
-    </div>
+    <a class="seguir-nota" href="/recortes/las-palmitas/">Leer los tres renglones →</a>
   </article>
-
-  <div>
-    <div class="proxima sello-wrap">
-      <span class="sello">Visto en<br>el CSV</span>
-      <span class="cifra">0</span>
-      <p>mesas con más votos que electores habilitados en 2023, en la general y en el balotaje. En 2019 hubo <a href="elecciones/2019/">20</a>, y en las PASO de 2017, <a href="elecciones/2017/">626</a>, la mayoría por errores de carga.</p>
-    </div>
-    <div class="proxima">
-      <p class="volanta">Nuevo · Transporte</p>
-      <h3><a href="transporte/">Las líneas que no hicieron lo de siempre</a></h3>
-      <p id="titular-sube">Viajes con SUBE en todo el país, línea por línea, comparados con su semana habitual.</p>
-      <p><a href="transporte/">Ver las líneas →</a></p>
-    </div>
-    <div class="proxima">
-      <p class="volanta">Próximamente</p>
-      <h3>Geografía y presupuesto</h3>
-      <p>Las escuelas y los pueblos más curiosos del mapa, y cómo se ejecuta el gasto del Estado.</p>
-    </div>
+  <div class="breves">
+    <article>
+      <p class="volanta">En el límite · <time datetime="2026-12-19">19 de diciembre de 2026</time></p>
+      <h3><a href="/recortes/el-cadillo/">El Cadillo: en la tabla entraron dos provincias. En el pueblo entran tres.</a></h3>
+      <p>El listado ubica dos puntos a 860 metros, uno en Córdoba y otro en La Rioja. Para encontrar a San Luis hubo que ir a la crónica de un encuentro de gauchos.</p>
+    </article>
+    <article>
+      <p class="volanta">Por la vereda · <time datetime="2026-12-19">19 de diciembre de 2026</time></p>
+      <h3><a href="/recortes/caju/">¿Sigue ahí el cajú de Gaona al 3200?</a></h3>
+      <p>En el censo porteño de 2017–2018 quedó anotado uno solo. Hasta sabemos el número de puerta.</p>
+    </article>
+    <p class="meta"><a href="/archivo/9/">Del archivo · Dos mesas, dos provincias y el mismo cero →</a></p>
   </div>
 </main>
-
-<section class="secciones">
-  <a class="seccion" href="fuego-y-agua/">
-    <p class="volanta">Ambiente · En vivo</p>
-    <h3>Fuego y agua</h3>
-    <span class="cifra" id="cifra-rios">—</span>
-    <p id="titular-rios">estaciones de río por encima de su nivel de alerta, según el INA.</p>
-    <p class="mas">Focos de calor y ríos, punto por punto →</p>
-  </a>
-  <a class="seccion" href="clasificados/">
-    <p class="volanta">Economía · Clasificados</p>
-    <h3>Lo que cobran los bancos</h3>
-    <span class="cifra" id="cifra-bancos">—</span>
-    <p id="titular-bancos">es el costo financiero total más alto informado al BCRA para un préstamo personal.</p>
-    <p class="mas">Préstamos, plazos fijos, tarjetas y paquetes →</p>
-  </a>
-  <a class="seccion" href="indicadores/" id="seccion-ind" hidden>
-    <p class="volanta">Economía · Indicadores</p>
-    <h3>Cifras fuera de libreto</h3>
-    <span class="cifra" id="cifra-ind">—</span>
-    <p id="titular-ind">veces lo habitual se movió la serie oficial más rara de la semana.</p>
-    <p class="mas">El ranking semanal →</p>
-  </a>
-  <a class="seccion" href="elecciones/">
-    <p class="volanta">Elecciones 2015 a 2025</p>
-    <h3>Mesa por mesa</h3>
-    <span class="cifra">595.331</span>
-    <p>mesas de seis elecciones nacionales. Buscá la tuya y consultá los resultados de su circuito.</p>
-    <p class="mas">Las notas y el buscador →</p>
-  </a>
-  <a class="seccion" href="dominios/">
-    <p class="volanta">Internet · Cada noche</p>
-    <h3>Dominios .ar</h3>
-    <span class="cifra" id="cifra-dom">—</span>
-    <p id="titular-dom">dominios .ar nuevos se registraron el último día informado por NIC Argentina.</p>
-    <p class="mas">Las rachas de la semana →</p>
-  </a>
-  <a class="seccion" href="arboles/">
-    <p class="volanta">Ciudad · Nuevo</p>
-    <h3>Árboles solitarios</h3>
-    <span class="cifra">61</span>
-    <p>especies tienen un solo ejemplar en las veredas porteñas. Hay un castaño de cajú en Gaona al 3200.</p>
-    <p class="mas">La lista, con dirección y mapa →</p>
-  </a>
-  <a class="seccion" href="geografia/">
-    <p class="volanta">Geografía</p>
-    <h3>Nombres y distancias</h3>
-    <span class="cifra">8</span>
-    <p>lugares figuran en dos provincias a la vez en el registro oficial de asentamientos.</p>
-    <p class="mas">Registros dobles, pueblos solos y kilómetros →</p>
-  </a>
+<section class="partes">
+  <h3>Últimos partes</h3>
+  <a href="/transporte/"><b>Transporte</b> <span id="parte-sube">Compará dos líneas en la misma semana de SUBE.</span></a>
+  <a href="/fuego-y-agua/"><b>Ríos</b> <span id="parte-rios">Buscá las estaciones del INA cercanas a tu localidad.</span></a>
+  <a href="/dominios/"><b>Dominios .ar</b> <span id="parte-dominios">Buscá una palabra entre las altas de NIC Argentina.</span></a>
 </section>
 
 <footer class="pie">
-  <span class="firma" aria-hidden="true">a</span> Hecho por <a href="https://aheir.com.ar">Ale</a> con datos abiertos y <svg class="mate" viewBox="0 0 24 28" aria-hidden="true"><path d="M17 1 13 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M6.5 9.5h11c.6 0 1 .4 1 1v1.2c2.2 1.6 3.5 4.2 3.5 7.1 0 4.8-4 8.2-10 8.2S2 23.6 2 18.8c0-2.9 1.3-5.5 3.5-7.1v-1.2c0-.6.4-1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6 14c2.5 1.2 9.5 1.2 12 0" fill="none" stroke="var(--rojo)" stroke-width="1.2"/></svg>. Código en <a href="https://github.com/alheir/raaaaaro">GitHub</a>. <a href="fuentes.html">Fuentes y licencias</a>.
+  <span class="firma" aria-hidden="true">a</span> Hecho por <a href="https://aheir.com.ar">Ale</a> con datos abiertos y <svg class="mate" viewBox="0 0 24 28" aria-hidden="true"><path d="M17 1 13 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M6.5 9.5h11c.6 0 1 .4 1 1v1.2c2.2 1.6 3.5 4.2 3.5 7.1 0 4.8-4 8.2-10 8.2S2 23.6 2 18.8c0-2.9 1.3-5.5 3.5-7.1v-1.2c0-.6.4-1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6 14c2.5 1.2 9.5 1.2 12 0" fill="none" stroke="var(--rojo)" stroke-width="1.2"/></svg>. Código en <a href="https://github.com/alheir/raaaaaro">GitHub</a>. <a href="/fuentes.html">Fuentes y licencias</a>.
 </footer>
 <script>
-const reloj = () => document.getElementById("hora").textContent =
-  new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false, timeZone: "America/Argentina/Buenos_Aires" }) + " h";
+const zona = "America/Argentina/Buenos_Aires";
+const hora = new Intl.DateTimeFormat("es-AR", { timeStyle: "medium", hour12: false, timeZone: zona });
+const fecha = new Intl.DateTimeFormat("es-AR", { dateStyle: "full", timeZone: zona });
+function reloj() {
+  const ahora = new Date(), hoy = document.getElementById("hoy"), dia = fecha.format(ahora);
+  document.getElementById("hora").textContent = hora.format(ahora) + " h";
+  if (hoy.textContent !== dia) hoy.textContent = dia;
+}
 reloj(); setInterval(reloj, 1000);
-document.getElementById("hoy").textContent = new Date().toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " · Año I · N° 9";
 </script>
-<script src="/js/graficos.js?v=51"></script>
-<script>
-// cintillo: lo fijo (elecciones, árboles) más un renglón por sección con datos del día
-const cintillo = document.getElementById("cintillo"), fijos = cintillo.innerHTML.trim(), vivos = {};
-const ORDEN_CINTA = ["rios", "ind", "sube", "dom", "bancos"];
-const cinta = (clave, texto) => {
-  vivos[clave] = texto;
-  const todo = ORDEN_CINTA.filter(k => vivos[k]).map(k => `<span>${vivos[k]}</span>`).join("") + fijos;
-  cintillo.innerHTML = todo + todo;  // dos copias: la animación corre medio ancho y empalma
-  cintillo.style.animationDuration = `${cintillo.children.length * 4}s`;
-};
-fetch("/data/dominios.json").then(r => r.json()).then(d => {
-  document.getElementById("cifra-dom").textContent = d.ultimo.altas.toLocaleString("es-AR");
-  const p = d.semanas[0]?.palabras[0];
-  if (p) document.getElementById("titular-dom").textContent = `dominios .ar nuevos en un día. La palabra de la semana: «${p.palabra}», en ${p.semana} dominios recién registrados.`;
-  cinta("dom", `${d.ultimo.altas.toLocaleString("es-AR")} dominios .ar nuevos en un día`);
-}).catch(() => {});
-fetch("/data/rios.json").then(r => r.json()).then(d => {
-  document.getElementById("cifra-rios").textContent = d.en_alerta.length;
-  document.getElementById("titular-rios").textContent = `estaciones de río superaban su nivel de alerta al ${new Date(d.generado).toLocaleDateString("es-AR", { day: "numeric", month: "long" })}, según el INA.`;
-  cinta("rios", d.en_alerta.length ? `${d.en_alerta.length} estaciones de río sobre el nivel de alerta (INA)` : "Ningún río sobre el nivel de alerta (INA)");
-});
-fetch("/data/indicadores.json").then(r => r.json()).then(d => {
-  const s = d.top[0];
-  document.getElementById("seccion-ind").hidden = false;
-  document.getElementById("cifra-ind").textContent = Math.round(Math.abs(s.z));
-  document.getElementById("titular-ind").textContent = `veces lo habitual se movió la serie oficial más rara de la semana: ${s.titulo.charAt(0).toLowerCase() + s.titulo.slice(1)}.`;
-  cinta("ind", `La cifra rara de la semana: ${s.titulo.replace(/ en (miles de )?\w+$/i, "").toLowerCase()}, ${s.var > 0 ? "+" : ""}${s.var.toLocaleString("es-AR", { maximumFractionDigits: 0 })}% interanual`);
-});
-fetch("/data/sube.json").then(r => r.json()).then(d => {
-  const c = d.caidas.filter(x => x.real > 0).length, s = d.subas.length;
-  document.getElementById("titular-sube").textContent =
-    `${(d.viajes_semana / 1e6).toLocaleString("es-AR", { maximumFractionDigits: 1 })} millones de viajes con SUBE en una semana. ${c} líneas viajaron mucho menos que lo habitual y ${s}, mucho más.`;
-  cinta("sube", `${(d.viajes_semana / 1e6).toLocaleString("es-AR", { maximumFractionDigits: 1 })} millones de viajes en SUBE en una semana`);
-});
-fetch("/data/bancos.json").then(r => r.json()).then(d => {
-  const top = d.prestamos.reduce((a, b) => b.cft > a.cft ? b : a);
-  document.getElementById("cifra-bancos").textContent = top.cft.toLocaleString("es-AR", { maximumFractionDigits: 0 }) + "%";
-  const med = Math.round(d.resumen.cft.mediana).toLocaleString("es-AR");
-  // muy por encima del resto del mercado: casi seguro un error de carga (raro no es trucho)
-  document.getElementById("titular-bancos").textContent = top.cft > 10 * d.resumen.cft.p95
-    ? `es el costo financiero total anual que ${top.e} informó al BCRA para un préstamo personal a ${top.plazo} meses. Es tan alto que probablemente sea un error de carga: la mediana del mercado es ${med}%.`
-    : `es el costo financiero total anual más alto informado al BCRA para un préstamo personal. La mediana es ${med}%.`;
-  cinta("bancos", `Préstamo personal: costo financiero total mediano de ${med}% anual (BCRA)`);
-});
-</script>
-<script src="/js/buscador.js?v=51"></script>
+<script src="/js/partes.js?v=53"></script>
 <script src="/js/orejas.js?v=51"></script>
 <script src="/js/musica.js?v=51"></script>
-<script src="/js/dock.js?v=51"></script>
+<script src="/js/dock.js?v=53"></script>
+<script src="/js/buscador.js?v=53"></script>
 </body>
 </html>

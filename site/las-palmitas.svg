@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 245" role="img" aria-labelledby="titulo descripcion">
+  <title id="titulo">Las Palmitas, tres puntos en el registro</title>
+  <desc id="descripcion">De norte a sur: Educación en Choya, INDEC en La Paz e INDEC en Choya. Entre los dos últimos hay 278 metros en línea recta.</desc>
+  <style>
+    text { fill: #262018; font: 15px monospace }
+    .nombre { font: italic 21px Georgia,serif }
+    .rojo { fill: #b51d14 }
+  </style>
+  <defs>
+    <pattern id="trama" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5L5 0" stroke="#837968" stroke-width=".45"/></pattern>
+    <pattern id="grilla" width="56" height="56" patternUnits="userSpaceOnUse"><path d="M0 56V0H56" fill="none" stroke="#837968" stroke-opacity=".4" stroke-dasharray="2 3"/></pattern>
+  </defs>
+  <rect width="520" height="245" fill="url(#grilla)"/>
+  <g stroke="#262018" fill="none">
+    <circle cx="57" cy="61" r="28" fill="url(#trama)"/>
+    <path d="M57 24V98M21 61H93M57 30L48 75L57 66L66 75Z" fill="#f2ece0"/>
+    <path d="M57 30L48 75L57 66Z" fill="#262018"/>
+    <path d="M202 40L169 124L170 194" stroke-dasharray="3 3"/>
+    <path d="M201 40H238M169 124H238M170 194H238M150 124H140V194H150"/>
+    <path d="M18 221V215H74V221M18 218H74" stroke-width="2"/>
+    <rect x="197" y="35" width="10" height="10" fill="#262018"/>
+    <circle cx="169" cy="124" r="6" fill="#262018"/>
+  </g>
+  <g fill="none" stroke="#b51d14" stroke-width="2">
+    <circle cx="170" cy="194" r="6" fill="#b51d14"/>
+    <path d="M184 190C183 172 149 177 151 196S192 211 186 187M246 226Q369 221 485 225"/>
+  </g>
+  <text x="52" y="18">N</text><text x="18" y="240">200 m</text><text x="76" y="164">278 m</text>
+  <text x="250" y="37" class="nombre">Choya, Santiago del Estero</text>
+  <text x="250" y="58">EDUCACIÓN · SITIO EDIFICADO</text>
+  <text x="250" y="120" class="nombre">La Paz, Catamarca</text>
+  <text x="250" y="141">INDEC · LOCALIDAD</text>
+  <text x="250" y="190" class="nombre">Choya, Santiago del Estero</text>
+  <text x="250" y="214" class="rojo">(CENSADA EN CATAMARCA)</text>
+</svg>

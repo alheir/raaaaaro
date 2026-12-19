@@ -14,7 +14,8 @@
 <link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#f2ece0">
-<link rel="stylesheet" href="/css/diario.css?v=51">
+<link rel="stylesheet" href="/css/diario.css?v=53">
+<link rel="stylesheet" href="/css/buscador.css?v=53">
 <script>
 const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
 function cambiarTema() {
@@ -44,9 +45,21 @@ function cambiarTema() {
     <p>Fuente: <a href="https://datos.gob.ar/dataset/localidades-bahra">Base de Asentamientos Humanos de la República Argentina (BAHRA)</a>, IGN, INDEC y Ministerio de Educación. <a href="https://github.com/alheir/raaaaaro/blob/main/pipeline/geografia.py">Cómo se calculó</a>.</p>
   </aside>
 
+  <section id="buscar-lugar">
+    <h3>¿Cuántos lugares se llaman así?</h3>
+    <form class="buscador" role="search" aria-label="Lugares de la BAHRA">
+      <label for="lugar-q" class="meta">Nombre del lugar · podés sumar provincia o departamento</label>
+      <input id="lugar-q" type="search" required autocomplete="off" placeholder="Ej.: Bella Vista">
+      <button type="submit">Buscar</button>
+    </form>
+    <p class="chico">Probá con <a href="#lugar=Bella%20Vista">Bella Vista</a>, <a href="#lugar=Las%20Palmitas">Las Palmitas</a> o <a href="#lugar=El%20Cadillo">El Cadillo</a>. La búsqueda incluye variantes con aclaraciones entre paréntesis. Cada registro se muestra por separado.</p>
+    <div id="ficha-lugar" hidden></div>
+  </section>
+
   <section>
     <h3>Un lugar, dos provincias</h3>
-    <p id="dos-intro">Registros con el mismo nombre, a menos de un kilómetro uno del otro y asignados a provincias distintas. Lo más probable es que se trate del mismo lugar, por ejemplo un pueblo y su escuela, anotado por organismos diferentes. Los dos links llevan al mismo sitio en el mapa: lo raro es el registro, no el pueblo.</p>
+    <p id="dos-intro">Registros con el mismo nombre completo, a menos de un kilómetro uno del otro y asignados a provincias distintas. Si hay varios pares por nombre se cuenta solo el más cercano. Pueden ser, por ejemplo, un pueblo y su escuela. La distancia por sí sola no alcanza para saber si son el mismo lugar.</p>
+    <p class="chico">La tabla conserva el nombre exacto: «Las Palmitas (CENSADA EN CATAMARCA)» no entra en el par de «Las Palmitas», pero sí aparece en la búsqueda. Leé los recortes de <a href="/recortes/las-palmitas/">Las Palmitas</a> y <a href="/recortes/el-cadillo/">El Cadillo</a>.</p>
     <table id="homonimos"></table>
   </section>
 
@@ -59,11 +72,12 @@ function cambiarTema() {
 
   <section>
     <h3>Y en la Ciudad, árboles únicos</h3>
-    <p>En las veredas porteñas hay 61 especies de árbol con un solo ejemplar. <a href="/arboles/">La lista, con dirección y mapa →</a></p>
+    <p>El censo porteño de 2017–18 registró 61 especies identificadas con un solo ejemplar en las veredas. <a href="/arboles/">La lista, con dirección y mapa →</a></p>
   </section>
 
   <section>
     <h3>Los nombres que más se repiten</h3>
+    <p class="chico">Se cuenta el nombre completo, incluidas las aclaraciones. Primero se ordena por cantidad de provincias y, en caso de empate, por cantidad de registros.</p>
     <table id="repetidos"></table>
   </section>
 
@@ -82,8 +96,9 @@ function cambiarTema() {
 <footer class="pie">
   <span class="firma" aria-hidden="true">a</span> Hecho por <a href="https://aheir.com.ar">Ale</a> con datos abiertos y <svg class="mate" viewBox="0 0 24 28" aria-hidden="true"><path d="M17 1 13 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M6.5 9.5h11c.6 0 1 .4 1 1v1.2c2.2 1.6 3.5 4.2 3.5 7.1 0 4.8-4 8.2-10 8.2S2 23.6 2 18.8c0-2.9 1.3-5.5 3.5-7.1v-1.2c0-.6.4-1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6 14c2.5 1.2 9.5 1.2 12 0" fill="none" stroke="var(--rojo)" stroke-width="1.2"/></svg>. Código en <a href="https://github.com/alheir/raaaaaro">GitHub</a>. <a href="/fuentes.html">Fuentes y licencias</a>.
 </footer>
-<script src="/js/geografia.js?v=51"></script>
+<script src="/js/geografia.js?v=53"></script>
 <script src="/js/musica.js?v=51"></script>
-<script src="/js/dock.js?v=51"></script>
+<script src="/js/dock.js?v=53"></script>
+<script src="/js/buscador.js?v=53"></script>
 </body>
 </html>
