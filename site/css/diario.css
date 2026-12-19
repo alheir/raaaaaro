@@ -321,8 +321,8 @@ h2 a:hover, h3 a:hover { text-decoration: underline; text-decoration-thickness: 
 .chico { font-size: .8rem; color: var(--gris); }
 @media (max-width: 700px) { .lineas li { grid-template-columns: 1fr 7rem; } }
 .tema[aria-pressed="true"] { color: var(--rojo); }
-.cabezal h1 .rara.late { animation: late .28s ease-out; }
-@keyframes late { 30% { transform: translateY(-.1em) rotate(-9deg) scale(1.03); } 100% { transform: translateY(-.07em) rotate(-7deg); } }
+.cabezal h1 .rara.late { animation: late .2s ease-in-out; }  /* alto, giro, escala y duración los pone musica.js según el género */
+@keyframes late { 35% { transform: translateY(calc(-.07em - var(--h, .03em))) rotate(calc(-7deg + var(--g, -2deg))) scale(var(--s, 1)); } 100% { transform: translateY(-.07em) rotate(-7deg); } }
 .cabezal h1 .rara.suena { animation: suena .6s ease-out; }
 @keyframes suena { 30% { transform: translateY(-.12em) rotate(-14deg) scale(1.08); } 100% { transform: translateY(-.07em) rotate(-7deg); } }
 @media (prefers-reduced-motion: reduce) { .cabezal h1 .rara.suena, .cabezal h1 .rara.late { animation: none; } }

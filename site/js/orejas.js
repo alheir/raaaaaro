@@ -5,6 +5,9 @@
   const T = 'stroke="currentColor" fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"';
   const trama = (x1, y1, x2, y2, n, dx, dy) => Array.from({ length: n }, (_, i) =>
     `<path d="M${x1 + i * dx} ${y1 + i * dy}L${x2 + i * dx} ${y2 + i * dy}"/>`).join("");
+  const zz = (x1, x2, y, a, n) => "M" + Array.from({ length: n + 1 }, (_, k) => `${x1 + (x2 - x1) * k / n} ${y + (k % 2) * a}`).join("L");
+  const botones = (x, y, cols, filas, dx, dy, r = 1.2) => Array.from({ length: cols * filas }, (_, k) =>
+    `<circle cx="${x + (k % cols) * dx}" cy="${y + Math.floor(k / cols) * dy}" r="${r}"/>`).join("");
   const GRABADOS = [
     ["Obelisco, CABA", `<g ${T}>
       <path d="M4 112H96M14 112l-10 6M86 112l10 6"/>
@@ -58,6 +61,63 @@
   <circle cx="50.5" cy="49.6" r=".5" fill="var(--papel, #f2ece0)" stroke="none"/>
 </g>`],
   ];
+  // mientras suena la música, la oreja derecha muestra el grabado del tema (musica.js avisa con el evento "musica")
+  const MUSICA = {
+    tango: ["Bandoneón, La Boca", `<g ${T}>
+      <path d="M10 48h20v40H10zM70 48h20v40H70z"/>
+      <path d="${zz(30, 70, 50, -4, 10)}${zz(30, 70, 86, 4, 10)}"/>
+      <g stroke-width=".6">${trama(34, 48, 34, 88, 9, 4, 0)}</g>
+      <path d="M50 46v44" stroke="var(--rojo)" stroke-width="1.6"/>
+      <g stroke-width=".8">${botones(15, 56, 3, 4, 5, 7)}${botones(75, 56, 3, 4, 5, 7)}</g>
+      <path d="M10 56q-6 12 0 24M90 56q6 12 0 24"/>
+      <path d="M2 104h96M12 110h24M62 110h26" stroke-width=".8"/>
+      <path d="M44 34v-12l8-2v12" stroke-width=".8"/><circle cx="42.5" cy="34" r="1.8"/><circle cx="50.5" cy="32" r="1.8"/></g>`],
+    milonga: ["Urna, mesa 0001", `<g ${T}>
+      <path d="M28 64h40v38H28zM28 64l12-9h40l-12 9M68 64l12-9v38l-12 9"/>
+      <g stroke-width=".55">${trama(71, 61.8, 71, 99.8, 3, 3, -2.25)}</g>
+      <path d="M45 64h6v38h-6zM45 64l12-9h6l-12 9z" fill="var(--rojo)" stroke="var(--rojo)" stroke-width=".6"/>
+      <path d="M46 60h16" stroke-width="2.2"/>
+      <path d="M48 60l-1-16h14l1 16" fill="var(--papel, #f2ece0)"/>
+      <path d="M47 44l7 6 7-6" stroke-width=".7"/>
+      <path d="M31 70h10M31 73h7" stroke-width=".6"/>
+      <path d="M2 106h96M10 111h22M60 111h30" stroke-width=".8"/></g>`],
+    vals: ["Rotativa, Barracas", `<g ${T}>
+      <clipPath id="rodillos"><circle cx="38" cy="62" r="13"/><circle cx="62" cy="62" r="13"/></clipPath>
+      <circle cx="50" cy="12" r="6"/><circle cx="50" cy="12" r="1.5"/>
+      <path d="M50 18V75q0 17 16 19h30" stroke-width="1"/>
+      <circle cx="38" cy="62" r="13"/><circle cx="62" cy="62" r="13"/>
+      <g clip-path="url(#rodillos)" stroke-width=".5">${trama(22, 44, 30, 82, 12, 6, 0)}</g>
+      <circle cx="38" cy="62" r="3" fill="var(--papel, #f2ece0)"/><circle cx="62" cy="62" r="3" fill="var(--papel, #f2ece0)"/>
+      <path d="M38 62L28 84M62 62l10 22M14 84h72v6H14zM20 90v14M80 90v14"/>
+      <path d="M66 98h30M66 102h30M66 98v6M96 98v6" stroke-width=".8"/>
+      <path d="M70 91h12" stroke="var(--rojo)" stroke-width="1.6"/>
+      <path d="M2 106h96" stroke-width=".8"/></g>`],
+    chamame: ["Acordeón, Corrientes", `<g ${T}>
+      <path d="M14 26h8v76h-8z"/>
+      <g stroke-width=".6">${trama(22, 30, 25, 30, 10, 0, 6)}</g>
+      <path d="M14 52h8v5h-8z" fill="var(--rojo)" stroke="var(--rojo)"/>
+      <path d="M36 80h62M36 84h62M42 84v24M64 84v24M90 84v24"/>
+      <path d="M40 48h12v32H40zM74 48h12v32H74z"/>
+      <g stroke-width=".55">${trama(41, 52, 51, 52, 7, 0, 4)}</g>
+      <path d="${zz(52, 74, 48, -3, 8)}${zz(52, 74, 80, 3, 8)}"/>
+      <g stroke-width=".5">${trama(54.75, 47, 54.75, 81, 7, 2.75, 0)}</g>
+      <g stroke-width=".8">${botones(78, 54, 2, 4, 4, 6, 1)}</g>
+      <path d="M2 92q6-3 12 0t12 0 12 0 12 0 12 0 12 0 12 0 12 0M2 100q6-3 12 0t12 0 12 0 12 0 12 0 12 0 12 0 12 0M8 108q6-3 12 0t12 0 12 0 12 0 12 0 12 0 12 0" stroke-width=".8"/></g>`],
+    cierre: ["Redacción, 3 a. m.", `<g ${T}>
+      <path d="M84 8a10 10 0 1 0 9 15a8 8 0 1 1-9-15z"/>
+      <path d="M12 14h4M14 12v4M66 8h3M67.5 6.5v3" stroke-width=".7"/>
+      <path d="M36 16h28v36H36z" fill="var(--papel, #f2ece0)"/>
+      <path d="M40 21h14" stroke="var(--rojo)" stroke-width="1.8"/>
+      <g stroke-width=".5">${trama(40, 27, 60, 27, 6, 0, 4)}</g>
+      <path d="M26 50h48v6H26z"/><circle cx="23" cy="53" r="3"/><circle cx="77" cy="53" r="3"/>
+      <path d="M74 50l8-6h6"/>
+      <path d="M22 56h56l8 30H14z"/>
+      <g stroke-width=".8">${botones(26, 64, 9, 3, 6, 6, 1.6)}</g>
+      <path d="M36 82h28" stroke-width="1.6"/>
+      <path d="M2 92h96M2 96h96" stroke-width=".8"/></g>`],
+  };
+  let musical = null;
+
   // cambian solas cada día, como una edición; con un click se ve el siguiente
   let i = Math.floor(Date.now() / 864e5) % GRABADOS.length;
   const oreja = lado => `<figure class="oreja oreja-${lado}" title="Ver otro grabado"><svg viewBox="0 0 100 120"></svg><figcaption></figcaption></figure>`;
@@ -65,7 +125,7 @@
   cab.insertAdjacentHTML("afterend", oreja("der"));
   const figs = [...document.querySelectorAll(".oreja")];
   const pintar = () => figs.forEach((f, k) => {
-    const [pie, svg] = GRABADOS[(i + 3 * k) % GRABADOS.length];
+    const [pie, svg] = (k === 1 && musical) || GRABADOS[(i + 3 * k) % GRABADOS.length];
     f.querySelector("svg").innerHTML = svg;
     f.querySelector("figcaption").textContent = pie;
   });
@@ -74,4 +134,11 @@
     figs.forEach(g => g.classList.add("cambia"));
     setTimeout(() => { i = (i + 1) % GRABADOS.length; pintar(); figs.forEach(g => g.classList.remove("cambia")); }, 350);
   }));
+  document.addEventListener("musica", e => {
+    const g = (e.detail.sonando && MUSICA[e.detail.id]) || null;
+    if (g === musical) return;
+    musical = g;
+    figs[1].classList.add("cambia");
+    setTimeout(() => { pintar(); figs[1].classList.remove("cambia"); }, 350);
+  });
 })();
