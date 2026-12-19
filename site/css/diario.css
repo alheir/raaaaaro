@@ -402,3 +402,9 @@ h2 a:hover, h3 a:hover { text-decoration: underline; text-decoration-thickness: 
 .dock [data-a="tango"][aria-pressed="true"] .eq i:nth-child(3) { animation-delay: -.6s; animation-duration: 1.1s; }
 .dock .seguir { animation: llamar 1.2s ease-in-out infinite; }
 @media print { .dock { display: none; } }
+
+/* "en vivo": punto rojo que late, como el de las transmisiones */
+.vivo { display: inline-flex; align-items: center; gap: .5rem; color: var(--rojo); }
+.vivo i { width: .55rem; height: .55rem; border-radius: 50%; background: var(--rojo); animation: aire 1.6s ease-out infinite; }
+@keyframes aire { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--rojo) 60%, transparent); } 70%, 100% { box-shadow: 0 0 0 .55rem transparent; } }
+@media (prefers-reduced-motion: reduce) { .vivo i { animation: none; } }
