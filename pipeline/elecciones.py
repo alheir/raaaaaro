@@ -112,8 +112,8 @@ def vecinas(c, tabla: str, expr: str, base: str | None = None) -> None:
 
 def mesa(r: dict) -> dict:
     return {
-        "distrito": r["distrito"],
-        "seccion": r["seccion"],
+        "distrito": nombre(r["distrito"]),
+        "seccion": nombre(r["seccion"]),
         "circuito": r["circuito_id"],
         "mesa": r["mesa_id"],
         "electores": r["electores"],
@@ -121,10 +121,10 @@ def mesa(r: dict) -> dict:
     }
 
 
-def benford2(c) -> dict:
-    """Segundo dígito de los conteos por fuerza (>= 10 votos), todas las mesas, balotaje y generales."""
+def benford2(c, tablas) -> dict:
+    """Segundo dígito de los conteos por fuerza (>= 10 votos) de todas las mesas de las tablas dadas."""
     obs = [0] * 10
-    for t in ("gen", "bal"):
+    for t in tablas:
         for (d, n) in c.sql(f"""
             select substr(v::varchar, 2, 1)::int d, count(*) n
             from (select unnest(conteos) v from {t}) group by d
@@ -160,7 +160,7 @@ def fichas(c) -> None:
         vecinas(c, f"p{anio}", "total / electores", base=uno)
         vecinas(c, f"f{anio}", f"{f} / positivos", base=ult)
         if len(v) == 2:
-            c.sql(f"""create or replace table s{anio} as select d.*, u.{f} u_f, u.positivos u_pos
+            c.sql(f"""create or replace table s{anio} as select d.*, u.{f} u_f, u.positivos u_pos, u.total u_total
                       from {ult} d join {uno} u using ({KEY}) where u.positivos >= {MIN_VOTOS}""")
             vecinas(c, f"s{anio}", f"{f} / positivos - u_f / u_pos", base=f"s{anio}")
         dos = f"left join {ult} d using ({KEY})" if len(v) == 2 else ""
@@ -199,61 +199,43 @@ def fichas(c) -> None:
     (OUT.parent / "mesas" / "indice.json").write_text(json.dumps(indice, ensure_ascii=False), encoding="utf-8")
 
 
+def nota(c, anio: int, cfg: dict) -> dict:
+    """Los rankings de un año: participación, desvío de la ganadora, salto entre vueltas, imposibles, Benford."""
+    v = [(t, nom) for t, nom, _ in cfg["vueltas"]]
+    uno, ult = v[0][0], v[-1][0]
+    f = cfg["f"]
+    imposibles = filas(c.sql(" union all by name ".join(
+        f"select *, '{nom}' eleccion, total / electores part from {t} where total > electores" for t, nom in v) + " order by part desc"))
+    participacion = filas(c.sql(f"select * from p{anio}_z order by abs(z) desc limit {TOP}"))
+    desvio = filas(c.sql(f"select * from f{anio}_z order by abs(z) desc limit {TOP}"))
+    saltos = filas(c.sql(f"select * from s{anio}_z order by abs(z) desc limit {TOP}")) if len(v) == 2 else []
+    base = lambda r: mesa(r) | {"mediana": round(r["med"], 3), "z": round(r["z"], 1), "vecinas": r["xs"]}
+    return {
+        "anio": anio, "cargo": cfg["cargo"], "vueltas": [nom for _, nom in v], "fuerza": cfg[f][0],
+        "a": cfg["a"][0], "b": cfg["b"][0],
+        "fuente": f"DINE, resultados provisorios por mesa {anio} (datos.gob.ar, CC-BY 4.0)",
+        "mesas": {nom: c.sql(f"select count(*) from {t}").fetchall()[0][0] for t, nom in v},
+        "imposibles": [mesa(r) | {"eleccion": r["eleccion"], "participacion": round(r["part"], 3)} for r in imposibles[:TOP]],
+        "imposibles_total": len(imposibles),
+        "participacion": [base(r) | {"participacion": round(r["x"], 3)} for r in participacion],
+        "desvio": [base(r) | {"f": round(r["x"], 3)} for r in desvio],
+        "saltos": [base(r) | {"votos_uno": int(r["u_total"]) if r.get("u_total") else None,
+                              "f_uno": round(r["u_f"] / r["u_pos"], 3), "f_dos": round(r[f] / r["positivos"], 3),
+                              "salto": round(r["x"], 3)} for r in saltos],
+        "benford2": benford2(c, [t for t, _ in v]),
+    }
+
+
 def main() -> None:
     c = duckdb.connect()
     cargar(c)
-
-    imposibles = filas(c.sql("""
-        select *, 'generales' eleccion, total / electores part from gen where total > electores
-        union all by name
-        select *, 'balotaje' eleccion, total / electores part from bal where total > electores
-        order by part desc
-    """))
-
-    vecinas(c, "gen", "total / electores")
-    participacion = filas(c.sql(f"select * from gen_z order by abs(z) desc limit {TOP}"))
-
-    vecinas(c, "bal", "b / positivos")
-    desvio = filas(c.sql(f"select * from bal_z order by abs(z) desc limit {TOP}"))
-
-    c.sql(f"""
-    create table salto as
-    select b.*, g.total g_total, g.b g_lla, g.positivos g_pos
-    from bal b join gen g using ({KEY})
-    where g.positivos >= {MIN_VOTOS}
-    """)
-    vecinas(c, "salto", "b / positivos - g_lla / g_pos")
-    saltos = filas(c.sql(f"select * from salto_z order by abs(z) desc limit {TOP}"))
-
     fichas(c)
-
-    out = {
-        "fuente": "DINE, resultados provisorios por mesa 2023 (datos.gob.ar, CC-BY 4.0)",
-        "mesas": {t: c.sql(f"select count(*) from {t}").fetchall()[0][0] for t in ("gen", "bal")},
-        "imposibles": [
-            mesa(r) | {"eleccion": r["eleccion"], "participacion": round(r["part"], 3)}
-            for r in imposibles[:TOP]
-        ],
-        "imposibles_total": len(imposibles),
-        "participacion": [
-            mesa(r) | {"participacion": round(r["x"], 3), "mediana": round(r["med"], 3), "z": round(r["z"], 1), "vecinas": r["xs"]}
-            for r in participacion
-        ],
-        "desvio": [
-            mesa(r) | {"lla": round(r["x"], 3), "mediana": round(r["med"], 3), "z": round(r["z"], 1), "vecinas": r["xs"]}
-            for r in desvio
-        ],
-        "saltos": [
-            mesa(r) | {"votos_gen": int(r["g_total"]), "lla_gen": round(r["g_lla"] / r["g_pos"], 3), "lla_bal": round(r["b"] / r["positivos"], 3),
-                       "salto": round(r["x"], 3), "mediana": round(r["med"], 3), "z": round(r["z"], 1), "vecinas": r["xs"]}
-            for r in saltos
-        ],
-        "benford2": benford2(c),
-    }
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(out, ensure_ascii=False, default=float), encoding="utf-8")
-    print(f"{OUT}: {len(out['imposibles'])} imposibles ({len(imposibles)} total), "
-          f"{len(desvio)} desvíos, {len(saltos)} saltos")
+    for anio, cfg in ANIOS.items():
+        out = nota(c, anio, cfg)
+        ruta = OUT if anio == 2023 else OUT.with_name(f"elecciones_{anio}.json")
+        ruta.write_text(json.dumps(out, ensure_ascii=False, default=float), encoding="utf-8")
+        print(f"{ruta}: {out['imposibles_total']} imposibles, z máx. desvío {out['desvio'][0]['z']}, "
+              f"salto {out['saltos'][0]['z'] if out['saltos'] else '-'}")
 
 
 if __name__ == "__main__":

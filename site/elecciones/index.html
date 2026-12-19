@@ -13,7 +13,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#f2ece0">
-<link rel="stylesheet" href="../css/diario.css?v=18">
+<link rel="stylesheet" href="../css/diario.css?v=19">
 <script>
 const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
 function cambiarTema() {
@@ -37,6 +37,7 @@ function cambiarTema() {
   </header>
 
   <aside>
+    <p><strong>Otras elecciones.</strong> <a href="/elecciones/2019/">2019</a> · <b>2023</b> · <a href="/elecciones/2025/">2025</a></p>
     <p><strong>Cómo leer los gráficos.</strong> Cada línea corresponde a un circuito. Los puntos grises son sus mesas; la raya negra, la mediana; el punto rojo, la mesa analizada.</p>
     <p><strong>Metodología.</strong> El indicador z mide la distancia entre la mesa y la mediana de su circuito, en unidades de la dispersión habitual del circuito (desvío absoluto mediano). Un valor superior a 5 indica un caso atípico.</p>
     <p>Se consideraron mesas con al menos 50 votos positivos, en circuitos de 8 mesas o más.</p>
@@ -77,6 +78,7 @@ function cambiarTema() {
   <section>
     <h3>Más votos que electores</h3>
     <p id="imposibles"></p>
+    <table id="imposibles-tabla"></table>
   </section>
 
   <section>
@@ -90,9 +92,9 @@ function cambiarTema() {
 <footer class="pie">
   <span class="firma" aria-hidden="true">a</span> Hecho por <a href="https://aheir.com.ar">Ale</a> con datos abiertos. Código en <a href="https://github.com/alheir/raaaaaro">GitHub</a>. <a href="../fuentes.html">Fuentes y licencias</a>.
 </footer>
-<script src="/js/graficos.js?v=18"></script>
-<script src="/js/mesa.js?v=18"></script>
-<script src="/js/musica.js?v=18"></script>
-<script src="/js/dock.js?v=18"></script>
+<script src="/js/graficos.js?v=19"></script>
+<script src="/js/mesa.js?v=19"></script>
+<script src="/js/musica.js?v=19"></script>
+<script src="/js/dock.js?v=19"></script>
 </body>
 </html>

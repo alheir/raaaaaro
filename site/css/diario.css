@@ -427,3 +427,9 @@ h2 a:hover, h3 a:hover { text-decoration: underline; text-decoration-thickness: 
 .ficha tr.rojo td { color: var(--rojo); }
 .boton-chico { display: inline-block; margin: .2rem .3rem .2rem 0; padding: .2rem .6rem; border: 1px solid var(--tinta); font: .8rem var(--mono); text-decoration: none; }
 .boton-chico:hover { border-color: var(--rojo); color: var(--rojo); }
+
+/* desplegables legibles en las dos ediciones */
+:root { color-scheme: light; }
+:root[data-tema="noche"] { color-scheme: dark; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="dia"]) { color-scheme: dark; } }
+select, select option { background: var(--papel); color: var(--tinta); }

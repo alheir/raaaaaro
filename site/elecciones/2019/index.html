@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mesas raras 2019 · raaaaaro</title>
+<meta name="description" content="Las mesas más raras de las PASO y la elección presidencial 2019, comparadas con sus vecinas de circuito.">
+<link rel="preload" href="/fonts/libre-caslon-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:title" content="Veinte mesas con más votos que electores · raaaaaro">
+<meta property="og:description" content="Las mesas más raras de las PASO y la elección presidencial 2019, comparadas con sus vecinas de circuito.">
+<meta property="og:image" content="https://raaaaaro.aheir.com.ar/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#f2ece0">
+<link rel="stylesheet" href="/css/diario.css?v=19">
+<script>
+const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
+function cambiarTema() {
+  const noche = document.documentElement.dataset.tema ? document.documentElement.dataset.tema === "noche" : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.tema = noche ? "dia" : "noche";
+  localStorage.setItem("tema", document.documentElement.dataset.tema);
+}
+</script>
+</head>
+<body>
+<header class="cabezal">
+  <div class="fecha"><span><button class="tema" onclick="cambiarTema()" aria-label="Cambiar entre edición de día y de noche">◐</button> Elecciones</span><span>Presidenciales 2019</span><span><button class="pastilla" id="musica" aria-pressed="false" aria-label="Tango de redacción (apagado)" title="Música de fondo"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span> Tango</button> <a href="/">← Tapa</a></span></div>
+  <h1><a href="/" aria-label="raaaaaro">raaa<span class="rara">a</span>aro</a></h1>
+</header>
+
+<article class="nota" data-anio="2019">
+  <header>
+    <p class="volanta">Elecciones 2019 · El cruce de datos</p>
+    <h2>Veinte mesas con más votos que electores</h2>
+    <p class="bajada">En las PASO y la <a href="https://es.wikipedia.org/wiki/Elecciones_presidenciales_de_Argentina_de_2019" target="_blank" rel="noopener">elección presidencial de 2019</a> hubo mesas que cargaron más votos que electores y otras en las que la misma fórmula pasó de casi nada a casi todo en dos meses. Un telegrama mal cargado alcanza para cualquiera de los dos casos.</p>
+  </header>
+
+  <aside>
+    <p><strong>Otras elecciones.</strong> <b>2019</b> · <a href="/elecciones/">2023</a> · <a href="/elecciones/2025/">2025</a></p>
+    <p><strong>Cómo leer los gráficos.</strong> Cada línea corresponde a un circuito. Los puntos grises son sus mesas; la raya negra, la mediana; el punto rojo, la mesa analizada.</p>
+    <p><strong>Metodología.</strong> El indicador z mide la distancia entre la mesa y la mediana de su circuito, en unidades de la dispersión habitual del circuito (desvío absoluto mediano). Un valor superior a 5 indica un caso atípico.</p>
+    <p>Se consideraron mesas con al menos 50 votos positivos, en circuitos de 8 mesas o más.</p>
+    <p><strong>Aclaración.</strong> Los datos corresponden al escrutinio provisorio de la <a href="https://www.argentina.gob.ar/dine" target="_blank" rel="noopener">Dirección Nacional Electoral</a>, que se construye con los telegramas cargados la noche de la elección. Un error de tipeo alcanza para que una mesa figure en estos listados. El escrutinio definitivo está a cargo de la <a href="https://www.electoral.gob.ar/" target="_blank" rel="noopener">Justicia Electoral</a>. Un caso atípico no implica irregularidad.</p>
+    <p>Fuente: DINE, resultados provisorios por mesa (<a href="https://datos.gob.ar/dataset?tags=Elecciones">datos.gob.ar</a>, CC-BY 4.0). <a href="https://github.com/alheir/raaaaaro/blob/main/pipeline/elecciones.py">Cómo se calculó</a>.</p>
+  </aside>
+
+  <section>
+    <h3>Buscá tu mesa</h3>
+    <form id="tu-mesa" class="tu-mesa">
+      <label>Elección <select aria-label="Elección"></select></label>
+      <label>Provincia <select aria-label="Provincia"></select></label>
+      <label>Número de mesa <input type="number" inputmode="numeric" min="1" required placeholder="1249"></label>
+      <button type="submit">Ver</button>
+    </form>
+    <p class="chico">Presidenciales 2019 y 2023, legislativas 2025. El número de mesa cambia en cada elección: está en tu constancia de voto o en el <a href="https://padron.gob.ar/" target="_blank" rel="noopener">padrón</a>.</p>
+    <div id="ficha-mesa" class="ficha" hidden></div>
+  </section>
+
+  <section>
+    <h3>De las PASO a la general</h3>
+    <p>Entre agosto y octubre, las mesas de un mismo circuito se movieron en la misma dirección. En estas, el Frente de Todos pasó de casi nada a casi todo, o al revés. Cuatro de las cinco primeras son de Santiago del Estero.</p>
+    <table id="saltos"></table>
+  </section>
+
+  <section>
+    <h3>El resultado de la general</h3>
+    <p>Porcentaje del Frente de Todos, la fórmula más votada en el país, en cada mesa frente al de su circuito. Varias mesas le dan cero donde sus vecinas le dan más del 70%.</p>
+    <table id="desvio"></table>
+  </section>
+
+  <section>
+    <h3>Participación</h3>
+    <p>Votos emitidos sobre electores habilitados en las PASO, comparados con el resto del circuito. En la mayoría de los casos se trata de mesas con pocos votos cargados.</p>
+    <table id="participacion"></table>
+  </section>
+
+  <section>
+    <h3>Más votos que electores</h3>
+    <p id="imposibles"></p>
+    <table id="imposibles-tabla"></table>
+  </section>
+
+  <section>
+    <h3>La ley de Benford y sus límites</h3>
+    <p>La <a href="https://es.wikipedia.org/wiki/Ley_de_Benford" target="_blank" rel="noopener">ley de Benford</a> describe cómo se distribuyen los dígitos en muchos conjuntos de datos. En conteos por mesa el primer dígito no es útil, porque cada mesa tiene alrededor de 350 electores y los números quedan acotados. Por eso se analiza el segundo.</p>
+    <div id="benford"></div>
+    <p>Las barras muestran la distribución observada en todos los conteos de 10 votos o más; la línea roja, la esperada según Benford. Hay más ceros y unos, y menos ochos y nueves, de lo que predice la ley, algo esperable en números acotados por el tamaño de la mesa. <a href="https://doi.org/10.1093/pan/mpr014" target="_blank" rel="noopener">Un estudio de Deckert, Myagkov y Ordeshook</a> (<i>Political Analysis</i>, 2011) concluyó que este análisis no sirve para detectar fraude electoral. Se incluye porque es un gráfico que circula con frecuencia en redes con esa interpretación.</p>
+  </section>
+</article>
+
+<footer class="pie">
+  <span class="firma" aria-hidden="true">a</span> Hecho por <a href="https://aheir.com.ar">Ale</a> con datos abiertos. Código en <a href="https://github.com/alheir/raaaaaro">GitHub</a>. <a href="/fuentes.html">Fuentes y licencias</a>.
+</footer>
+<script src="/js/graficos.js?v=19"></script>
+<script src="/js/mesa.js?v=19"></script>
+<script src="/js/musica.js?v=19"></script>
+<script src="/js/dock.js?v=19"></script>
+</body>
+</html>

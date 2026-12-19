@@ -19,7 +19,7 @@
   };
   fetch("/data/mesas/indice.json").then(r => r.json()).then(ix => {
     anios = ix.sort((a, b) => b.anio - a.anio);
-    selAnio.innerHTML = anios.map(a => `<option value="${a.anio}"${a.anio === 2023 ? " selected" : ""}>${a.anio} · ${a.cargo}</option>`).join("");
+    selAnio.innerHTML = anios.map(a => `<option value="${a.anio}"${a.anio == (document.querySelector("[data-anio]")?.dataset.anio || 2023) ? " selected" : ""}>${a.anio} · ${a.cargo}</option>`).join("");
     provincias();
     desdeHash();
   });

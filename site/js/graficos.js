@@ -81,21 +81,27 @@ function portada(r) {
   document.getElementById("portada").appendChild(svg);
 }
 
-fetch("/data/elecciones.json").then(r => r.json()).then(d => {
+// La nota de cada año declara <article data-anio="2019">; sin atributo es 2023 (y la tapa).
+const ANIO = document.querySelector("[data-anio]")?.dataset.anio || "2023";
+const corto = v => ({ General: "gen.", Balotaje: "bal.", PASO: "PASO" })[v] || v;
+fetch(`/data/elecciones${ANIO === "2023" ? "" : "_" + ANIO}.json`).then(r => r.json()).then(d => {
   if (document.getElementById("portada")) return portada(d.saltos[0]);
-  tabla("saltos", d.saltos, [
-    ["Votos gen./bal.", r => `${nro(r.votos_gen)} / ${nro(r.votos)}`, true],
-    ["LLA gen.", r => pct(r.lla_gen), true],
-    ["LLA bal.", r => pct(r.lla_bal), true],
+  // "Frente de Todos" -> "FdT" en los encabezados, para que la tabla entre
+  const F = d.fuerza.length > 6 ? d.fuerza.split(" ").map(w => w.length > 3 ? w[0].toUpperCase() : w[0]).join("") : d.fuerza;
+  const [v1, v2] = d.vueltas;
+  if (d.saltos.length) tabla("saltos", d.saltos, [
+    [`Votos ${corto(v1)}/${corto(v2)}`, r => `${nro(r.votos_uno)} / ${nro(r.votos)}`, true],
+    [`${F} ${corto(v1)}`, r => pct(r.f_uno), true],
+    [`${F} ${corto(v2)}`, r => pct(r.f_dos), true],
   ], r => tira(r.vecinas, r.mediana, r.salto, -0.6, 0.9,
     `Salto de ${pct(r.salto)} contra una mediana de ${pct(r.mediana)}`));
 
   tabla("desvio", d.desvio, [
     ["Votos", r => nro(r.votos), true],
-    ["LLA", r => pct(r.lla), true],
+    [F, r => pct(r.f), true],
     ["Mediana", r => pct(r.mediana), true],
-  ], r => tira(r.vecinas, r.mediana, r.lla, 0, 1,
-    `LLA ${pct(r.lla)} contra una mediana de ${pct(r.mediana)}`));
+  ], r => tira(r.vecinas, r.mediana, r.f, 0, 1,
+    `${F} ${pct(r.f)} contra una mediana de ${pct(r.mediana)}`));
 
   tabla("participacion", d.participacion, [
     ["Votos", r => nro(r.votos), true],
@@ -104,9 +110,17 @@ fetch("/data/elecciones.json").then(r => r.json()).then(d => {
   ], r => tira(r.vecinas, r.mediana, r.participacion, 0, 1,
     `Participación ${pct(r.participacion)} contra una mediana de ${pct(r.mediana)}`));
 
-  document.getElementById("imposibles").textContent = d.imposibles_total
-    ? `${nro(d.imposibles_total)} mesas tienen más votos que electores.`
-    : `No se registraron casos. Ninguna de las ${nro(d.mesas.gen)} mesas de la general ni de las ${nro(d.mesas.bal)} del balotaje con votos cargados supera la cantidad de electores habilitados.`;
+  const total = Object.values(d.mesas).reduce((a, b) => a + b, 0);
+  const imp = document.getElementById("imposibles");
+  if (!d.imposibles_total) {
+    imp.textContent = `No se registraron casos. Ninguna de las ${nro(total)} mesas con votos cargados supera la cantidad de electores habilitados.`;
+  } else {
+    imp.textContent = `${nro(d.imposibles_total)} ${d.imposibles_total === 1 ? "mesa tiene" : "mesas tienen"} más votos que electores habilitados:`;
+    const t = document.getElementById("imposibles-tabla");
+    t.innerHTML = "<thead><tr><th>Mesa</th><th>Elección</th><th class='num'>Votos</th><th class='num'>Electores</th></tr></thead><tbody>" +
+      d.imposibles.map(r => `<tr><td><strong>${r.distrito}</strong>, ${r.seccion}<br><span class="meta">Circuito ${r.circuito} · mesa ${r.mesa}</span></td>
+        <td>${r.eleccion}</td><td class="num rojo">${nro(r.votos)}</td><td class="num">${nro(r.electores)}</td></tr>`).join("") + "</tbody>";
+  }
 
   benford(d.benford2);
 });
