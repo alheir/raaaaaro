@@ -45,7 +45,7 @@ function linea(r, prefijo = "", enlazar = true) {
   } else {
     cifras = `<span>${nro(r.real)} usos · habitual: ${nro(r.esperado)}</span>`;
     cifras += cruda == null ? `<span class="chico">Sin base histórica para comparar</span>` :
-      `<span>Variación cruda: ${porcentaje(cruda)}</span>
+      `<span>Variación sin ajuste: ${porcentaje(cruda)}</span>
        <b class="${r.rel != null && r.rel < 1 ? "rojo" : ""}">Con ajuste provincial: ${r.rel == null ? "sin dato" : porcentaje(r.rel)}</b>`;
   }
   return `<li><div><strong>${prefijo}${enlazar ? nombre(r) : esc(r.nombre)}</strong> <span class="meta">${esc(r.lugar)}</span>
@@ -82,7 +82,7 @@ function resumen(d, lineas) {
     return;
   }
   el("bajada").textContent =
-    `Entre el ${dia(d.semana[0])} y el ${dia(d.semana[6])} se registraron ${nro(d.viajes_semana)} transacciones con SUBE en ${nro(d.lineas_activas)} líneas de todo el país.`;
+    `Entre el ${dia(d.semana[0])} y el ${dia(d.semana[6])} se registraron ${nro(d.viajes_semana)} usos de la SUBE en ${nro(d.lineas_activas)} líneas de todo el país.`;
   const grupos = rankings(d, lineas), t = grupos.totales;
   el("totales").textContent = t
     ? `Con ajuste provincial: ${nro(t.caidas)} caídas y ${nro(t.subas)} subas. Líneas sin registros: ${nro(t.sin_registros)}.`
@@ -95,7 +95,7 @@ function resumen(d, lineas) {
   if (d.serie?.length >= 2 && d.serie.some(p => p[1] > 0)) {
     el("serie").innerHTML = serie(d.serie, raros);
     el("serie-pie").textContent = "La línea gruesa es el promedio de 7 días; la fina, cada día." +
-      (r0 ? ` En rojo, los días con menos usos frente a lo habitual para su día de la semana. El más bajo: ${dia(r0.fecha, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}, con ${nro(r0.viajes)} usos, ${nro(r0.rel * 100)}% de lo habitual.` : "");
+      (r0 ? ` En rojo se destacan las mayores bajas. Para calcularlas se comparan los lunes con otros lunes, los martes con otros martes y así sucesivamente. La mayor caída se registró el ${dia(r0.fecha, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}, con ${nro(r0.viajes)} usos, el ${nro(r0.rel * 100)}% de lo habitual.` : "");
   } else {
     el("serie-pie").textContent = "No hay datos suficientes para dibujar la serie.";
   }

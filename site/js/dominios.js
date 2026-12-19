@@ -139,7 +139,7 @@
       : "No hay datos del último día. El buscador usa una lista independiente.";
     if (s0) {
       el("dom-titulo-semana").textContent = `La racha de la semana (del ${dia(s0.desde)} al ${dia(s0.hasta)})`;
-      el("dom-semana").innerHTML = s0.palabras.length ? s0.palabras.map(racha).join("") : "<p>Esta semana ninguna palabra se salió de su ritmo.</p>";
+      el("dom-semana").innerHTML = s0.palabras.length ? s0.palabras.map(racha).join("") : "<p>Esta semana no hubo aumentos inusuales en la frecuencia de las palabras.</p>";
     } else {
       el("dom-semana").textContent = "Sin datos suficientes para comparar semanas.";
     }

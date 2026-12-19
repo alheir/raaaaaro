@@ -62,7 +62,7 @@ def recorte(destino, nota, siguiente, leyes, fecha):
     descarga = ""
     if slug == "doble-capital":
         shutil.copyfile(PLIEGO / "leyes.csv", carpeta / "leyes.csv")
-        descarga = '<p><a href="leyes.csv" download>Descargar las diez leyes relevadas (CSV)</a></p>\n    '
+        descarga = '<p><a href="leyes.csv" download>Descargar el listado de las diez leyes (CSV)</a></p>\n    '
     texto = "\n    ".join(f"<p>{escape(p)}</p>" for p in nota["texto"])
     fichas = "\n      ".join(ficha(leyes[num]) for num in nota["leyes"])
     html = pagina("recortes/caju/index.html", f"/recortes/{slug}/", nota["titulo"], nota["bajada"])
@@ -73,7 +73,7 @@ def recorte(destino, nota, siguiente, leyes, fecha):
     <p class="bajada">{nota['bajada']}</p>
     {grabado(nota)}
     {texto}
-    <h3>Los artículos, en el original</h3>
+    <h3>El texto de cada ley</h3>
     <p class="fuente"><strong>Fuente.</strong> Normativa nacional. Cada enlace abre la ley completa. Las fechas son de sanción.</p>
     <ol class="renglones">
       {fichas}
@@ -119,7 +119,7 @@ def preparar(destino, datos=True, cierre=date(2026, 12, 19)):
     <h2>{enlace(principal)}</h2>
     <p class="bajada">{principal['bajada']}</p>
     {grabado(principal)}
-    <a class="seguir-nota" href="/recortes/madryn/">Leer las dos leyes →</a>
+    <a class="seguir-nota" href="/recortes/madryn/">Leer la nota →</a>
   </article>
   <div class="breves">
 {breves}
@@ -132,7 +132,7 @@ def preparar(destino, datos=True, cierre=date(2026, 12, 19)):
     sorteos = "\n      ".join(enlace(n) for n in notas)
     tapa = reemplazar(tapa, '<template id="bolillero">', '<template id="bolillero">\n      ' + sorteos)
     tapa = reemplazar(tapa, "<h2>De otras ediciones</h2>", """<h2>De otras ediciones</h2>
-  <p><span class="meta">N.º 10 · Geografía</span> <a href="/recortes/las-palmitas/">Las Palmitas y el paréntesis que cambió de provincia</a></p>
+  <p><span class="meta">N.º 10 · Geografía</span> <a href="/recortes/las-palmitas/">Las Palmitas figura en Santiago del Estero, pero fue censada en Catamarca</a></p>
   <p><span class="meta">N.º 10 · Árboles</span> <a href="/recortes/caju/">¿Sigue ahí el cajú de Gaona al 3200?</a></p>""")
     (destino / "index.html").write_text(tapa, encoding="utf-8")
     copia = pagina("archivo/10/index.html", "/archivo/11/", TITULO, principal["titulo"])
@@ -143,7 +143,7 @@ def preparar(destino, datos=True, cierre=date(2026, 12, 19)):
     nueva = f"""  <article>
     <p class="meta">N.º 11 · {fecha}</p>
     <h3><a href="/archivo/11/">{TITULO}</a></h3>
-    <p>Dos Madryn, dos termas y diez leyes para la sobremesa.</p>
+    <p>De la porcelana al asado con cuero: diez leyes que declararon capitales nacionales en la Argentina.</p>
   </article>"""
     html = indice.read_text(encoding="utf-8").replace("  <article>", nueva + "\n  <article>", 1)
     indice.write_text(html, encoding="utf-8")

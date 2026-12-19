@@ -14,7 +14,7 @@
       return;
     }
     const nombre = e => `<a href="${wiki(e)}" target="_blank" rel="noopener"><i>${esc(e)}</i></a>${d.comunes[e] ? ` <span class="meta">(${esc(d.comunes[e])})</span>` : ""}`;
-    document.getElementById("arboles-bajada").textContent = `El censo de 2017–18 registró ${nro(d.arboles)} árboles de ${nro(d.especies)} especies en las veredas porteñas. Uno de cada tres era un fresno americano; ${d.ejemplares.length} especies identificadas aparecían una sola vez en toda la ciudad.`;
+    document.getElementById("arboles-bajada").textContent = `En 2017 y 2018, la Ciudad relevó ${nro(d.arboles)} árboles de ${nro(d.especies)} especies. Uno de cada tres era un fresno americano. El único castaño de cajú estaba en la avenida Gaona al 3200.`;
     document.getElementById("arboles-top").innerHTML = `<thead><tr><th>Especie</th><th class="num">Árboles</th><th class="num">Del total</th></tr></thead><tbody>` +
       d.top.map(([e, n]) => `<tr><td>${nombre(e)}</td><td class="num">${nro(n)}</td><td class="num">${(n / d.arboles * 100).toLocaleString("es-AR", { maximumFractionDigits: 1 })}%</td></tr>`).join("") + "</tbody>";
     intro.textContent = `Estas ${d.ejemplares.length} direcciones corresponden al censo de 2017–18. El árbol puede no estar hoy en esa vereda.`;

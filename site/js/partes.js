@@ -29,13 +29,13 @@
     const fechas = conUmbral.map(e => e.fecha).sort();
     const rango = fechas[0] === fechas.at(-1) ? fecha(fechas[0]) : `${fecha(fechas[0])} al ${fecha(fechas.at(-1))}`;
     const n = conUmbral.filter(e => e.altura >= e.alerta).length;
-    return `INA · ${rango}. Última medición en nivel de alerta o por encima: ${n} de ${conUmbral.length} estaciones con umbral informado.`;
+    return `INA · ${rango}. En ${n} de las ${conUmbral.length} estaciones con datos, la última medición alcanzó o superó el nivel de alerta.`;
   });
 
   parte("dominios", d => {
     if (!d.ultimo?.fecha) return;
     const p = d.semanas?.[0]?.palabras?.[0];
     return `El ${fecha(d.ultimo.fecha)} se registraron ${numero(d.ultimo.altas)} dominios .ar.` +
-      (p ? ` En la semana, «${p.palabra}» apareció en ${numero(p.semana)} altas.` : "");
+      (p ? ` En la última semana relevada, «${p.palabra}» apareció en ${numero(p.semana)} nombres nuevos.` : "");
   });
 })();

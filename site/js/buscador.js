@@ -98,7 +98,7 @@
     const resto = toks.filter(t => t !== n && t !== "mesa" && t !== String(a.anio));
     const ds = resto.length ? a.ds.filter(d => resto.every(t => d.n.includes(t))) : a.ds;
     return ds.slice(0, 4).map(d => [resto.length || toks.includes("mesa") ? 5 : 0.5, {
-      tipo: "Tu mesa", nombre: `Mesa ${+n}, ${d.distrito}`, detalle: `Elecciones ${a.anio}: cómo votó contra las mesas de su circuito`,
+      tipo: "Tu mesa", nombre: `Mesa ${+n}, ${d.distrito}`, detalle: `Elecciones ${a.anio}: resultados de la mesa y comparación con su circuito`,
       url: `/elecciones/#mesa=${a.anio}-${d.id}-${+n}` }]);
   }
 

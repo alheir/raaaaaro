@@ -110,12 +110,11 @@ fetch(`/data/elecciones${ANIO === "2023" ? "" : "_" + ANIO}.json`).then(r => r.j
   ], r => tira(r.vecinas, r.mediana, r.participacion, 0, 1,
     `Participación ${pct(r.participacion)} contra una mediana de ${pct(r.mediana)}`));
 
-  const total = Object.values(d.mesas).reduce((a, b) => a + b, 0);
   const imp = document.getElementById("imposibles");
   if (!d.imposibles_total) {
-    imp.textContent = `No se registraron casos. Ninguna de las ${nro(total)} mesas con votos cargados supera la cantidad de electores habilitados.`;
+    imp.textContent = "En ninguna mesa se registraron más votos que electores habilitados.";
   } else {
-    imp.textContent = `${nro(d.imposibles_total)} ${d.imposibles_total === 1 ? "mesa tiene" : "mesas tienen"} más votos que electores habilitados:`;
+    imp.textContent = `En ${nro(d.imposibles_total)} ${d.imposibles_total === 1 ? "caso" : "casos"} se registraron más votos que electores habilitados.${d.vueltas.length > 1 ? " Una misma mesa se cuenta dos veces si esto ocurrió en ambas votaciones." : ""}`;
     const t = document.getElementById("imposibles-tabla");
     t.innerHTML = "<thead><tr><th>Mesa</th><th>Elección</th><th class='num'>Votos</th><th class='num'>Electores</th></tr></thead><tbody>" +
       d.imposibles.map(r => `<tr><td><strong>${r.distrito}</strong>, ${r.seccion}<br><span class="meta">Circuito ${r.circuito} · mesa ${r.mesa}</span></td>

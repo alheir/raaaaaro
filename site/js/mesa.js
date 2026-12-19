@@ -47,7 +47,7 @@
     const c = d.circuitos[`${sec}|${circ}`] || [];
     const dos = a.vueltas.length === 2, F = a[a.f];
     const fu = div(a.f === "a" ? a1 : b1, p1), fd = dos ? div(a.f === "a" ? a2 : b2, p2) : fu;
-    const vuelta = (nom, t, p, va, vb) => t == null ? `Sin datos para ${ART[nom]}.` : `En ${dos ? ART[nom] : "la elección"} votaron ${nro(t)} personas`
+    const vuelta = (nom, t, p, va, vb) => t == null ? `Sin datos para ${ART[nom]}.` : `En ${dos ? ART[nom] : "la elección"} el escrutinio provisorio registró ${nro(t)} ${t === 1 ? "voto" : "votos"}`
       + `${nom === a.vueltas[0] ? ` (${pct(div(t, el))} del padrón)` : ""}: ${a.a} ${pct(div(va, p))}, ${a.b} ${pct(div(vb, p))}.`;
     const desvios = [zp, zf, zs].filter(z => z != null).map(Math.abs);
     const zmax = Math.max(...desvios);
@@ -55,15 +55,15 @@
       <h3>Mesa ${mesa} · ${d.secciones[sec]}, ${d.distrito}</h3>
       <p class="meta">Circuito ${circ} · ${nro(el)} electores${c[3] ? ` · ${c[3]} mesas comparables en el circuito` : ""}</p>
       <p>${vuelta(a.vueltas[0], t1, p1, a1, b1)}${dos ? " " + vuelta(a.vueltas[1], t2, p2, a2, b2) : ""}</p>
-      <table><thead><tr><th></th><th class="num">Esta mesa</th><th class="num">Su circuito</th><th class="num">Veces lo habitual</th></tr></thead><tbody>
+      <table><thead><tr><th></th><th class="num">Esta mesa</th><th class="num">Su circuito</th><th class="num">Puntaje |z|</th></tr></thead><tbody>
         ${linea(`Participación${dos ? ` en ${ART[a.vueltas[0]]}` : ""}`, div(t1, el), c[0], zp)}
         ${linea(`${F}${dos ? ` en ${ART[a.vueltas[1]]}` : ""}`, fd, c[1], zf)}
         ${dos ? linea(`Cambio de ${F}, ${a.vueltas[0] === "PASO" ? "PASO" : a.vueltas[0].toLowerCase()} → ${a.vueltas[1].toLowerCase()}`, fd != null && fu != null ? fd - fu : null, c[2], zs, pts) : ""}
       </tbody></table>
       <p>${!desvios.length ? "No hay datos suficientes para comparar esta mesa. Se necesitan al menos 50 votos positivos por mesa y 8 mesas comparables en el circuito."
-           : zmax >= 5 ? `<b class="rojo">Se aparta de las mesas de su circuito ${zmax.toLocaleString("es-AR")} veces más de lo habitual.</b> Raro no es trucho: un error de carga del telegrama alcanza.`
-           : "En los indicadores que se pudieron comparar, la mesa se parece a sus vecinas."}</p>
-      <p class="meta"><a href="#mesa=${anio}-${did}-${mesa}-${sec}">Link a esta mesa</a> · Se compara siempre la fuerza que ganó esa elección en el país (${F}).</p>`;
+           : zmax >= 5 ? `<b class="rojo">Al menos un resultado se aparta del resto del circuito.</b> La diferencia, por sí sola, no demuestra una irregularidad.`
+           : "No se observaron diferencias inusuales con el resto del circuito en los datos que se pudieron comparar."}</p>
+      <p class="meta"><a href="#mesa=${anio}-${did}-${mesa}-${sec}">Enlace a esta mesa</a> · El puntaje mide cuánto se aparta la mesa de la mediana del circuito. Se destacan los valores de 5 o más. La fuerza de referencia es ${F}.</p>`;
     ficha.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
   }
 

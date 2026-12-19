@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Colectivos y SUBE: las líneas que no hicieron lo de siempre · raaaaaro</title>
+<title>SUBE: en qué líneas subió y en cuáles bajó el uso de la tarjeta · raaaaaro</title>
 <link rel="canonical" href="https://raaaaaro.aheir.com.ar/transporte/">
-<meta name="description" content="Usos de SUBE en todo el país: compará dos líneas y mirá cuáles se salieron de lo habitual esta semana.">
-<meta property="og:title" content="Transporte · raaaaaro">
-<meta property="og:description" content="Usos de SUBE, línea por línea: las que se salieron de lo habitual esta semana.">
+<meta name="description" content="Cuántos usos registró cada línea en la última semana con datos y cómo se compara esa cifra con las ocho semanas anteriores.">
+<meta property="og:title" content="SUBE: en qué líneas subió y en cuáles bajó el uso de la tarjeta">
+<meta property="og:description" content="Cuántos usos registró cada línea en la última semana con datos y cómo se compara esa cifra con las ocho semanas anteriores.">
 <meta property="og:image" content="https://raaaaaro.aheir.com.ar/og/transporte.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -34,14 +34,14 @@ function cambiarTema() {
 <article class="nota">
   <header>
     <p class="volanta">Transporte · SUBE</p>
-    <h2>Las líneas que esta semana no hicieron lo de siempre</h2>
-    <p class="bajada" id="bajada" role="status">Cargando los datos de SUBE…</p>
+    <h2>SUBE: en qué líneas subió y en cuáles bajó el uso de la tarjeta</h2>
+    <p class="bajada" id="bajada" role="status">Cargando los datos de la SUBE…</p>
     <p id="totales"></p>
   </header>
 
   <aside>
-    <p><strong>Qué se cuenta.</strong> Cada uso de SUBE es una transacción. No es un conteo de pasajeros únicos: una persona puede usar la tarjeta varias veces.</p>
-    <p><strong>Variación cruda.</strong> Comparamos los usos de siete días con lo habitual para esa línea: la suma de las medianas de cada día de la semana en las ocho semanas anteriores.</p>
+    <p><strong>Qué se cuenta.</strong> Cada uso de SUBE es una transacción. Un mismo pasajero puede usar la tarjeta varias veces en el día.</p>
+    <p><strong>Variación sin ajuste.</strong> Comparamos los usos de siete días con lo habitual para esa línea: la suma de las medianas de cada día de la semana en las ocho semanas anteriores.</p>
     <p><strong>Ajuste provincial.</strong> Dividimos la relación entre usos y expectativa de la línea por la misma relación en su provincia o grupo de jurisdicción. Si ambos bajan un 10%, la variación ajustada es 0%.</p>
     <p>Los listados incluyen líneas con al menos 7.000 usos esperados. La caída debe superar el 20% y la suba el 25%, después del ajuste. Mostramos hasta 15 por lista.</p>
     <p>Fuente: <a href="https://datos.gob.ar/dataset/sube-cantidad-de-transacciones-usos-por-fecha" target="_blank" rel="noopener">Ministerio de Transporte, SUBE</a>.</p>
@@ -90,7 +90,7 @@ function cambiarTema() {
       <table><thead><tr><th>Línea</th><th class="num">Usos por día</th></tr></thead><tbody id="mas"></tbody></table>
     </div>
     <div>
-      <h3>Las de menos usos</h3>
+      <h3>Las menos usadas</h3>
       <table><thead><tr><th>Línea</th><th class="num">Usos por día</th></tr></thead><tbody id="menos"></tbody></table>
     </div>
   </section>
@@ -100,9 +100,9 @@ function cambiarTema() {
 <footer class="pie">
   <span class="firma" aria-hidden="true">a</span> Hecho por <a href="https://aheir.com.ar">Ale</a> con datos abiertos y <svg class="mate" viewBox="0 0 24 28" aria-hidden="true"><path d="M17 1 13 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M6.5 9.5h11c.6 0 1 .4 1 1v1.2c2.2 1.6 3.5 4.2 3.5 7.1 0 4.8-4 8.2-10 8.2S2 23.6 2 18.8c0-2.9 1.3-5.5 3.5-7.1v-1.2c0-.6.4-1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6 14c2.5 1.2 9.5 1.2 12 0" fill="none" stroke="var(--rojo)" stroke-width="1.2"/></svg>. Código en <a href="https://github.com/alheir/raaaaaro">GitHub</a>. <a href="/fuentes.html">Fuentes y licencias</a>.
 </footer>
-<script src="/js/transporte.js?v=53"></script>
+<script src="/js/transporte.js?v=56"></script>
 <script src="/js/musica.js?v=55"></script>
 <script src="/js/dock.js?v=53"></script>
-<script src="/js/buscador.js?v=53"></script>
+<script src="/js/buscador.js?v=56"></script>
 </body>
 </html>
