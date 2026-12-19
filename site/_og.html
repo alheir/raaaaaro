@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es-AR" data-tema="dia"><head><meta charset="utf-8">
+<link rel="stylesheet" href="/css/diario.css">
+<style>
+html,body{margin:0!important;padding:0!important;max-width:none!important;width:1200px;height:630px;overflow:hidden;background:var(--papel)}
+.og{box-sizing:border-box;width:1200px;height:630px;padding:44px 64px 40px;display:flex;flex-direction:column}
+.og .top{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px double var(--tinta);padding-bottom:14px}
+.og .logo{font:400 80px/1 "Caslon Display",serif;color:var(--tinta)}
+.og .logo span{color:var(--rojo)}
+.og .lema{font:italic 22px "Caslon",serif;color:var(--gris)}
+.og .vol{font:500 22px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--rojo);margin:46px 0 14px}
+.og h2{font:400 66px/1.08 "Caslon Display",serif;margin:0;max-width:none;color:var(--tinta);text-wrap:balance}
+.og .pie{margin-top:auto;display:flex;justify-content:space-between;font:500 20px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--tinta);border-top:1px solid var(--tinta);padding-top:14px}
+</style></head><body>
+<div class="og">
+  <div class="top"><div class="logo">raaa<span>a</span>aro</div><div class="lema">Datos públicos argentinos, leídos con lupa</div></div>
+  <p class="vol" id="v"></p>
+  <h2 id="t"></h2>
+  <div class="pie"><span>raaaaaro.aheir.com.ar</span><span>Año I</span></div>
+</div>
+<script>
+const q = new URLSearchParams(location.search);
+document.getElementById("v").textContent = q.get("v") || "";
+const t = document.getElementById("t"); t.textContent = q.get("t") || "";
+// achica el titular hasta que entre
+document.fonts.ready.then(() => { let s = 66; while (t.getBoundingClientRect().bottom > 560 && s > 36) t.style.fontSize = (s -= 2) + "px"; });
+</script>
+</body></html>
