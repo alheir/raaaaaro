@@ -7,7 +7,8 @@
   indice.setAttribute("aria-label", "Secciones");
   const secciones = [
     ["/geografia/", "Geografía"], ["/arboles/", "Árboles"], ["/transporte/", "Transporte"], ["/fuego-y-agua/", "Fuego y agua"],
-    ["/elecciones/", "Elecciones"], ["/dominios/", "Dominios .ar"], ["/clasificados/", "Bancos"], ["/indicadores/", "Indicadores"]
+    ["/elecciones/", "Elecciones"], ["/dominios/", "Dominios .ar"], ["/clasificados/", "Bancos"], ["/indicadores/", "Indicadores"],
+    ["/cancionero/", "Cancionero"]
   ];
   for (const [ruta, nombre] of secciones) {
     const enlace = document.createElement("a");
