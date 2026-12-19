@@ -70,7 +70,7 @@ def main() -> None:
     for x in csv.DictReader(open(RAW, encoding="utf-8")):
         lon, lat = json.loads(x["geojson"])["coordinates"]
         filas.append({"nombre": titulo(x["nombre"]), "provincia": TILDES.get(titulo(x["nom_prov"]), titulo(x["nom_prov"])), "depto": titulo(x["nom_depto"]),
-                      "tipo": x["tipo"].capitalize(), "lat": round(lat, 5), "lon": round(lon, 5)})
+                      "tipo": x["tipo"].capitalize(), "fuente": x["fuente"], "lat": round(lat, 5), "lon": round(lon, 5)})
 
     # el mismo nombre en más provincias
     provs = defaultdict(set)
@@ -99,7 +99,8 @@ def main() -> None:
             kms.append(f | {"km": int(m.group(1))})
     kms.sort(key=lambda f: -f["km"])
 
-    # homónimos de distinta provincia más cerca entre sí (pueblos del mismo nombre a un paso, separados por un límite)
+    # mismo nombre, distinta provincia, a menos de 1 km: casi siempre es el mismo lugar anotado en dos provincias
+    # (por ejemplo, la localidad según INDEC y su escuela según Educación). Lo raro es el registro, no el pueblo.
     por_nombre = defaultdict(list)
     for f in filas:
         por_nombre[f["nombre"]].append(f)
@@ -113,9 +114,10 @@ def main() -> None:
     pares.sort(key=lambda p: p[0])
     vistos, cercanos = set(), []  # un solo par por nombre: el más cercano
     for d, a, b in pares:
-        if a["nombre"] not in vistos and len(cercanos) < 10:
+        if d < 1 and a["nombre"] not in vistos:
             vistos.add(a["nombre"])
-            cercanos.append({"nombre": a["nombre"], "km": round(d, 1), "a": a, "b": b})
+            cercanos.append({"nombre": a["nombre"], "km": round(d, 2), "a": a, "b": b})
+    limites = Counter(" y ".join(sorted((c["a"]["provincia"], c["b"]["provincia"]))) for c in cercanos)
 
     out = {
         "fuente": "BAHRA, Base de Asentamientos Humanos de la República Argentina (datos.gob.ar)",
@@ -125,11 +127,11 @@ def main() -> None:
         "aislados": aislados,
         "antarticos": antarticos,
         "kilometros": {"total": len(kms), "top": kms[:10]},
-        "homonimos_cercanos": cercanos,
+        "dos_provincias": {"total": len(cercanos), "limites": limites.most_common(5), "top": cercanos[:12]},
     }
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"{OUT}: {len(filas)} asentamientos, aislado {aislados[0]['nombre']} ({aislados[0]['vecino_km']} km), "
-          f"{len(kms)} kilómetros, homónimo más cercano {cercanos[0]['nombre'] if cercanos else '-'}")
+          f"{len(kms)} kilómetros, {len(cercanos)} lugares en dos provincias {limites.most_common(3)}")
 
 
 if __name__ == "__main__":

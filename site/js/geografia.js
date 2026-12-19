@@ -8,10 +8,13 @@
     `<thead><tr>${cab.map(([h, n]) => `<th${n ? ' class="num"' : ""}>${h}</th>`).join("")}</tr></thead><tbody>${filas.join("")}</tbody>`;
 
   fetch("/data/geografia.json").then(r => r.json()).then(d => {
-    tabla("homonimos", [["Nombre"], ["Uno"], ["El otro"], ["Distancia", 1]], d.homonimos_cercanos.map(p =>
-      `<tr><td><strong>${esc(p.nombre)}</strong></td><td>${esc(p.a.provincia)}<br><span class="meta">${mapa(p.a)}</span></td>
-       <td>${esc(p.b.provincia)}<br><span class="meta">${mapa(p.b)}</span></td><td class="num rojo">${nro(p.km * 1000, 0)} m</td></tr>`));
-
+    const dp = d.dos_provincias, FUENTE = { INDEC: "INDEC", EDUCACION: "Educación", OTRO: "otra fuente" };
+    const reg = f => `${esc(f.provincia)}<br><span class="meta">${esc(f.depto)} · ${esc(f.tipo.toLowerCase())} · ${FUENTE[f.fuente] || esc(f.fuente)}</span>`;
+    tabla("homonimos", [["Lugar"], ["Un registro"], ["El otro"], ["Separación", 1]], dp.top.map(p =>
+      `<tr><td><strong>${esc(p.nombre)}</strong><br><span class="meta">${mapa(p.a)}</span></td><td>${reg(p.a)}</td><td>${reg(p.b)}</td>
+       <td class="num rojo">${nro(p.km * 1000, 0)} m</td></tr>`));
+    const [lim, n] = dp.limites[0];
+    document.getElementById("dos-intro").insertAdjacentHTML("beforeend", ` Son ${dp.total} casos; ${n} están sobre el límite entre ${esc(lim)}.`);
     tabla("aislados", [["Asentamiento"], ["Vecino más cercano", 1]], d.aislados.map(f =>
       `<tr><td>${lugar(f)}</td><td class="num rojo">${nro(f.vecino_km, 1)} km</td></tr>`));
     const a = d.antarticos[0];
@@ -20,7 +23,7 @@
     tabla("repetidos", [["Nombre"], ["Veces", 1], ["Provincias", 1]], d.repetidos.map(r =>
       `<tr><td><strong>${esc(r.nombre)}</strong></td><td class="num">${r.veces}</td><td class="num">${r.provincias}</td></tr>`));
 
-    document.getElementById("km-intro").textContent = `${d.kilometros.total} asentamientos se llaman "Kilómetro" seguido de un número, casi siempre la distancia de la estación o el mojón al origen de la línea férrea o la ruta. Los de número más alto:`;
+    document.getElementById("km-intro").innerHTML = `${d.kilometros.total} asentamientos se llaman "Kilómetro" seguido de un número. Suelen tomar el nombre de una estación de tren o de un <a href="https://es.wikipedia.org/wiki/Hito_kilom%C3%A9trico" target="_blank" rel="noopener">hito kilométrico</a>: la distancia, en kilómetros, desde el origen de la línea férrea o de la ruta. Los de número más alto:`;
     tabla("kilometros", [["Asentamiento"], ["Km", 1]], d.kilometros.top.map(f =>
       `<tr><td>${lugar(f)}</td><td class="num">${nro(f.km)}</td></tr>`));
 
