@@ -7,7 +7,7 @@ recortes/<slug>/index.html completa el interior de:
       data-texto="Mensaje sin URL" data-fuente="Crédito breve"
       data-ilustracion="/dibujos/nota.svg"></aside>
 
-Lee la URL canónica, article h2 y .volanta con time. Sin data-fuente
+Lee la URL canónica, el titular y .volanta con time. Sin data-fuente
 usa .fuente; sin data-ilustracion usa el grabado del slug o el genérico.
 Incluir /css/recorte.css en el head y /js/recorte.js al final del body.
 """
@@ -69,7 +69,7 @@ def generar(sitio, *, nuevas=None, tapas=()):
                   const doc = new DOMParser().parseFromString(html, "text/html");
                   const meta = key => doc.querySelector(`meta[property="og:${key}"]`).content;
                   return [doc.querySelector(".recorte .volanta")?.textContent || meta("title"),
-                          doc.querySelector("h2").textContent, new URL(meta("image")).pathname];
+                          doc.querySelector("article h1, h2").textContent, new URL(meta("image")).pathname];
                 }""", doc)
                 url = urlencode({"v": volanta, "t": titular})
                 pagina.goto(f"https://{HOST}/_og.html?{url}")

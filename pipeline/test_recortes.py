@@ -50,7 +50,7 @@ def probar_copia(sitio):
                 <link rel="canonical" href="https://raaaaaro.aheir.com.ar/recortes/{slug}/">
                 <article>
                 <p class="volanta">Archivo · <time>1 de mayo de 2026</time></p>
-                <h2>Una nota <em>nueva</em></h2>
+                <h1>Una nota <em>nueva</em></h1>
                 <p class="fuente">Fuente. Redacción</p>
                 <aside class="compartir" data-texto="Mirá: {slug} &amp; más" {dibujo}></aside>
                 </article>""", encoding="utf-8")

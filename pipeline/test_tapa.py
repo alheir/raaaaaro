@@ -31,7 +31,7 @@ def probar(puerto):
         page.locator(".elegir-musica").select_option("zamba")
         page.locator("#musica").click()
         page.wait_for_function("document.querySelector('.oreja-der figcaption').textContent === 'Bombo legüero'")
-        page.wait_for_function("performance.getEntriesByType('resource').some(r=>r.name.endsWith('zamba.mp3'))")
+        page.wait_for_function("performance.getEntriesByType('resource').some(r=>r.name.includes('zamba.mp3'))")
         assert page.locator("#musica").get_attribute("aria-pressed") == "true"
         page.locator("#musica").click()
         assert page.locator("#musica").get_attribute("aria-pressed") == "false"

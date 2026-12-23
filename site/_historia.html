@@ -201,7 +201,7 @@ async function componer([slug, html]) {
   fecha.remove();
   document.querySelector(".volanta").textContent = volanta.textContent.replace(/[\s·]+$/, "");
   const titulo = document.querySelector("h2");
-  titulo.textContent = articulo.querySelector("h2").textContent.trim();
+  titulo.textContent = articulo.querySelector("h1, h2").textContent.trim();
   titulo.style.fontSize = "";
   document.querySelector(".credito span").textContent = fuente || articulo.querySelector(".fuente").textContent.trim().replace(/^Fuentes?[.:]\s*/, "");
   document.querySelector("bdi").textContent = url.host;
