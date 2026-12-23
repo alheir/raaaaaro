@@ -4,6 +4,7 @@ from io import StringIO
 import dominios
 import elecciones
 import geografia
+import regalos
 import rios
 import sube
 
@@ -66,3 +67,41 @@ assert rios.diarios([
 ]) == {"2026-12-18": 2, "2026-12-19": 5}
 assert elecciones.nombre("CIUDAD AUTÓNOMA DE BUENOS AIRES") == "Ciudad Autónoma de Buenos Aires"
 print("ok")
+
+# Regalos: ni documentos, ni nombres de particulares, familiares o funcionarios sin rango llegan a la salida.
+vacio = dict.fromkeys(("funcionario_nombre_completo funcionario_apellido_completo funcionario_cuil funcionario_jurisdiccion funcionario_funcion "
+                       "obsequio_tipo obsequio_descripcion obsequio_fecha_recepcion obsequio_destino obsequiador_tipo obsequiador_nombre_completo "
+                       "obsequiador_apellido_completo obsequiador_cuit obsequiador_razon_social obsequiador_organismo "
+                       "obsequiador_nombre_representante obsequiador_apellido_representante").split(), "")
+presidente = {**vacio, "funcionario_nombre_completo": "Zenón", "funcionario_apellido_completo": "PRESI", "funcionario_cuil": "20111111112",
+              "funcionario_jurisdiccion": "Presidencia de la Nación", "funcionario_funcion": "Presidente de la Nación"}
+d = regalos.regalos([
+    {**presidente, "obsequio_descripcion": "Mate - Rosa Inés Pérez, DNI 12.345.678, rosa@example.com", "obsequio_fecha_recepcion": "2024-05-01",
+     "obsequiador_tipo": "Persona Humana", "obsequiador_nombre_completo": "ROSA INES", "obsequiador_apellido_completo": "PEREZ"},
+    {**presidente, "funcionario_funcion": "Hija del Señor Presidente, Srita. Clarita Presi", "obsequio_descripcion": "Taza que dice Clarita",
+     "obsequio_fecha_recepcion": "2924-05-01", "obsequiador_tipo": "Organismo Público", "obsequiador_organismo": "MUNICIPALIDAD DE AZUL"},
+    {**vacio, "funcionario_nombre_completo": "Bruno", "funcionario_apellido_completo": "Analista", "funcionario_funcion": "Analista",
+     "obsequio_descripcion": "Libro", "obsequio_fecha_recepcion": "2024-04-01", "obsequio_destino": "en manos del Lic. Bruno Analista",
+     "obsequiador_tipo": "Persona Jurídica", "obsequiador_razon_social": "Marta Gómez", "obsequiador_cuit": "27-11111111-2"},
+    {**vacio, "funcionario_funcion": "Prueba"},
+])
+texto = str(d)
+for dato in ("20111111112", "12.345.678", "example.com", "Pérez", "PEREZ", "Clarita", "Bruno", "Marta"):
+    assert dato not in texto, dato
+assert len(d["filas"]) == 3 and d["nombres"] == ["Zenón Presi"]
+assert d["filas"][2][0] is None  # 2924 no es una fecha posible
+assert [d["donantes"][f[5]] for f in d["filas"]] == [regalos.PARTICULAR, regalos.PARTICULAR, "Municipalidad de Azul"]
+assert d["cargos"][d["filas"][2][3]] == regalos.FAMILIAR
+assert regalos.nombre_propio("Zenón Pre20111111112si") == "Zenón Presi"
+assert "20111111112" not in regalos.limpio("mate20111111112x")
+assert regalos.filtrados([{"funcionario_cuil": "20-11111111-2"}], "x20111111112y") and not regalos.filtrados([{"funcionario_cuil": "20111111112"}], texto)
+assert regalos.sin_persona("Remera del Club Azul", ("Club", "Azul")) == "Remera del Club Azul"
+
+for cargo, jurisdiccion, esperado in (
+    ("MINISTRA DE SALUD DE LA NACION", "Ministerio de Salud", True), ("Secretario", "Ministerio de Defensa", True),
+    ("Secretario", "Ministerio de Relaciones Exteriores y Culto", False), ("Secretario de Embajada", "MREC", False),
+    ("SECRETARIO DE  3RA", "MREC", False), ("Ministro de 2a", "MREC", False), ("Subsecretario", "Ministerio de Defensa", False),
+    ("Presidente", "Agencia de Administración de Bienes del Estado", False), ("Vicepresidenta de la Nación", "", True),
+    ("Jefe de Gabinete", "", False), ("Jefe de Gabinete de Ministros", "", True)):
+    assert regalos.se_nombra(cargo, jurisdiccion) is esperado, cargo
+assert regalos.quien("Zenón Presi", "Sra. Ana Suárez- Secretaria Gral de Presidencia", "")[0] == "Ana Suárez"

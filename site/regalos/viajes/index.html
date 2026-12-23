@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Austria, tercer destino de los viajes de funcionarios que pagaron otros: la mayoría, por energía atómica · raaaaaro</title>
+<link rel="canonical" href="https://raaaaaro.aheir.com.ar/regalos/viajes/">
+<meta name="description" content="El Organismo Internacional de Energía Atómica, con sede en Viena, financió 144 de los 170 viajes a ese país declarados entre 2016 y noviembre de 2026. Buscá adónde fueron los demás y quién los pagó.">
+<meta property="og:title" content="Austria, tercer destino de los viajes de funcionarios que pagaron otros: la mayoría, por energía atómica">
+<meta property="og:description" content="El Organismo Internacional de Energía Atómica, con sede en Viena, financió 144 de los 170 viajes a ese país declarados entre 2016 y noviembre de 2026. Buscá adónde fueron los demás y quién los pagó.">
+<meta property="og:image" content="https://raaaaaro.aheir.com.ar/og/regalos-viajes.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#f2ece0">
+<link rel="stylesheet" href="/css/diario.css?v=56">
+<link rel="stylesheet" href="/css/buscador.css?v=53">
+<script>
+const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
+function cambiarTema() {
+  const noche = document.documentElement.dataset.tema ? document.documentElement.dataset.tema === "noche" : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.tema = noche ? "dia" : "noche";
+  localStorage.setItem("tema", document.documentElement.dataset.tema);
+}
+</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"NewsArticle","headline":"Austria, tercer destino de los viajes de funcionarios que pagaron otros: la mayoría, por energía atómica","description":"El Organismo Internacional de Energía Atómica, con sede en Viena, financió 144 de los 170 viajes a ese país declarados entre 2016 y noviembre de 2026. Buscá adónde fueron los demás y quién los pagó.","image":["https://raaaaaro.aheir.com.ar/og/regalos-viajes.png"],"url":"https://raaaaaro.aheir.com.ar/regalos/viajes/","mainEntityOfPage":"https://raaaaaro.aheir.com.ar/regalos/viajes/","datePublished":"2026-12-22","inLanguage":"es-AR","author":{"@type":"Organization","name":"raaaaaro","url":"https://raaaaaro.aheir.com.ar/","logo":{"@type":"ImageObject","url":"https://raaaaaro.aheir.com.ar/favicon-192.png"}},"publisher":{"@type":"Organization","name":"raaaaaro","url":"https://raaaaaro.aheir.com.ar/","logo":{"@type":"ImageObject","url":"https://raaaaaro.aheir.com.ar/favicon-192.png"}}}</script>
+</head>
+<body>
+<header class="cabezal">
+  <div class="fecha"><span><button class="tema" onclick="cambiarTema()" aria-label="Cambiar entre edición de día y de noche">◐</button> Estado</span><span>Viajes</span><span><button class="pastilla" id="musica" aria-pressed="false" aria-label="Tango de redacción (apagado)" title="Música de fondo"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span> Tango</button> <a href="/">← Tapa</a></span></div>
+  <p class="marca"><a href="/" aria-label="raaaaaro">raaa<span class="rara">a</span>aro</a></p>
+</header>
+
+<article class="nota">
+  <header>
+    <p class="volanta">Estado · Viajes pagados por terceros</p>
+    <h1>Austria, tercer destino de los viajes de funcionarios que pagaron otros: la mayoría, por energía atómica</h1>
+    <p class="bajada">El Organismo Internacional de Energía Atómica, con sede en Viena, financió 144 de los 170 viajes a ese país declarados entre 2016 y noviembre de 2026. Buscá adónde fueron los demás y quién los pagó.</p>
+  </header>
+
+  <aside>
+    <p><strong>Qué es.</strong> El <a href="https://datos.jus.gob.ar/dataset/registro-de-viajes-financiados-por-terceros">registro de viajes financiados por terceros</a> reúne lo que declara cada funcionario del Poder Ejecutivo nacional. Figurar en la lista es cumplir con la norma, no una irregularidad.</p>
+    <p><strong>Cómo leerlo.</strong> Cada registro es el viaje de una persona: si fueron tres al mismo encuentro, cuentan tres. Las cantidades dependen de lo que cada uno declaró y no sirven para comparar gobiernos.</p>
+    <p><strong>Privacidad.</strong> Los documentos y los contactos se descartan al descargar la lista. Solo se nombra a presidentes, vicepresidentes, jefes de Gabinete, ministros y secretarios; del resto figuran el cargo y el organismo.</p>
+    <p>Fuente: Ministerio de Justicia, datos abiertos (CC-BY 4.0). <span id="via-corte"></span> <a href="https://github.com/alheir/raaaaaro/blob/main/pipeline/regalos.py">Cómo se procesó</a>.</p>
+  </aside>
+
+  <section>
+    <h3>Buscá un viaje</h3>
+    <form id="via-busca" class="tu-mesa">
+      <label>País, evento o quién pagó<input id="via-q" type="search" placeholder="Japón, OIEA, clima…" class="campo" autocomplete="off" required minlength="2" maxlength="80"></label>
+      <button>Buscar</button>
+    </form>
+    <p id="via-vitrina" class="meta"></p>
+    <div id="via-res" class="ficha" aria-live="polite" hidden></div>
+  </section>
+
+  <section>
+    <h3>Los destinos más frecuentes</h3>
+    <table id="via-paises"></table>
+  </section>
+
+  <section>
+    <h3>Quiénes financiaron más viajes</h3>
+    <p class="chico">Unificamos las grafías de los seis organismos internacionales más repetidos. Las demás se cuentan como figuran.</p>
+    <table id="via-fuentes"></table>
+  </section>
+
+  <section>
+    <h3>El otro registro</h3>
+    <p>Los funcionarios también declaran los obsequios que reciben. <a href="/regalos/">Buscá qué les regalaron</a>.</p>
+  </section>
+</article>
+
+<footer class="pie">
+  <span class="firma" aria-hidden="true">a</span> Hecho por <a href="https://aheir.com.ar">Ale</a> con datos abiertos y <svg class="mate" viewBox="0 0 24 28" aria-hidden="true"><path d="M17 1 13 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M6.5 9.5h11c.6 0 1 .4 1 1v1.2c2.2 1.6 3.5 4.2 3.5 7.1 0 4.8-4 8.2-10 8.2S2 23.6 2 18.8c0-2.9 1.3-5.5 3.5-7.1v-1.2c0-.6.4-1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6 14c2.5 1.2 9.5 1.2 12 0" fill="none" stroke="var(--rojo)" stroke-width="1.2"/></svg>. Código en <a href="https://github.com/alheir/raaaaaro">GitHub</a>. <a href="/fuentes.html">Fuentes y licencias</a>.
+</footer>
+<script src="/js/regalos.js?v=1"></script>
+<script src="/js/musica.js?v=58"></script>
+<script src="/js/dock.js?v=54"></script>
+<script src="/js/buscador.js?v=56"></script>
+</body>
+</html>
