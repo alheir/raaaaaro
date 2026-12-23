@@ -2,6 +2,7 @@
 from datetime import date
 from io import StringIO
 
+import autos
 import dominios
 import elecciones
 import geografia
@@ -126,3 +127,12 @@ meses = rios_historia.mensual(rios_historia.validos({**dias, "2005-12-25": -999.
 assert list(meses) == ["12"]
 assert (meses["12"]["anios"], meses["12"]["desde"], meses["12"]["hasta"]) == (10, 2000, 2009)
 assert meses["12"]["q"][0] == 1 and meses["12"]["q"][-1] == 20 and meses["12"]["q"] == sorted(meses["12"]["q"])
+
+# Autos: una fila es un vehículo, los recuperos no suman como robo y del titular no pasa nada.
+def auto(tramite, anio="2021", modelo="1912", origen="Importado"):
+    return {"tramite_tipo": tramite, "tramite_fecha": f"{anio}-09-24", "automotor_origen": origen, "automotor_anio_modelo": modelo,
+            "automotor_marca_descripcion": "ANASAGASTI", "automotor_modelo_descripcion": "DOBLE  PHAETON", "titular_domicilio_localidad": "AZUL"}
+flota = auto("INSCRIPCION INICIAL NACIONAL", "2022", "2022", "Nacional")
+r = autos.resumir([auto("INSCRIPCION INICIAL AUTO CLASICO"), flota, flota], [auto("DENUNCIA DE ROBO O HURTO", "2022"), auto("COMUNICACIÓN DE RECUPERO")], [2021, 2022])
+assert r["modelos"] == [[0, "DOBLE PHAETON", [1, 2], [0, 1]]] and r["origen"] == {"nacional": [0, 2], "importado": [1, 0]}, r
+assert r["antiguos"] == [[1912, "ANASAGASTI", "DOBLE PHAETON", 2021, False]] and "AZUL" not in str(r)

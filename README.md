@@ -68,10 +68,12 @@ una vez por año, que se puede retomar si se corta:
 uv run pipeline/rios_historia.py   # unos 3.000 pedidos al INA: site/data/rios_historia.json
 ```
 
-## Regalos, viajes y surtidores
+## Regalos, viajes, autos y surtidores
 
 ```sh
 uv run pipeline/regalos.py      # site/data/regalos.json y viajes.json, sin documentos ni nombres de particulares
+uv run pipeline/autos.py        # site/data/autos.json; guarda ~100 MB en data/autos/ y lo corre deploy.sh
+python pipeline/autos_fotos.py  # una foto por modelo, de Wikimedia Commons
 uv run pipeline/surtidores.py   # site/data/surtidores.json, nafta súper; lo corre deploy.sh
 ```
 

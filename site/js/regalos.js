@@ -1,36 +1,9 @@
 // Lo usan /regalos/ (regalos.json) y /regalos/viajes/ (viajes.json): cada página carga solo su registro. Todo el texto de los registros entra como nodo, nunca como HTML.
 (() => {
   const el = id => document.getElementById(id);
-  const nro = x => x.toLocaleString("es-AR");
-  const plano = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const { nro, plano, nodo, datos, buscar } = registro;
   const fecha = f => f ? new Date(f + "T12:00").toLocaleDateString("es-AR", { day: "numeric", month: "short", year: "numeric" }) : "sin fecha válida";
   const LOTE = 20;
-
-  function nodo(tipo, clase, ...contenido) {
-    const n = document.createElement(tipo);
-    if (clase) n.className = clase;
-    n.append(...contenido);
-    return n;
-  }
-
-  async function datos(url) {
-    const r = await fetch(url, { signal: AbortSignal.timeout?.(20000) });
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    return r.json();
-  }
-
-  // Palabra entera, en singular o plural («mate» no trae «material»); si no hay nada, por comienzo de palabra.
-  function buscar(filas, q) {
-    const palabras = plano(q).match(/[a-z0-9]+/g) ?? [];
-    if (!palabras.length) return [];
-    const formas = w => [...new Set([w, w.replace(/s$/, ""), w.replace(/es$/, "")])].filter(f => f.length > 1).join("|");
-    const con = fin => {
-      const res = palabras.map(w => new RegExp(`\\b(?:${fin ? formas(w) : w})${fin}`));
-      return filas.filter(f => res.every(r => r.test(f.texto)));
-    };
-    const enteras = con("(?:e?s)?\\b");
-    return enteras.length ? enteras : con("");
-  }
 
   const tarjetaRegalo = f => nodo("li", "", nodo("strong", "", f.que), nodo("br"),
     nodo("span", "meta", `${fecha(f.dia)} · Recibió: ${f.nombre ? `${f.nombre}, ` : ""}${f.cargo} (${f.organismo}) · Regaló: ${f.donante} · Destino: ${f.destino}`));
@@ -97,8 +70,8 @@
   };
 
   const { clave, id, url, tarjeta, vitrina, leer, armar } = el("via-busca") ? VIAJES : REGALOS;
-  const registro = datos(url).then(leer);
-  registro.then(filas => {
+  const cargado = datos(url).then(leer);
+  cargado.then(filas => {
     armar(filas);
     el(`${id}-vitrina`).replaceChildren("Por ejemplo: ", ...vitrina.flatMap((v, i) => {
       const a = nodo("a", "", v);
@@ -114,7 +87,7 @@
     if (!q) { caja.hidden = true; return; }
     el(`${id}-q`).value = q;
     try {
-      const filas = await registro;
+      const filas = await cargado;
       if (hash !== location.hash) return;
       mostrar(caja, buscar(filas, q), q, tarjeta);
     } catch {

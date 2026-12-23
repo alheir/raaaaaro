@@ -8,6 +8,7 @@ cd "$(dirname "$0")"
 test -s site/data/lugares.json || python pipeline/geografia.py
 # Energía no responde al servidor: la nafta se baja acá. Si falla, queda el archivo anterior.
 uv run pipeline/surtidores.py || echo "surtidores: se publica el archivo anterior"
+uv run pipeline/autos.py || echo "autos: se publica el archivo anterior"
 python pipeline/test_sitio.py
 python pipeline/test_recortes.py
 python pipeline/sitemap.py
