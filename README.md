@@ -61,6 +61,20 @@ uv run pipeline/rios.py   # ~500 pedidos al INA, de a uno: site/data/rios.json
 
 Rankings de ríos (percentil de la altura de hoy contra el último año, crecida semanal, nivel de alerta). El mapa pide en vivo, desde el navegador, los focos de la CONAE y la serie de cada estación al INA.
 
+Las series con más de diez años se comparan también con el mismo mes de años anteriores. Es una corrida manual,
+una vez por año, que se puede retomar si se corta:
+
+```sh
+uv run pipeline/rios_historia.py   # unos 3.000 pedidos al INA: site/data/rios_historia.json
+```
+
+## Regalos, viajes y surtidores
+
+```sh
+uv run pipeline/regalos.py      # site/data/regalos.json y viajes.json, sin documentos ni nombres de particulares
+uv run pipeline/surtidores.py   # site/data/surtidores.json, nafta súper; lo corre deploy.sh
+```
+
 ## Deploy
 
 Es HTML estático: se sirve `site/` con cualquier servidor de archivos.

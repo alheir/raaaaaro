@@ -12,7 +12,8 @@ from pathlib import Path
 
 DATOS = Path(os.environ.get("RAAAAARO_DATOS") or Path(__file__).resolve().parent.parent / "site" / "data")
 LIMITE_DIAS = {"rios.json": 2, "bancos.json": 2, "dominios.json": 2, "dominios_lista.json": 2,
-               "sube.json": 2, "sube_lineas.json": 2, "indicadores.json": 8, "series.json": 8}
+               "sube.json": 2, "sube_lineas.json": 2, "regalos.json": 2, "viajes.json": 2,
+               "indicadores.json": 8, "series.json": 8}
 
 
 def viejos(ahora: float) -> list[str]:

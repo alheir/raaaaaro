@@ -18,7 +18,7 @@
 <meta name="theme-color" content="#f2ece0">
 <link rel="stylesheet" href="/css/diario.css?v=56">
 <link rel="stylesheet" href="/css/buscador.css?v=53">
-<link rel="stylesheet" href="/css/cerca.css?v=55">
+<link rel="stylesheet" href="/css/cerca.css?v=56">
 <link rel="stylesheet" href="/css/tapa.css?v=55">
 <script>
 const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t;
@@ -79,7 +79,7 @@ function cambiarTema() {
 <div class="hallazgos">
   <section id="cerca" aria-labelledby="cerca-titulo">
     <h2 id="cerca-titulo">Cerca tuyo</h2>
-    <p>Buscá tu localidad para ver dónde se repite el nombre y qué estaciones miden la altura de los ríos de la zona.</p>
+    <p>Buscá tu localidad para ver dónde se repite el nombre, qué altura tienen los ríos y a cuánto se vende la nafta súper en la zona.</p>
     <form>
       <label for="cerca-q">Tu localidad</label>
       <input type="search" id="cerca-q" autocomplete="off" placeholder="Ej. Bella Vista" required>
@@ -151,7 +151,8 @@ reloj(); setInterval(reloj, 1000);
 <script src="/js/musica.js?v=58"></script>
 <script src="/js/dock.js?v=54"></script>
 <script src="/js/sorpresa.js?v=55"></script>
-<script src="/js/cerca.js?v=55"></script>
+<script src="/js/historia.js?v=1"></script>
+<script src="/js/cerca.js?v=56"></script>
 <script src="/js/buscador.js?v=56"></script>
 </body>
 </html>

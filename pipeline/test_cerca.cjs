@@ -19,7 +19,9 @@ class Nodo extends EventTarget {
   scrollIntoView() {}
 }
 
-function tapa(datos = () => rios, hash = "") {
+const vacio = { "/data/surtidores.json": { estaciones: [] }, "/data/rios_historia.json": { estaciones: {} } };
+
+function tapa(datos = () => rios, hash = "", otros = {}) {
   const salida = new Nodo(), input = new Nodo(), pedidos = [];
   input.form = new Nodo();
   const document = Object.assign(new EventTarget(), {
@@ -33,10 +35,16 @@ function tapa(datos = () => rios, hash = "") {
     addEventListener: ventana.addEventListener.bind(ventana),
     fetch: async url => {
       pedidos.push(url);
-      return { ok: true, json: () => url === "/data/lugares.json" ? lugares : datos() };
+      return { ok: true, json: () => {
+        if (url === "/data/lugares.json") return lugares;
+        if (url === "/data/rios.json") return datos();
+        const d = otros[url] ?? vacio[url];
+        if (d instanceof Error) throw d;
+        return d;
+      } };
     }
   });
-  for (const archivo of ["cerca.js", "buscador.js"]) {
+  for (const archivo of ["historia.js", "cerca.js", "buscador.js"]) {
     vm.runInContext(fs.readFileSync(path.join(__dirname, "../site/js", archivo), "utf8"), ctx);
   }
   const listo = () => new Promise(resolve => setImmediate(resolve));
@@ -66,7 +74,7 @@ test("a demanda, homónimos y selección de un registro de la BAHRA", async () =
   const corrientes = salida.enlaces.find(url => url.endsWith("&registro=4109"));
   assert.ok(corrientes?.startsWith("#cerca="));
   await ir(corrientes);
-  assert.deepEqual(pedidos, ["/data/lugares.json", "/data/rios.json"]);
+  assert.deepEqual(pedidos.slice(0, 3), ["/data/lugares.json", "/data/rios.json", "/data/surtidores.json"]);
   assert.match(salida.textContent, /15 provincias/);
   assert.ok(salida.enlaces.includes("/geografia/#lugar=BELLA%20VISTA&registro=4109"));
   assert.ok(salida.enlaces.includes("/fuego-y-agua/#-28.508,-59.044"));
@@ -124,4 +132,43 @@ test("una respuesta demorada no reemplaza una búsqueda nueva", async () => {
   await new Promise(resolve => setImmediate(resolve));
   assert.match(salida.textContent, /Sin coincidencias/);
   assert.doesNotMatch(salida.textContent, /Altura media/);
+});
+
+const TIGRE = [-34.32784, -58.60875];
+const hace = dias => new Date(Date.now() - dias * 864e5).toISOString().slice(0, 10);
+const surtidor = (bandera, dLat, precio, fecha = hace(10)) => [bandera, "Calle 1", "Tigre", TIGRE[0] + dLat, TIGRE[1], precio, fecha];
+
+test("nafta: la más cercana, la de menor precio y el radio", async () => {
+  const { salida, buscar } = tapa(undefined, "", { "/data/surtidores.json": { estaciones: [
+    surtidor("Cara", 0.01, 2300), surtidor("Barata", 0.1, 2100), surtidor("Lejos", 0.6, 1900), surtidor("Vieja", 0.02, 1800, hace(120))
+  ] } });
+  await buscar("Tigre");
+  assert.match(salida.textContent, /2\.300 {2}· la más cercana/);
+  assert.match(salida.textContent, /2\.100 {2}· la de menor precio/);
+  assert.ok(salida.textContent.includes(hace(10).split("-").reverse().join("/")));
+  assert.doesNotMatch(salida.textContent, /Lejos|Vieja/);
+});
+
+test("nafta: sin datos o con error no afecta a los ríos", async () => {
+  const e = { ...rios.estaciones[0], lat: TIGRE[0], lon: TIGRE[1], nombre: "Vecina" };
+  for (const [datos, mensaje] of [[{ estaciones: [] }, /Ninguna estación de servicio/], [Error("caída"), /No se pudieron cargar los precios/]]) {
+    const { salida, buscar } = tapa(() => ({ estaciones: [e] }), "", { "/data/surtidores.json": datos });
+    await buscar("Tigre");
+    assert.match(salida.textContent, mensaje);
+    assert.match(salida.textContent, /Vecina/);
+  }
+});
+
+test("ríos: compara con el mismo mes solo si hay historia", async () => {
+  const q = [0, 1, 2, 3, 4, 5, 6, 7, 8], estaciones = { 7: { 12: { anios: 30, desde: 1990, hasta: 2025, q } } };
+  const e = { ...rios.estaciones[0], id: 7, lat: TIGRE[0], lon: TIGRE[1], fecha: "2026-12-20" };
+  for (const [altura, fecha, frase] of [[1.5, "2026-12-20", /Más baja que en 9 de cada 10 días de diciembre entre 1990 y 2025/],
+    [7.5, "2026-12-20", /Más alta que en 19 de cada 20/], [4, "2026-12-20", /franja central/], [9, "2026-12-20", /Por encima de todos/]]) {
+    const { salida, buscar } = tapa(() => ({ estaciones: [{ ...e, altura, fecha }] }), "", { "/data/rios_historia.json": { estaciones } });
+    await buscar("Tigre");
+    assert.match(salida.textContent, frase);
+  }
+  const { salida, buscar } = tapa(() => ({ estaciones: [{ ...e, altura: 1, fecha: "2026-11-20" }] }), "", { "/data/rios_historia.json": { estaciones } });
+  await buscar("Tigre");
+  assert.doesNotMatch(salida.textContent, /años con datos/);
 });

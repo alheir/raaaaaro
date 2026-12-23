@@ -54,17 +54,59 @@
       return;
     }
     const lista = nodo("ul");
+    const historia = await historiaRio.cargar();
     for (const { e, d } of cerca.slice(0, 3)) {
       const fecha = nodo("time", e.fecha.split("-").reverse().join("/"));
       fecha.dateTime = e.fecha;
       const altura = e.altura.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       const percentil = Number.isFinite(e.pct) && e.pct >= 0 && e.pct <= 1
         ? ` · percentil ${Math.round(e.pct * 100)} del último año` : "";
-      lista.append(nodo("li", nodo("strong", e.nombre), ` · a ${distancia(d)}`,
-        nodo("small", `Altura media: ${altura} m el `, fecha, percentil)));
+      const item = nodo("li", nodo("strong", e.nombre), ` · a ${distancia(d)}`,
+        nodo("small", `Altura media: ${altura} m el `, fecha, percentil));
+      const frase = historiaRio.frase(historia, e);
+      if (frase) item.append(nodo("small", frase));
+      lista.append(item);
     }
     panel.replaceChildren(lista);
     if (cerca.length > 3) panel.append(nodo("small", `Las tres más cercanas de ${cerca.length} con datos en ese radio.`));
+  }
+
+  let pedidoNafta;
+  async function surtidores() {
+    const r = await fetch("/data/surtidores.json", { signal: AbortSignal.timeout?.(20000) });
+    if (!r.ok) throw Error("Energía");
+    // El archivo se renueva con cada publicación, no cada noche: acá se vuelve a controlar la antigüedad.
+    const desde = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
+    return (await r.json()).estaciones
+      .map(([bandera, direccion, localidad, lat, lon, precio, fecha]) => ({ bandera, direccion, localidad, lat, lon, precio, fecha }))
+      .filter(e => punto(e) && e.precio > 0 && /^\d{4}-\d{2}-\d{2}$/.test(e.fecha) && e.fecha >= desde);
+  }
+
+  async function nafta(f, panel) {
+    let datos;
+    try {
+      datos = await (pedidoNafta ??= surtidores());
+    } catch {
+      pedidoNafta = null;
+      panel.textContent = "No se pudieron cargar los precios de la Secretaría de Energía. Volvé a buscar para reintentar.";
+      return;
+    }
+    const cerca = datos.map(e => ({ e, d: km(f, e) })).filter(x => x.d <= RADIO).sort((a, b) => a.d - b.d);
+    if (!cerca.length) {
+      panel.textContent = "Ninguna estación de servicio de ese radio informó precios en los últimos 90 días.";
+      return;
+    }
+    const barata = cerca.reduce((a, b) => b.e.precio < a.e.precio ? b : a);
+    const item = (rotulo, { e, d }) => {
+      const fecha = nodo("time", e.fecha.split("-").reverse().join("/"));
+      fecha.dateTime = e.fecha;
+      return nodo("li", nodo("strong", `$ ${e.precio.toLocaleString("es-AR")}`), ` · ${rotulo}, a ${distancia(d)}`,
+        nodo("small", `${e.bandera}, ${e.direccion}, ${e.localidad}. Precio vigente desde el `, fecha));
+    };
+    panel.replaceChildren(barata === cerca[0]
+      ? nodo("ul", item(cerca.length > 1 ? "la más cercana y la de menor precio" : "la única con datos", barata))
+      : nodo("ul", item("la más cercana", cerca[0]), item("la de menor precio", barata)));
+    panel.append(nodo("small", `${cerca.length === 1 ? "Una estación informó" : `${cerca.length} estaciones informaron`} precios en los últimos 90 días; no son todas las que hay. Pueden haber cambiado.`));
   }
 
   function ficha(f, grupo) {
@@ -87,10 +129,14 @@
     columnas.className = "cerca-ficha";
     if (punto(f)) {
       const panel = nodo("div", "Buscando mediciones del INA…");
+      const precios = nodo("div", "Buscando precios de la nafta…"), titulo = nodo("h4", `Nafta súper a ${RADIO} km o menos`);
+      titulo.className = "cerca-nafta";
       columnas.append(nodo("div", nodo("h4", `Estaciones del INA a ${RADIO} km o menos`), panel,
         enlace(`/fuego-y-agua/#${f.lat.toFixed(3)},${f.lon.toFixed(3)}`, "Ver la zona en Fuego y agua"),
+        titulo, precios,
         nodo("small", "Distancias en línea recta desde el punto de la BAHRA.")));
       rios(f, panel);
+      nafta(f, precios);
     } else {
       columnas.append(nodo("p", "Sin coordenadas válidas para buscar estaciones."));
     }

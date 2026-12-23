@@ -71,3 +71,4 @@ section#cerca button:hover { box-shadow: 3px 3px 0 var(--rojo); }
   #cerca-resultado:not(:empty) { margin-top: .25rem; }
   .cerca-ficha > div + div { border-left: 0; padding-left: 0; border-top: 1px solid var(--filete); padding-top: .8rem; }
 }
+#cerca-resultado .cerca-nafta { margin-top: 1.4rem; }

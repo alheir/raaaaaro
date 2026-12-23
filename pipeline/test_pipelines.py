@@ -1,4 +1,5 @@
 """Chequeos sin red de las funciones puras de los pipelines. uv run python pipeline/test_pipelines.py"""
+from datetime import date
 from io import StringIO
 
 import dominios
@@ -6,7 +7,9 @@ import elecciones
 import geografia
 import regalos
 import rios
+import rios_historia
 import sube
+import surtidores
 
 # privacidad: de la lista de NIC nunca sale el titular ni el documento
 csv_nic = ("tipo,dominio,zona,id_dominio,titular,numero_doc,tipo_doc,fecha_registro\n"
@@ -105,3 +108,21 @@ for cargo, jurisdiccion, esperado in (
     ("Jefe de Gabinete", "", False), ("Jefe de Gabinete de Ministros", "", True)):
     assert regalos.se_nombra(cargo, jurisdiccion) is esperado, cargo
 assert regalos.quien("Zenón Presi", "Sra. Ana Suárez- Secretaria Gral de Presidencia", "")[0] == "Ana Suárez"
+
+# Surtidores: fuera los precios viejos, los atípicos y las coordenadas imposibles; una fila por estación.
+def surtidor(i, precio="2200", dia="2026-12-01", lat="-34.6", horario="Diurno", producto="2"):
+    return {"idempresa": str(i), "direccion": "CALLE 1", "localidad": "AZUL", "empresabandera": "YPF", "idproducto": producto, "tipohorario": horario,
+            "precio": precio, "latitud": lat, "longitud": "-58.4", "fecha_vigencia": f"{dia} 10:00:00"}
+estaciones = surtidores.reducir([surtidor(1), surtidor(1, "2300", "2026-12-10"), surtidor(2), surtidor(3), surtidor(4, dia="2025-06-01"),
+                                 surtidor(5, "900"), surtidor(6, lat="34.6"), surtidor(7, horario="Nocturno"), surtidor(8, producto="3"),
+                                 surtidor(9, dia="2027-01-01"), surtidor(10, "")], date(2026, 12, 22))
+assert [(e[5], e[6]) for e in estaciones] == [(2300, "2026-12-10"), (2200, "2026-12-01"), (2200, "2026-12-01")], estaciones
+
+# Historia de ríos: hacen falta diez años con al menos quince días medidos en ese mes.
+dias = {f"{a}-12-{d:02}": float(d) for a in range(2000, 2010) for d in range(1, 21)}
+dias |= {f"{a}-11-{d:02}": 1.0 for a in range(2000, 2009) for d in range(1, 21)}
+dias |= {f"{a}-10-01": 1.0 for a in range(2000, 2020)}
+meses = rios_historia.mensual(rios_historia.validos({**dias, "2005-12-25": -999.0}))
+assert list(meses) == ["12"]
+assert (meses["12"]["anios"], meses["12"]["desde"], meses["12"]["hasta"]) == (10, 2000, 2009)
+assert meses["12"]["q"][0] == 1 and meses["12"]["q"][-1] == 20 and meses["12"]["q"] == sorted(meses["12"]["q"])
