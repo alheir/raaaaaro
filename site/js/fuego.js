@@ -200,7 +200,13 @@ function mostrarRios() {
         <p><strong>${esc(e.rio || e.nombre)}</strong>${e.rio ? ", " + esc(e.nombre) : ""} <span class="meta">a ${num(e.d, 0)} km</span><br>
         ${num(e.altura)} m el ${fecha(e.fecha)}, percentil <span class="rojo">${pct(e.pct)}</span> del año${Number.isFinite(e.cambio7) ? `, ${e.cambio7 >= 0 ? "+" : ""}${num(e.cambio7)} m en 7 días` : ""}.
         <a href="${gmaps(e.lat, e.lon)}" target="_blank" rel="noopener">Mapa ↗</a></p>
+        <p class="historia meta" hidden></p>
         <div class="viva meta">Consultando la serie anual del INA…</div></div>`).join("");
+  const historias = panel.querySelectorAll(".historia");
+  historiaRio.cargar().then(h => historias.forEach((p, i) => {
+    p.textContent = historiaRio.frase(h, rios[i]);
+    p.hidden = !p.textContent;
+  }));
   panel.querySelectorAll(".viva").forEach((div, i) => {
     serieViva(rios[i]).then(({ fechas, valores }) => {
       div.innerHTML = fechas.length > 1 ? `Serie del ${fecha(fechas[0])} al ${fecha(fechas.at(-1))}${linea(valores, 320, 40)}` : "Sin datos suficientes para graficar la serie anual.";
