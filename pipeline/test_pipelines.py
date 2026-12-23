@@ -6,6 +6,7 @@ import autos
 import dominios
 import elecciones
 import geografia
+import nombres
 import regalos
 import rios
 import rios_historia
@@ -136,3 +137,8 @@ flota = auto("INSCRIPCION INICIAL NACIONAL", "2022", "2022", "Nacional")
 r = autos.resumir([auto("INSCRIPCION INICIAL AUTO CLASICO"), flota, flota], [auto("DENUNCIA DE ROBO O HURTO", "2022"), auto("COMUNICACIÓN DE RECUPERO")], [2021, 2022])
 assert r["modelos"] == [[0, "DOBLE PHAETON", [1, 2], [0, 1]]] and r["origen"] == {"nacional": [0, 2], "importado": [1, 0]}, r
 assert r["antiguos"] == [[1912, "ANASAGASTI", "DOBLE PHAETON", 2021, False]] and "AZUL" not in str(r)
+
+# Nombres: cada nombre de pila por separado, sin tildes; los casos de menos de cinco en un año no se muestran.
+assert nombres.palabras("María de los Ángeles") == {"maria", "angeles"} and nombres.palabras("Begoña") == {"begoña"}
+n = nombres.armar(nombres.contar([("Eva María", 300, 2011), ("Zoe", 300, 2012)]), nombres.contar([("EVA", 396, 2012), ("ZOE", 4, 2012)]))
+assert n == {"desde": 2011, "nombres": {"eva": [50000, 99000], "maria": [50000, 0]}}, n
